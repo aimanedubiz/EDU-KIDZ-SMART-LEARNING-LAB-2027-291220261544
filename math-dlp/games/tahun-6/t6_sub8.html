@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Edu Kidz Year 6 | Data Handling and Probability</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Fireworks/Celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(99, 102, 241, 0.8); }
+        }
+        .glow-effect { animation: pulseGlow 3s infinite; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-slate-100 h-full min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- TOP BAR / HEADER -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.goHome()">
+                <div class="bg-gradient-to-tr from-indigo-600 to-pink-500 p-2.5 rounded-2xl shadow-md text-white font-black text-xl flex items-center justify-center w-12 h-12">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-pink-300 to-white">
+                        MATH KIDS – EDU KIDZ
+                    </h1>
+                    <p class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Year 6 • Revised KSSR</p>
+                </div>
+            </div>
+
+            <!-- Navigation Bar / User Status -->
+            <div id="header-nav" class="flex items-center gap-2 sm:gap-3">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center items-center">
+        <div id="app-container" class="w-full max-w-5xl bg-slate-800/90 backdrop-blur-xl border border-slate-700/80 rounded-3xl shadow-2xl p-6 sm:p-8 relative overflow-hidden transition-all duration-300">
+            <!-- Dynamic Content Renders Here -->
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900/90 border-t border-slate-800 text-center py-4 text-xs text-slate-400">
+        <p>Math Kids – Edu Kidz Year 6 © 2026 • Primary School Standard Curriculum (Revised KSSR), Ministry of Education Malaysia</p>
+    </footer>
+
+    <!-- CUSTOM MODAL / NOTIFICATION CONTAINER -->
+    <div id="modal-container" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-slate-800 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center transform scale-95 transition-all">
+            <!-- Modal Body -->
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SCRIPT -->
+    <script>
+        const APP_STATE = {
+            currentView: 'home', // home, login, register, topicSelect, difficultySelect, timerSelect, game, summary, progress, leaderboard, settings
+            currentUser: null,   // active user object
+            users: JSON.parse(schoolStorage.getItem('edu_kidz_users') || '[]'),
+            gameSettings: {
+                topic: null,       // 1: Carta Pai, 2: Kebolehjadian, 3: Penyelesaian Masalah
+                difficulty: null,  // mudah, sederhana, susah
+                timeLimit: 60      // 30, 60, 0 (tiada had)
+            },
+            session: {
+                questions: [],
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                startTime: null,
+                timerInterval: null,
+                timeLeft: 0,
+                userAnswers: []
+            }
+        };
+
+        // --- QUESTION BANK GENERATOR (180 QUESTIONS TOTAL) ---
+        const QUESTION_BANK = {
+            // ==================== TOPIK 1: CARTA PAI (60 Soalan) ====================
+            1: {
+                mudah: [
+                    {
+                        id: "TP1-M-01", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 90° sector in a pie chart represents pupils who chose football. If 40 pupils were surveyed, how many chose football?",
+                        options: ["A. 5", "B. 10", "C. 15", "D. 20"],
+                        answer: "B. 10",
+                        explanation: "90/360 × 40 = 10 pupils.",
+                        chartData: { labels: ["Football", "Other"], angles: [90, 270], values: [10, 30] }
+                    },
+                    {
+                        id: "TP1-M-02", topic: "Pie Charts", sub: "Angle 180°", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A 180° sector in a pie chart represents one favourite food. How many of the 60 pupils chose that food?",
+                        options: ["A. 15", "B. 20", "C. 30", "D. 45"],
+                        answer: "C. 30",
+                        explanation: "180/360 × 60 = 30 pupils.",
+                        chartData: { labels: ["Nasi Lemak", "Other"], angles: [180, 180], values: [30, 30] }
+                    },
+                    {
+                        id: "TP1-M-03", topic: "Pie Charts", sub: "Angle 45°", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A 45° sector represents one favourite subject. How many of the 80 pupils chose it?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 25"],
+                        answer: "A. 10",
+                        explanation: "45/360 × 80 = 10 pupils.",
+                        chartData: { labels: ["Science", "Other"], angles: [45, 315], values: [10, 70] }
+                    },
+                    {
+                        id: "TP1-M-04", topic: "Pie Charts", sub: "Finding the Total", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "What is the sum of the angles at the centre of a pie chart?",
+                        options: ["A. 90°", "B. 180°", "C. 270°", "D. 360°"],
+                        answer: "D. 360°",
+                        explanation: "The angles around the centre of a full circle add up to 360°.",
+                        chartData: { labels: ["Full Circle"], angles: [360], values: [100] }
+                    },
+                    {
+                        id: "TP1-M-05", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "The apples sector in a pie chart has an angle of 90°. How many of the 20 pupils chose apples?",
+                        options: ["A. 3", "B. 5", "C. 8", "D. 10"],
+                        answer: "B. 5",
+                        explanation: "90/360 × 20 = 5 pupils.",
+                        chartData: { labels: ["Apples", "Other"], angles: [90, 270], values: [5, 15] }
+                    },
+                    {
+                        id: "TP1-M-06", topic: "Pie Charts", sub: "Angle 180°", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Which fraction of the pie chart does a 180° sector represent?",
+                        options: ["A. 1/4", "B. 1/2", "C. 3/4", "D. 1/8"],
+                        answer: "B. 1/2",
+                        explanation: "180/360 simplifies to 1/2.",
+                        chartData: { labels: ["Sector A", "Sector B"], angles: [180, 180], values: [50, 50] }
+                    },
+                    {
+                        id: "TP1-M-07", topic: "Pie Charts", sub: "Angle 90°", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Which fraction of the pie chart does a 90° sector represent?",
+                        options: ["A. 1/4", "B. 1/2", "C. 1/3", "D. 3/4"],
+                        answer: "A. 1/4",
+                        explanation: "90/360 simplifies to 1/4.",
+                        chartData: { labels: ["Sector A", "Other Sectors"], angles: [90, 270], values: [25, 75] }
+                    },
+                    {
+                        id: "TP1-M-08", topic: "Pie Charts", sub: "Angle 45°", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Which fraction of the pie chart does a 45° sector represent?",
+                        options: ["A. 1/4", "B. 1/6", "C. 1/8", "D. 3/8"],
+                        answer: "C. 1/8",
+                        explanation: "45/360 simplifies to 1/8.",
+                        chartData: { labels: ["Sector A", "Other Sectors"], angles: [45, 315], values: [12.5, 87.5] }
+                    },
+                    {
+                        id: "TP1-M-09", topic: "Pie Charts", sub: "Interpreting Data", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 180° sector represents members of a club. There are 40 people in the survey. How many are in the club?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 25"],
+                        answer: "C. 20",
+                        explanation: "180/360 × 40 = 20 members.",
+                        chartData: { labels: ["Club", "Sport"], angles: [180, 180], values: [20, 20] }
+                    },
+                    {
+                        id: "TP1-M-10", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 90° sector represents pupils who chose blue. How many of the 60 pupils chose blue?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 30"],
+                        answer: "B. 15",
+                        explanation: "90/360 × 60 = 15 pupils.",
+                        chartData: { labels: ["Blue", "Other"], angles: [90, 270], values: [15, 45] }
+                    },
+                    {
+                        id: "TP1-M-11", topic: "Pie Charts", sub: "Finding the Total", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Sector A is 90° and sector B is 270°. Do the two sectors make a complete pie chart?",
+                        options: ["A. Yes", "B. No", "C. Depends on the data", "D. Uncertain"],
+                        answer: "A. Yes",
+                        explanation: "90° + 270° = 360°, the angle around a point.",
+                        chartData: { labels: ["Sector A", "Sector B"], angles: [90, 270], values: [10, 30] }
+                    },
+                    {
+                        id: "TP1-M-12", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 45° sector represents pupils who chose hockey. How many of the 40 pupils chose hockey?",
+                        options: ["A. 3", "B. 5", "C. 8", "D. 10"],
+                        answer: "B. 5",
+                        explanation: "45/360 × 40 = 5 pupils.",
+                        chartData: { labels: ["Hockey", "Other"], angles: [45, 315], values: [5, 35] }
+                    },
+                    {
+                        id: "TP1-M-13", topic: "Pie Charts", sub: "Interpreting Data", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Which sector angle represents half of a pie chart?",
+                        options: ["A. 45°", "B. 90°", "C. 180°", "D. 360°"],
+                        answer: "C. 180°",
+                        explanation: "Half of 360° is 180°.",
+                        chartData: { labels: ["Half", "Other Half"], angles: [180, 180], values: [50, 50] }
+                    },
+                    {
+                        id: "TP1-M-14", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 120 pupils surveyed, those who like reading are represented by a 90° sector. How many like reading?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 60"],
+                        answer: "B. 30",
+                        explanation: "90/360 × 120 = 30 pupils.",
+                        chartData: { labels: ["Reading", "Other"], angles: [90, 270], values: [30, 90] }
+                    },
+                    {
+                        id: "TP1-M-15", topic: "Pie Charts", sub: "Angle 45°", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "In a survey of 160 pupils, the cats sector of the pets pie chart is 45°. How many pupils chose cats?",
+                        options: ["A. 15", "B. 20", "C. 25", "D. 30"],
+                        answer: "B. 20",
+                        explanation: "45/360 × 160 = 20 pupils.",
+                        chartData: { labels: ["Cats", "Other"], angles: [45, 315], values: [20, 140] }
+                    },
+                    {
+                        id: "TP1-M-16", topic: "Pie Charts", sub: "Interpreting Data", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "What is the name of a chart that uses a circle divided into sectors to display data?",
+                        options: ["A. Bar chart", "B. Pie chart", "C. Pictogram", "D. Line graph"],
+                        answer: "B. Pie chart",
+                        explanation: "A pie chart uses sectors of a circle to show parts of a whole.",
+                        chartData: { labels: ["A", "B", "C"], angles: [120, 120, 120], values: [10, 10, 10] }
+                    },
+                    {
+                        id: "TP1-M-17", topic: "Pie Charts", sub: "Angle 90°", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 90° sector represents part of a group of 80 people. How many people does it represent?",
+                        options: ["A. 10", "B. 20", "C. 30", "D. 40"],
+                        answer: "B. 20",
+                        explanation: "90/360 × 80 = 20 people.",
+                        chartData: { labels: ["Sector", "Other"], angles: [90, 270], values: [20, 60] }
+                    },
+                    {
+                        id: "TP1-M-18", topic: "Pie Charts", sub: "Angle 180°", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of the 100 pupils in a hall, the Year 6 pupils are represented by a 180° sector. How many Year 6 pupils are there?",
+                        options: ["A. 25", "B. 50", "C. 75", "D. 100"],
+                        answer: "B. 50",
+                        explanation: "180/360 × 100 = 50 pupils.",
+                        chartData: { labels: ["Year 6", "Other"], angles: [180, 180], values: [50, 50] }
+                    },
+                    {
+                        id: "TP1-M-19", topic: "Pie Charts", sub: "Reading Pie Charts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "What does each sector of a pie chart represent?",
+                        options: ["A. A category of data", "B. Daily temperature", "C. Running time", "D. Distance travelled"],
+                        answer: "A. A category of data",
+                        explanation: "Each sector represents a category of data. Its angle shows that category’s share of the total.",
+                        chartData: { labels: ["Category 1", "Category 2"], angles: [180, 180], values: [50, 50] }
+                    },
+                    {
+                        id: "TP1-M-20", topic: "Pie Charts", sub: "Angle 45°", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "In a survey of 40 pupils, the art sector is 45°. How many pupils chose art?",
+                        options: ["A. 3", "B. 5", "C. 8", "D. 10"],
+                        answer: "B. 5",
+                        explanation: "45/360 × 40 = 5 pupils.",
+                        chartData: { labels: ["Art", "Other"], angles: [45, 315], values: [5, 35] }
+                    }
+                ],
+                sederhana: [
+                    {
+                        id: "TP1-S-01", topic: "Pie Charts", sub: "Completing Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A pie chart has three sectors. Sector A is 90° and sector B is 180°. Find the angle of sector C.",
+                        options: ["A. 45°", "B. 90°", "C. 135°", "D. 180°"],
+                        answer: "B. 90°",
+                        explanation: "360° − 90° − 180° = 90°.",
+                        chartData: { labels: ["A", "B", "C"], angles: [90, 180, 90], values: [10, 20, 10] }
+                    },
+                    {
+                        id: "TP1-S-02", topic: "Pie Charts", sub: "Interpreting Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 80 pupils, the burger sector is 90° and the nasi lemak sector is 180°. How many chose either of these foods?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(90 + 180)/360 × 80 = 60 pupils.",
+                        chartData: { labels: ["Burger", "Nasi Lemak", "Other"], angles: [90, 180, 90], values: [20, 40, 20] }
+                    },
+                    {
+                        id: "TP1-S-03", topic: "Pie Charts", sub: "Comparing Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "In a survey of 120 pupils, the banana sector is 90° and the apple sector is 45°. How many more pupils chose bananas than apples?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 30"],
+                        answer: "B. 15",
+                        explanation: "(90 − 45)/360 × 120 = 15 pupils.",
+                        chartData: { labels: ["Bananas", "Apples", "Other"], angles: [90, 45, 225], values: [30, 15, 75] }
+                    },
+                    {
+                        id: "TP1-S-04", topic: "Pie Charts", sub: "Finding Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "The Computer Club sector is 90°. How many of the 200 pupils are members of the Computer Club?",
+                        options: ["A. 25", "B. 50", "C. 75", "D. 100"],
+                        answer: "B. 50",
+                        explanation: "90/360 × 200 = 50 members.",
+                        chartData: { labels: ["Computer Club", "Other"], angles: [90, 270], values: [50, 150] }
+                    },
+                    {
+                        id: "TP1-S-05", topic: "Pie Charts", sub: "Completing Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Three of the four sectors are 45°, 90° and 135°. Find the angle of sector X.",
+                        options: ["A. 45°", "B. 60°", "C. 90°", "D. 120°"],
+                        answer: "C. 90°",
+                        explanation: "360° − (45° + 90° + 135°) = 90°.",
+                        chartData: { labels: ["45°", "90°", "135°", "X"], angles: [45, 90, 135, 90], values: [5, 10, 15, 10] }
+                    },
+                    {
+                        id: "TP1-S-06", topic: "Pie Charts", sub: "Interpreting Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 120 pupils, the Mathematics sector is 180° and the Malay Language sector is 90°. How many chose other subjects?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 50"],
+                        answer: "B. 30",
+                        explanation: "The remaining angle is 360° − 180° − 90° = 90°. 90/360 × 120 = 30 pupils.",
+                        chartData: { labels: ["Mathematics", "Malay Language", "Other"], angles: [180, 90, 90], values: [60, 30, 30] }
+                    },
+                    {
+                        id: "TP1-S-07", topic: "Pie Charts", sub: "Comparing Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "The football sector is 180° and the badminton sector is 45°. How many of the 80 pupils chose either sport?",
+
+                        options: ["A. 35", "B. 40", "C. 45", "D. 50"],
+                        answer: "D. 50",
+                        explanation: "(180 + 45)/360 × 80 = 50 pupils.",
+                        chartData: { labels: ["Football", "Badminton", "Other"], angles: [180, 45, 135], values: [40, 10, 30] }
+                    },
+                    {
+                        id: "TP1-S-08", topic: "Pie Charts", sub: "Finding Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 240 books sold, storybooks occupy a 90° sector and reference books occupy a 45° sector. How many storybooks and reference books were sold altogether?",
+                        options: ["A. 60", "B. 90", "C. 120", "D. 150"],
+                        answer: "B. 90",
+                        explanation: "(90 + 45)/360 × 240 = 90 books.",
+                        chartData: { labels: ["Storybooks", "Reference Books", "Other"], angles: [90, 45, 225], values: [60, 30, 150] }
+                    },
+                    {
+                        id: "TP1-S-09", topic: "Pie Charts", sub: "Completing Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A pie chart has three equal sectors. What is the angle of each sector?",
+                        options: ["A. 90°", "B. 120°", "C. 135°", "D. 180°"],
+                        answer: "B. 120°",
+                        explanation: "360° ÷ 3 = 120°.",
+                        chartData: { labels: ["Part 1", "Part 2", "Part 3"], angles: [120, 120, 120], values: [10, 10, 10] }
+                    },
+                    {
+                        id: "TP1-S-10", topic: "Pie Charts", sub: "Interpreting Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 160 pupils, the red and blue sectors are each 90°. How many chose other colours?",
+                        options: ["A. 40", "B. 60", "C. 80", "D. 100"],
+                        answer: "C. 80",
+                        explanation: "(360 − 90 − 90)/360 × 160 = 80 pupils.",
+                        chartData: { labels: ["Red", "Blue", "Other"], angles: [90, 90, 180], values: [40, 40, 80] }
+                    },
+                    {
+                        id: "TP1-S-11", topic: "Pie Charts", sub: "Comparing Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "The television sector is 180° and the reading sector is 90°. How many times as many pupils chose television as reading?",
+                        options: ["A. Once as many", "B. Twice as many", "C. Three times as many", "D. Four times as many"],
+                        answer: "B. Twice as many",
+                        explanation: "180 ÷ 90 = 2. Twice as many chose television.",
+                        chartData: { labels: ["TV", "Reading", "Other"], angles: [180, 90, 90], values: [20, 10, 10] }
+                    },
+                    {
+                        id: "TP1-S-12", topic: "Pie Charts", sub: "Finding Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+
+
+                        question: "Of 240 pupils at a camp, the cross-country sector is 90° and the orienteering sector is 45°. How many chose either activity?",
+                        options: ["A. 70", "B. 80", "C. 90", "D. 100"],
+                        answer: "C. 90",
+                        explanation: "(90 + 45)/360 × 240 = 90 pupils.",
+                        chartData: { labels: ["Cross-country", "Orienteering", "Other"], angles: [90, 45, 225], values: [60, 30, 150] }
+                    },
+                    {
+                        id: "TP1-S-13", topic: "Pie Charts", sub: "Completing Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Sectors A and B are each 45°. What percentage of the pie chart do they represent together?",
+                        options: ["A. 12.5%", "B. 25%", "C. 50%", "D. 75%"],
+                        answer: "B. 25%",
+                        explanation: "(45 + 45)/360 × 100% = 25%.",
+                        chartData: { labels: ["A", "B", "Other"], angles: [45, 45, 270], values: [10, 10, 60] }
+                    },
+                    {
+                        id: "TP1-S-14", topic: "Pie Charts", sub: "Interpreting Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 80 pupils, the cycling sector is 90° and the walking sector is 180°. How many pupils neither cycle nor walk?",
+                        options: ["A. 10", "B. 20", "C. 30", "D. 40"],
+                        answer: "B. 20",
+                        explanation: "(360 − 90 − 180)/360 × 80 = 20 pupils.",
+                        chartData: { labels: ["Cycling", "Walking", "Other"], angles: [90, 180, 90], values: [20, 40, 20] }
+                    },
+                    {
+                        id: "TP1-S-15", topic: "Pie Charts", sub: "Finding Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 40 pupils, the red sector is 90° and the blue sector is 45°. How many chose a colour other than red or blue?",
+                        options: ["A. 15", "B. 20", "C. 25", "D. 30"],
+                        answer: "C. 25",
+                        explanation: "(360 − 90 − 45)/360 × 40 = 25 pupils.",
+                        chartData: { labels: ["Red", "Blue", "Other"], angles: [90, 45, 225], values: [10, 5, 25] }
+                    },
+                    {
+                        id: "TP1-S-16", topic: "Pie Charts", sub: "Comparing Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Sectors X and Y are 180° and 45°, respectively, in a survey of 160 pupils. Find the difference in the numbers they represent.",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(180 − 45)/360 × 160 = 60 pupils.",
+                        chartData: { labels: ["X", "Y", "Other"], angles: [180, 45, 135], values: [80, 20, 60] }
+                    },
+                    {
+                        id: "TP1-S-17", topic: "Pie Charts", sub: "Completing Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Two of three sectors are 90° and 135°. Find the angle of the third sector.",
+                        options: ["A. 95°", "B. 115°", "C. 125°", "D. 135°"],
+                        answer: "D. 135°",
+                        explanation: "360° − 90° − 135° = 135°.",
+                        chartData: { labels: ["90°", "135°", "Unknown"], angles: [90, 135, 135], values: [10, 15, 15] }
+                    },
+                    {
+                        id: "TP1-S-18", topic: "Pie Charts", sub: "Interpreting Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A shop sells 120 pieces of fruit. Mangoes represent 180° and oranges 90° in a pie chart. How many mangoes and oranges are sold altogether?",
+                        options: ["A. 60", "B. 80", "C. 90", "D. 100"],
+                        answer: "C. 90",
+                        explanation: "(180 + 90)/360 × 120 = 90 pieces of fruit.",
+                        chartData: { labels: ["Mangoes", "Oranges", "Other"], angles: [180, 90, 90], values: [60, 30, 30] }
+                    },
+                    {
+                        id: "TP1-S-19", topic: "Pie Charts", sub: "Finding Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "In a survey of 200 pupils, the basketball sector is 90°. How many pupils did not choose basketball?",
+                        options: ["A. 50", "B. 100", "C. 150", "D. 180"],
+                        answer: "C. 150",
+                        explanation: "(360 − 90)/360 × 200 = 150 pupils.",
+                        chartData: { labels: ["Basketball", "Other"], angles: [90, 270], values: [50, 150] }
+                    },
+                    {
+                        id: "TP1-S-20", topic: "Pie Charts", sub: "Comparing Data", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "The reading sector is 90° and the drawing sector is 45°. Fifteen more pupils chose reading than drawing. How many pupils were surveyed?",
+                        options: ["A. 60", "B. 90", "C. 120", "D. 160"],
+                        answer: "C. 120",
+                        explanation: "The 45° difference represents 15 pupils. 360 ÷ 45 × 15 = 120 pupils.",
+                        chartData: { labels: ["Reading", "Drawing", "Other"], angles: [90, 45, 225], values: [30, 15, 75] }
+                    }
+                ],
+                susah: [
+                    {
+                        id: "TP1-T-01", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A school has 400 pupils. Year 6 represents 90°, Year 5 represents 135° and the remaining sector represents Year 4. How many are in Year 4?",
+
+                        options: ["A. 100", "B. 120", "C. 150", "D. 175"],
+                        answer: "C. 150",
+                        explanation: "(360 − 90 − 135)/360 × 400 = 150 pupils.",
+                        chartData: { labels: ["Year 6", "Year 5", "Year 4"], angles: [90, 135, 135], values: [100, 150, 150] }
+                    },
+                    {
+                        id: "TP1-T-02", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart shows Mathematics (180°), Science (90°) and English (45°). The remaining 45° represents 20 pupils. How many pupils were surveyed?",
+                        options: ["A. 120", "B. 160", "C. 200", "D. 240"],
+                        answer: "B. 160",
+                        explanation: "If 45° represents 20 pupils, 360° represents 360 ÷ 45 × 20 = 160 pupils.",
+                        chartData: { labels: ["Mathematics", "Science", "English", "Other"], angles: [180, 90, 45, 45], values: [80, 40, 20, 20] }
+                    },
+                    {
+                        id: "TP1-T-03", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A shop sold 320 snacks. The pie chart shows curry puffs (180°), doughnuts (90°) and steamed buns (45°). How many other snacks did it sell?",
+                        options: ["A. 30", "B. 40", "C. 50", "D. 60"],
+                        answer: "B. 40",
+                        explanation: "(360 − 180 − 90 − 45)/360 × 320 = 40 snacks.",
+                        chartData: { labels: ["Curry Puffs", "Doughnuts", "Steamed Buns", "Other"], angles: [180, 90, 45, 45], values: [160, 80, 40, 40] }
+                    },
+                    {
+                        id: "TP1-T-04", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 240 pupils, sector A is 90° and sector B is twice that angle. How many pupils does the remaining sector C represent?",
+
+                        options: ["A. 60", "B. 80", "C. 100", "D. 120"],
+                        answer: "A. 60",
+                        explanation: "Sector B is 180°. Sector C is 360° − 90° − 180° = 90°, so it represents 90/360 × 240 = 60 pupils.",
+                        chartData: { labels: ["A", "B", "C"], angles: [90, 180, 90], values: [60, 120, 60] }
+                    },
+                    {
+                        id: "TP1-T-05", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "In a sports survey, 45 pupils chose hockey, represented by a 45° sector. How many pupils were surveyed?",
+                        options: ["A. 180", "B. 240", "C. 320", "D. 360"],
+                        answer: "D. 360",
+                        explanation: "360 ÷ 45 × 45 = 360 pupils.",
+                        chartData: { labels: ["Hockey", "Other"], angles: [45, 315], values: [45, 315] }
+                    },
+                    {
+                        id: "TP1-T-06", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart shows 160 cars by colour. Red is 180°, white 90°, black 45° and silver 45°. How many cars are red or black?",
+                        options: ["A. 100", "B. 110", "C. 120", "D. 130"],
+                        answer: "A. 100",
+                        explanation: "(180 + 45)/360 × 160 = 100 cars.",
+                        chartData: { labels: ["Red", "White", "Black", "Silver"], angles: [180, 90, 45, 45], values: [80, 40, 20, 20] }
+                    },
+                    {
+                        id: "TP1-T-07", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A 90° sector represents the 35 pupils who chose Design and Technology. How many pupils are represented by the whole chart?",
+                        options: ["A. 100", "B. 120", "C. 140", "D. 160"],
+                        answer: "C. 140",
+                        explanation: "360 ÷ 90 × 35 = 140 pupils.",
+                        chartData: { labels: ["Design and Technology", "Other"], angles: [90, 270], values: [35, 105] }
+                    },
+                    {
+                        id: "TP1-T-08", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "The angles of three sectors are in the ratio 1 : 2 : 5. Find the angle of the largest sector.",
+                        options: ["A. 135°", "B. 180°", "C. 225°", "D. 250°"],
+                        answer: "C. 225°",
+                        explanation: "There are 1 + 2 + 5 = 8 parts. The largest sector is 5/8 × 360° = 225°.",
+                        chartData: { labels: ["Sector 1", "Sector 2", "Sector 3"], angles: [45, 90, 225], values: [10, 20, 50] }
+                    },
+                    {
+                        id: "TP1-T-09", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 300 pupils, the Malay Language sector is 180° and the English sector is 90°. How many more pupils chose Malay Language?",
+                        options: ["A. 50", "B. 75", "C. 100", "D. 125"],
+                        answer: "B. 75",
+                        explanation: "(180 − 90)/360 × 300 = 75 pupils.",
+                        chartData: { labels: ["Malay Language", "English", "Other"], angles: [180, 90, 90], values: [150, 75, 75] }
+                    },
+                    {
+                        id: "TP1-T-10", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart shows time at school (180°), tuition (90°), revision (45°) and breaks. Find the angle for breaks.",
+                        options: ["A. 30°", "B. 45°", "C. 60°", "D. 90°"],
+                        answer: "B. 45°",
+                        explanation: "360° − 180° − 90° − 45° = 45°.",
+                        chartData: { labels: ["School", "Tuition", "Revision", "Breaks"], angles: [180, 90, 45, 45], values: [6, 3, 1.5, 1.5] }
+                    },
+                    {
+                        id: "TP1-T-11", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "If 50 pupils are represented by a 90° sector, how many are represented by a 180° sector in the same chart?",
+                        options: ["A. 50", "B. 75", "C. 100", "D. 150"],
+                        answer: "C. 100",
+                        explanation: "180 ÷ 90 × 50 = 100 pupils.",
+                        chartData: { labels: ["Category A", "Category B", "Other"], angles: [90, 180, 90], values: [50, 100, 50] }
+                    },
+                    {
+                        id: "TP1-T-12", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 320 residents, the self-employed sector is 135° and the employees’ sector is 180°. How many residents are in the remaining category?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 50"],
+                        answer: "C. 40",
+                        explanation: "(360 − 135 − 180)/360 × 320 = 40 residents.",
+                        chartData: { labels: ["Self-employed", "Employees", "Other"], angles: [135, 180, 45], values: [120, 160, 40] }
+                    },
+                    {
+                        id: "TP1-T-13", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart of 360 units has four equal sectors. How many units do two sectors represent?",
+                        options: ["A. 90", "B. 120", "C. 180", "D. 240"],
+                        answer: "C. 180",
+                        explanation: "Two of four equal sectors represent half of 360 units, or 180 units.",
+                        chartData: { labels: ["S1", "S2", "S3", "S4"], angles: [90, 90, 90, 90], values: [90, 90, 90, 90] }
+                    },
+                    {
+                        id: "TP1-T-14", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sectors P and Q are 90° and 45°. Together they represent 60 units. How many units does the whole chart represent?",
+                        options: ["A. 120", "B. 160", "C. 180", "D. 240"],
+                        answer: "B. 160",
+                        explanation: "The combined angle is 135°. 360 ÷ 135 × 60 = 160 units.",
+                        chartData: { labels: ["P", "Q", "Other"], angles: [90, 45, 225], values: [40, 20, 100] }
+                    },
+                    {
+                        id: "TP1-T-15", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 200 pupils, the excellent sector is 180°, the pass sector is 135° and the fail sector is 45°. How many passed or achieved an excellent result?",
+                        options: ["A. 125", "B. 150", "C. 175", "D. 190"],
+                        answer: "C. 175",
+                        explanation: "(180 + 135)/360 × 200 = 175 pupils.",
+                        chartData: { labels: ["Excellent", "Pass", "Fail"], angles: [180, 135, 45], values: [100, 75, 25] }
+                    },
+                    {
+                        id: "TP1-T-16", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sector X is 90° and represents 60 people. Sector Y represents 30 people. Find its angle.",
+                        options: ["A. 30°", "B. 45°", "C. 60°", "D. 90°"],
+                        answer: "B. 45°",
+                        explanation: "30 is half of 60, so the angle is half of 90°, or 45°.",
+                        chartData: { labels: ["X", "Y", "Other"], angles: [90, 45, 225], values: [60, 30, 150] }
+                    },
+                    {
+                        id: "TP1-T-17", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A company sold 400 bus tickets. The pie chart shows north (180°), south (90°), east (45°) and west (45°). How many tickets were sold for the north or east?",
+                        options: ["A. 200", "B. 225", "C. 250", "D. 275"],
+                        answer: "C. 250",
+                        explanation: "(180 + 45)/360 × 400 = 250 tickets.",
+                        chartData: { labels: ["North", "South", "East", "West"], angles: [180, 90, 45, 45], values: [200, 100, 50, 50] }
+                    },
+                    {
+                        id: "TP1-T-18", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A 135° sector M is part of a pie chart representing 240 units. How many units does M represent?",
+                        options: ["A. 75", "B. 90", "C. 105", "D. 120"],
+                        answer: "B. 90", // Wait: 135/360 * 240 = 3/8 * 240 = 90 unit. Correct!
+                        explanation: "135/360 × 240 = 90 units.",
+                        chartData: { labels: ["M", "Other"], angles: [135, 225], values: [90, 150] }
+                    },
+                    {
+                        id: "TP1-T-19", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 160 stationery items, pens occupy 180°, pencils 90°, erasers 45° and rulers 45°. How many more pens than erasers are there?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(180 − 45)/360 × 160 = 60 items.",
+                        chartData: { labels: ["Pens", "Pencils", "Erasers", "Rulers"], angles: [180, 90, 45, 45], values: [80, 40, 20, 20] }
+                    },
+                    {
+                        id: "TP1-T-20", topic: "Pie Charts", sub: "Multi-step Problem Solving", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sector A represents 25% of a pie chart and sector B has an angle of 90°. Find the angle of sector A.",
+                        options: ["A. 45°", "B. 90°", "C. 135°", "D. 180°"],
+                        answer: "B. 90°",
+                        explanation: "25% × 360° = 90°.",
+                        chartData: { labels: ["A", "B", "Other"], angles: [90, 90, 180], values: [25, 25, 50] }
+                    }
+                ]
+            },
+
+            // ==================== TOPIK 2: KEBOLEHJADIAN (60 Soalan) ====================
+            2: {
+                mudah: [
+                    {
+                        id: "TP2-M-01", topic: "Probability", sub: "Basic Concepts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is a cat to fly through the air without wings?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "A cat cannot fly naturally, so this is impossible.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-M-02", topic: "Probability", sub: "Basic Concepts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is the Sun to rise in the east?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "The Sun rises in the east, so this is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-03", topic: "Probability", sub: "Dice", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "How likely is a fair six-sided die to show a number less than 7?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "All six possible numbers, 1 to 6, are less than 7.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-04", topic: "Probability", sub: "Coins", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "How likely is a fair 20 sen coin to land tails up?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "C. Equally likely",
+                        explanation: "A fair coin has two equally likely outcomes. The probability of tails is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-M-05", topic: "Probability", sub: "Balls in a Bag", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A bag contains five red balls. Aina draws one without looking. How likely is it to be red?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "All five balls are red. Drawing red is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-06", topic: "Probability", sub: "Days of the Week", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is Tuesday to follow Monday?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "Tuesday is the day after Monday.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-07", topic: "Probability", sub: "Basic Concepts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is a person to breathe underwater indefinitely without breathing equipment?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "People cannot breathe water without breathing equipment.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-M-08", topic: "Probability", sub: "Dice", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "How likely is a standard six-sided die to show an 8?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "A standard die is numbered 1 to 6, so rolling an 8 is impossible.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-M-09", topic: "Probability", sub: "Balls in a Bag", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Bag A has nine red balls and one blue ball. How likely is a randomly drawn ball to be red?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Nine of the ten balls are red, so drawing red is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-M-10", topic: "Probability", sub: "Balls in a Bag", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A bag contains nine red balls and one blue ball. How likely is a randomly drawn ball to be blue?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "B. Unlikely",
+                        explanation: "Only one of the ten balls is blue, so drawing blue is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-M-11", topic: "Probability", sub: "Everyday Situations", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A Year 6 pupil revises for a maths test. Can the pupil score 100%?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Possible", "D. Certain"],
+                        answer: "C. Possible",
+                        explanation: "A full mark is possible. Revising does not guarantee it.",
+                        chartData: { type: "prob", status: "mungkin" }
+                    },
+                    {
+                        id: "TP2-M-12", topic: "Probability", sub: "Letter Cards", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "One of the letter cards M, A, T and H is chosen at random. How likely is it to show the letter A?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "B. Unlikely",
+                        explanation: "Only one of four cards shows A. The probability is 1/4, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-M-13", topic: "Probability", sub: "Weather", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is rain when dark storm clouds are overhead?",
+
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "D. Likely",
+                        explanation: "Dark storm clouds make rain likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-M-14", topic: "Probability", sub: "Dice", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "How likely is a fair six-sided die to show an even number?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "C. Equally likely",
+                        explanation: "Three of the six outcomes are even, so the probability is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-M-15", topic: "Probability", sub: "Basic Concepts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Water reaches its boiling point at 100°C at standard atmospheric pressure. How likely is it to boil?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "At its boiling point, water boils under the stated conditions.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-16", topic: "Probability", sub: "Balls in a Bag", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A bag has five yellow balls and five green balls. How likely is a randomly drawn ball to be yellow?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "C. Equally likely",
+                        explanation: "Five of the ten balls are yellow. The probability is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-M-17", topic: "Probability", sub: "Spinner", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A fair spinner has four equal sectors. Three are red and one is blue. How likely is it to stop on red?",
+
+                        options: ["A. Impossible", "B. Unlikely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Three of the four sectors are red. The probability is 3/4, so red is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-M-18", topic: "Probability", sub: "Everyday Situations", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A pupil has just turned 12. Which likelihood describes their age being 13 on their next birthday?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "A person’s age increases by one year on their next birthday.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-M-19", topic: "Probability", sub: "Number Cards", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 10. How likely is it to show 11?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "None of the cards shows 11.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-M-20", topic: "Probability", sub: "Basic Concepts", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A stone denser than water is dropped into a pond. How likely is it to sink?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "A stone denser than water sinks.",
+                        chartData: { type: "prob", status: "pasti" }
+                    }
+                ],
+                sederhana: [
+                    {
+                        id: "TP2-S-01", topic: "Probability", sub: "Comparing Events", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Bag X has eight black balls and two white balls. Bag Y has five of each. Which bag gives a better chance of drawing a black ball?",
+                        options: ["A. Bag X", "B. Bag Y", "C. Equal", "D. Uncertain"],
+                        answer: "A. Bag X",
+                        explanation: "The chance is 8/10 in Bag X and 5/10 in Bag Y.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-02", topic: "Probability", sub: "Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Which is more likely on a fair die, rolling a prime number or rolling a multiple of 4?",
+                        options: ["A. A prime number is more likely", "B. A multiple of 4 is more likely", "C. Equal", "D. Unrelated"],
+                        answer: "A. A prime number is more likely",
+                        explanation: "There are three prime outcomes (2, 3 and 5) and one multiple of 4.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-03", topic: "Probability", sub: "Number Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is chosen at random from 1 to 20. How likely is it to be a multiple of 5?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "B. Unlikely",
+                        explanation: "Four of the 20 cards show multiples of 5. A probability of 1/5 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-S-04", topic: "Probability", sub: "Balls in a Bag", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A bag has seven red balls, seven blue balls and one yellow ball. Which colour is least likely to be drawn?",
+                        options: ["A. Drawing a red ball", "B. Drawing a blue ball", "C. Drawing a yellow ball", "D. Drawing a red or blue ball"],
+                        answer: "C. Drawing a yellow ball",
+                        explanation: "Yellow is least likely because there is only one yellow ball.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-S-05", topic: "Probability", sub: "Spinner", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A fair spinner has eight equal sectors. Four are blue, two red and two yellow. How likely is it to stop on blue?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "B. Equally likely",
+                        explanation: "Four of the eight sectors are blue. The probability is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-06", topic: "Probability", sub: "Letter Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A letter is drawn at random from the letters in MATHEMATICS. Compare the chances of drawing M and T.",
+                        options: ["A. M is more likely", "B. T is more likely", "C. Equally likely", "D. There is no M"],
+                        answer: "C. Equally likely",
+                        explanation: "MATHEMATICS contains two Ms and two Ts, so the chances are equal.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-07", topic: "Probability", sub: "Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "How likely is a fair die to show a number greater than 2?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Four of six outcomes are greater than 2. A probability of 2/3 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-08", topic: "Probability", sub: "Balls in a Bag", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Bag A has three red balls and seven green balls. Bag B has five of each. Which bag gives the better chance of drawing green?",
+                        options: ["A. Bag A", "B. Bag B", "C. Both are equally likely", "D. Uncertain"],
+                        answer: "A. Bag A",
+                        explanation: "Bag A gives a chance of 7/10, compared with 5/10 for Bag B.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-09", topic: "Probability", sub: "Days of the Week", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A day of the week is chosen at random. How likely is its English name to begin with S?",
+
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Saturday and Sunday are the only two days that begin with S. A probability of 2/7 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-S-10", topic: "Probability", sub: "Number Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 10. How likely is it to show an even number?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "B. Equally likely",
+                        explanation: "Five of ten cards are even. The probability is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-11", topic: "Probability", sub: "Spinner", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A fair spinner has equal sectors numbered 1 to 10. How likely is it to stop on a multiple of 3?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Three sectors show multiples of 3 (3, 6 and 9). A probability of 3/10 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-S-12", topic: "Probability", sub: "Balls in a Bag", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A bag has six yellow balls, four red balls and two green balls. Which colour is most likely to be drawn?",
+                        options: ["A. Yellow ball", "B. Red ball", "C. Green ball", "D. Red or green ball"],
+                        answer: "A. Yellow ball",
+                        explanation: "Yellow is most likely because there are six yellow balls, more than any other colour.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-13", topic: "Probability", sub: "Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "How likely is a fair die to show a multiple of 2 or 3?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Four outcomes qualify (2, 3, 4 and 6). A probability of 2/3 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-14", topic: "Probability", sub: "Everyday Situations", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Is Ali certain to win first place in a school quiz?",
+                        options: ["A. Certain", "B. Impossible", "C. Possible", "D. Unlikely"],
+                        answer: "C. Possible",
+                        explanation: "Ali may win. The result depends on how he and the other participants perform.",
+                        chartData: { type: "prob", status: "mungkin" }
+                    },
+                    {
+                        id: "TP2-S-15", topic: "Probability", sub: "Number Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 50. How likely is it to show a number greater than 10?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Forty of the 50 cards show numbers greater than 10. A probability of 4/5 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-16", topic: "Probability", sub: "Balls in a Bag", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Bag X has four red balls and six blue balls. Bag Y has two red and eight blue. Which bag gives the better chance of drawing red?",
+                        options: ["A. Bag X", "B. Bag Y", "C. Equal", "D. Uncertain"],
+                        answer: "A. Bag X",
+                        explanation: "Bag X gives a chance of 4/10, compared with 2/10 for Bag Y.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-17", topic: "Probability", sub: "Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Compare the chances of rolling 1 and rolling a number greater than 1 on a fair die.",
+                        options: ["A. Rolling 1 is more likely", "B. Rolling greater than 1 is more likely", "C. Equal", "D. Unrelated"],
+                        answer: "B. Rolling greater than 1 is more likely",
+                        explanation: "Five outcomes are greater than 1. Only one outcome is 1.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-18", topic: "Probability", sub: "Months of the Year", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A month is chosen at random. How likely is it to have 31 days?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Seven of the 12 months have 31 days. A probability of 7/12 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-S-19", topic: "Probability", sub: "Letter Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A letter is chosen at random from the letters in SCHOOL. Which is more likely, drawing a vowel or drawing a consonant?",
+                        options: ["A. A vowel is more likely", "B. A consonant is more likely", "C. Equally likely", "D. There are no vowels"],
+                        answer: "B. A consonant is more likely",
+                        explanation: "SCHOOL has four consonants and two vowels, so drawing a consonant is more likely.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-S-20", topic: "Probability", sub: "Spinner", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A fair spinner has six equal sectors. Five are green and one is red. How likely is it to stop on red?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Only one of six sectors is red, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    }
+                ],
+                susah: [
+                    {
+                        id: "TP2-T-01", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Bag P contains three red balls and two white balls. Bag Q contains six red and four white. Which bag gives the better chance of drawing a white ball?",
+                        options: ["A. Bag P", "B. Bag Q", "C. Both bags give the same chance", "D. Bag P is less likely"],
+                        answer: "C. Both bags give the same chance",
+                        explanation: "The chances are equal: 2/5 in Bag P and 4/10 = 2/5 in Bag Q.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-T-02", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Box A has ten odd-numbered cards. Box B has five odd-numbered and five even-numbered cards. Which statement is true?",
+                        options: ["A. An odd number is certain from Box A", "B. An even number is impossible from Box B", "C. An odd number is unlikely from Box A", "D. An odd number is certain from Box B"],
+                        answer: "A. An odd number is certain from Box A",
+                        explanation: "Every card in Box A is odd, so an odd number is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-T-03", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A bag has four red balls, five blue balls and some green balls. Green is strictly more likely than either other colour. What is the smallest possible number of green balls?",
+                        options: ["A. 4", "B. 5", "C. 6", "D. 10"],
+                        answer: "C. 6",
+                        explanation: "Green must outnumber both red and blue. The smallest number greater than five is six.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-T-04", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Two fair six-sided dice are rolled. How likely is their sum to be 13?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "The highest possible sum is 6 + 6 = 12.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-T-05", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Four cards show the prime numbers 2, 3, 5 and 7. How likely is a randomly drawn card to show an even prime?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Only one card out of four shows an even prime, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-06", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "One of 100 raffle tickets wins. Ali buys 50 tickets. How likely is he to win?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "B. Equally likely",
+                        explanation: "Ali owns 50 of the 100 tickets. His chance of winning equals his chance of losing.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP2-T-07", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A bag contains 20 balls. Drawing a red ball is certain. How many blue balls are in the bag?",
+                        options: ["A. 0", "B. 5", "C. 10", "D. 20"],
+                        answer: "A. 0",
+                        explanation: "If drawing red is certain, all 20 balls are red. There are no blue balls.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-T-08", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A fair spinner has equal sectors numbered 1 to 12. How likely is it to stop on a multiple of 4?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely", // Wait: 3 out of 12 = 1/4 = 25% -> kecil kemungkinan. Correct!
+                        explanation: "Three of the 12 sectors show multiples of 4. A probability of 1/4 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-09", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Bag A has five red and five black balls. Bag B has nine red and one black. Which bag gives the better chance of drawing red on the first draw?",
+                        options: ["A. Bag A", "B. Bag B", "C. Both are equally likely", "D. Either bag"],
+                        answer: "B. Bag B",
+                        explanation: "Bag B gives a chance of 9/10, compared with 5/10 for Bag A.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-T-10", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A card is chosen at random from cards numbered 1 to 100. How likely is it to be a multiple of 10?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely",
+                        explanation: "Ten of the 100 cards are multiples of 10, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-11", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "How likely is rain in a hot desert under a cloudless sky?",
+
+                        options: ["A. Impossible", "B. Unlikely", "C. Likely", "D. Certain"],
+                        answer: "A. Impossible", // Let's use Mustahil for extreme arid desert without cloud.
+                        explanation: "Without rain clouds overhead in these conditions, rain is impossible.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP2-T-12", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A box has three red pens, three blue pens and three black pens. How likely is a randomly drawn pen to be blue or black?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Six of the nine pens are blue or black. A probability of 2/3 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-T-13", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Siti tosses a coin 100 times and gets 95 tails and five heads. What might this result suggest?",
+                        options: ["A. The coin might be biased", "B. Certain event", "C. Impossible", "D. The maths is wrong"],
+                        answer: "A. The coin might be biased",
+                        explanation: "A result this far from half tails suggests that the coin might be biased.",
+                        chartData: { type: "prob", status: "mungkin" }
+                    },
+                    {
+                        id: "TP2-T-14", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A letter is drawn at random from the letters in MATHEMATICS. Which is more likely, drawing a consonant or drawing a vowel?",
+                        options: ["A. A consonant is more likely", "B. A vowel is more likely", "C. Equal", "D. There are no consonants"],
+                        answer: "A. A consonant is more likely",
+                        explanation: "MATHEMATICS has seven consonants and four vowels, so drawing a consonant is more likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP2-T-15", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A jar holds 25 red, 15 blue and 10 green marbles. Five red marbles are removed. Is a randomly drawn marble now more likely or less likely to be red than before?",
+                        options: ["A. The chance is unchanged", "B. More likely", "C. Less likely", "D. Certain"],
+                        answer: "C. Less likely",
+                        explanation: "The chance falls from 25/50 to 20/45, so it is lower.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-16", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Event A has probability 0 and event B has probability 1. Which statement is true?",
+                        options: ["A. Event A is certain", "B. Event B is impossible", "C. Event B is certain", "D. Both are equally likely"],
+                        answer: "C. Event B is certain",
+                        explanation: "A probability of 1 means event B is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-T-17", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 20. How likely is it to show a prime number?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely", // 8/20 = 40% -> kecil kemungkinan (di bawah 50%). Correct!
+                        explanation: "Eight of the 20 cards show primes. A probability of 2/5 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-18", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A fair spinner has eight sectors numbered 1 to 8. How likely is it to stop on an even or an odd number?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "Every number is even or odd, so the event is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP2-T-19", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A container holds only red and green marbles. It is unlikely that a randomly drawn marble will be green. Which ratio of red to green is reasonable?",
+                        options: ["A. 1 red : 1 green", "B. 2 red : 8 green", "C. 8 red : 2 green", "D. 5 red : 5 green"],
+                        answer: "C. 8 red : 2 green",
+                        explanation: "With eight red marbles for every two green marbles, the probability of green is 1/5.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP2-T-20", topic: "Probability", sub: "Multi-step Reasoning", level: "susah", cog: "Applying", type: "objektif",
+                        question: "What does a probability of 0.5 of winning a draw mean?",
+                        options: ["A. Certain to win", "B. Impossible to win", "C. Equally likely to win or lose", "D. Unlikely"],
+                        answer: "C. Equally likely to win or lose",
+                        explanation: "A probability of 0.5 means winning and losing are equally likely.",
+                        chartData: { type: "prob", status: "sama" }
+                    }
+                ]
+            },
+
+            // ==================== TOPIK 3: PENYELESAIAN MASALAH (60 Soalan) ====================
+            3: {
+                mudah: [
+                    {
+                        id: "TP3-M-01", topic: "Problem Solving", sub: "Pie Charts and Quantities", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 40 pupils, the football sector in a pie chart is 90°. How many chose football?",
+                        options: ["A. 5", "B. 10", "C. 15", "D. 20"],
+                        answer: "B. 10",
+                        explanation: "90/360 × 40 = 10 pupils.",
+                        chartData: { labels: ["Football", "Other"], angles: [90, 270], values: [10, 30] }
+                    },
+                    {
+                        id: "TP3-M-02", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A box contains five red pencils and no others. How likely is Azim to draw a red pencil without looking?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "Every pencil is red, so drawing red is certain.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP3-M-03", topic: "Problem Solving", sub: "Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 60 pieces of fruit sold at the canteen, the banana sector is 180°. How many bananas were sold?",
+                        options: ["A. 15", "B. 20", "C. 30", "D. 45"],
+                        answer: "C. 30",
+                        explanation: "180/360 × 60 = 30 bananas.",
+                        chartData: { labels: ["Bananas", "Other"], angles: [180, 180], values: [30, 30] }
+                    },
+                    {
+                        id: "TP3-M-04", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Mum switches on a working rice cooker with the correct amounts of rice and water. How likely is the rice to cook?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "D. Likely",
+                        explanation: "With a working cooker and the correct ingredients, the rice is likely to cook.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP3-M-05", topic: "Problem Solving", sub: "Interpreting Data", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "There are 40 pupils in Year 6 Bestari. A 90° sector represents those who arrived early. How many arrived early?",
+                        options: ["A. 5", "B. 10", "C. 15", "D. 20"],
+                        answer: "B. 10",
+                        explanation: "90/360 × 40 = 10 pupils.",
+                        chartData: { labels: ["Arrived Early", "Other"], angles: [90, 270], values: [10, 30] }
+                    },
+                    {
+                        id: "TP3-M-06", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is a fair 20 sen coin to land heads up?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "C. Equally likely",
+                        explanation: "A fair coin is equally likely to land heads or tails.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP3-M-07", topic: "Problem Solving", sub: "Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "In a survey of 80 pupils, iced tea is represented by a 45° sector. How many pupils chose iced tea?",
+                        options: ["A. 5", "B. 10", "C. 15", "D. 20"],
+                        answer: "B. 10",
+                        explanation: "45/360 × 80 = 10 pupils.",
+                        chartData: { labels: ["Iced Tea", "Other"], angles: [45, 315], values: [10, 70] }
+                    },
+                    {
+                        id: "TP3-M-08", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Raffle tickets are numbered 1 to 10. How likely is it to draw ticket 15?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "None of the tickets is numbered 15.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP3-M-09", topic: "Problem Solving", sub: "Interpreting Data", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 90° sector represents pupils who chose reading. How many of the 120 pupils chose reading?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 60"],
+                        answer: "B. 30",
+                        explanation: "90/360 × 120 = 30 pupils.",
+                        chartData: { labels: ["Reading", "Other"], angles: [90, 270], values: [30, 90] }
+                    },
+                    {
+                        id: "TP3-M-10", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A bag contains eight red balls and two blue balls. How likely is a randomly drawn ball to be red?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Likely", "D. Certain"],
+                        answer: "C. Likely",
+                        explanation: "Eight of the ten balls are red. A probability of 4/5 is likely.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP3-M-11", topic: "Problem Solving", sub: "Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 100 athletes, a 180° sector represents runners in the sprint. How many are in that event?",
+                        options: ["A. 25", "B. 50", "C. 75", "D. 100"],
+                        answer: "B. 50",
+                        explanation: "180/360 × 100 = 50 athletes.",
+                        chartData: { labels: ["Sprint", "Other"], angles: [180, 180], values: [50, 50] }
+                    },
+                    {
+                        id: "TP3-M-12", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "How likely is a six-sided die to show 7?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "A six-sided die is numbered only 1 to 6.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP3-M-13", topic: "Problem Solving", sub: "Interpreting Data", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 60 canteen customers, the fried noodles sector is 90°. How many bought fried noodles?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 30"],
+                        answer: "B. 15",
+                        explanation: "90/360 × 60 = 15 customers.",
+                        chartData: { labels: ["Fried Noodles", "Other"], angles: [90, 270], values: [15, 45] }
+                    },
+                    {
+                        id: "TP3-M-14", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "Today is Wednesday. How likely is tomorrow to be Thursday?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "D. Certain",
+                        explanation: "Thursday always follows Wednesday.",
+                        chartData: { type: "prob", status: "pasti" }
+                    },
+                    {
+                        id: "TP3-M-15", topic: "Problem Solving", sub: "Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 45° sector represents Scouts in green uniform. How many of the 160 Scouts wear green?",
+                        options: ["A. 10", "B. 15", "C. 20", "D. 25"],
+                        answer: "C. 20",
+                        explanation: "45/360 × 160 = 20 Scouts.",
+                        chartData: { labels: ["Green", "Other"], angles: [45, 315], values: [20, 140] }
+                    },
+                    {
+                        id: "TP3-M-16", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A box contains three red cards and three yellow cards. How likely is a randomly drawn card to be red?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "C. Equally likely",
+                        explanation: "Three of the six cards are red. The probability is 1/2.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP3-M-17", topic: "Problem Solving", sub: "Interpreting Data", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "Of 200 quiz participants, the Year 6 Arif sector is 90°. How many participants are in Year 6 Arif?",
+                        options: ["A. 25", "B. 50", "C. 75", "D. 100"],
+                        answer: "B. 50",
+                        explanation: "90/360 × 200 = 50 pupils.",
+                        chartData: { labels: ["6 Arif", "Other"], angles: [90, 270], values: [50, 150] }
+                    },
+                    {
+                        id: "TP3-M-18", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A rubber ball is dropped onto a hard floor. How likely is it to bounce?",
+
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "D. Likely",
+                        explanation: "Rubber balls usually bounce on hard surfaces.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP3-M-19", topic: "Problem Solving", sub: "Pie Charts", level: "mudah", cog: "Understanding", type: "objektif",
+                        question: "A 90° sector represents reference books in a class library of 40 books. How many reference books are there?",
+                        options: ["A. 5", "B. 10", "C. 15", "D. 20"],
+                        answer: "B. 10",
+                        explanation: "90/360 × 40 = 10 reference books.",
+                        chartData: { labels: ["Reference Books", "Other"], angles: [90, 270], values: [10, 30] }
+                    },
+                    {
+                        id: "TP3-M-20", topic: "Problem Solving", sub: "Everyday Probability", level: "mudah", cog: "Remembering", type: "objektif",
+                        question: "A pupil follows their usual route to school on foot. How likely is the pupil to arrive at school?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "D. Likely",
+                        explanation: "Arriving at school is likely when the pupil follows their usual route.",
+                        chartData: { type: "prob", status: "besar" }
+                    }
+                ],
+                sederhana: [
+                    {
+                        id: "TP3-S-01", topic: "Problem Solving", sub: "Data and Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 80 pupils, the football sector is 180° and the badminton sector is 90°. How many chose either sport?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(180 + 90)/360 × 80 = 60 pupils.",
+                        chartData: { labels: ["Football", "Badminton", "Other"], angles: [180, 90, 90], values: [40, 20, 20] }
+                    },
+                    {
+                        id: "TP3-S-02", topic: "Problem Solving", sub: "Combining Events", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Box A has three red and seven blue marbles. Box B has five of each. Which box gives a better chance of drawing red?",
+                        options: ["A. Box A", "B. Box B", "C. Both are equally likely", "D. Insufficient information"],
+                        answer: "B. Box B",
+                        explanation: "Box B gives a chance of 5/10, compared with 3/10 for Box A.",
+                        chartData: { type: "prob", status: "besar" }
+                    },
+                    {
+                        id: "TP3-S-03", topic: "Problem Solving", sub: "Multi-step Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 120 books sold, storybooks occupy 90° and exercise books 135° in a pie chart. How many of these two types were sold altogether?",
+                        options: ["A. 65", "B. 75", "C. 85", "D. 95"],
+                        answer: "B. 75", // Wait: 90 + 135 = 225°. 225/360 * 120 = 5/8 * 120 = 75 naskhah. Correct!
+                        explanation: "(90 + 135)/360 × 120 = 75 books.",
+                        chartData: { labels: ["Storybooks", "Exercise Books", "Other"], angles: [90, 135, 135], values: [30, 45, 45] }
+                    },
+                    {
+                        id: "TP3-S-04", topic: "Problem Solving", sub: "Drawing Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 20. How likely is it to show a multiple of 4?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Five of the 20 cards show multiples of 4. A probability of 1/4 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-05", topic: "Problem Solving", sub: "Comparing Quantities", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "In a survey of 160 pupils, mangoes are represented by 90° and oranges by 45°. How many more pupils chose mangoes?",
+                        options: ["A. 15", "B. 20", "C. 25", "D. 30"],
+                        answer: "B. 20", // Wait: (90 - 45)/360 * 160 = 45/360 * 160 = 1/8 * 160 = 20 orang. Correct!
+                        explanation: "(90 − 45)/360 × 160 = 20 pupils.",
+                        chartData: { labels: ["Mangoes", "Oranges", "Other"], angles: [90, 45, 225], values: [40, 20, 100] }
+                    },
+                    {
+                        id: "TP3-S-06", topic: "Problem Solving", sub: "Rolling Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "On a fair die, which is more likely, rolling a number less than 3 or rolling a number greater than 3?",
+                        options: ["A. Less than 3 is more likely", "B. Greater than 3 is more likely", "C. Equal", "D. Unrelated"],
+                        answer: "B. Greater than 3 is more likely",
+                        explanation: "Three outcomes are greater than 3, compared with two less than 3.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP3-S-07", topic: "Problem Solving", sub: "Finding the Remainder", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 200 pupils, the art and sport sectors are each 90°. How many chose other activities?",
+                        options: ["A. 50", "B. 80", "C. 100", "D. 120"],
+                        answer: "C. 100",
+                        explanation: "(360 − 90 − 90)/360 × 200 = 100 pupils.",
+                        chartData: { labels: ["Art", "Sport", "Other"], angles: [90, 90, 180], values: [50, 50, 100] }
+                    },
+                    {
+                        id: "TP3-S-08", topic: "Problem Solving", sub: "Days of the Week", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A day of the week is chosen at random. How likely is its English name to begin with Z?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "A. Impossible",
+                        explanation: "No English day name begins with Z.",
+                        chartData: { type: "prob", status: "mustahil" }
+                    },
+                    {
+                        id: "TP3-S-09", topic: "Problem Solving", sub: "Sales Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 240 stationery items sold, erasers occupy 45° and pencils occupy 90°. How many erasers and pencils were sold altogether?",
+                        options: ["A. 60", "B. 70", "C. 80", "D. 90"],
+                        answer: "D. 90",
+                        explanation: "(45 + 90)/360 × 240 = 90 items.",
+                        chartData: { labels: ["Erasers", "Pencils", "Other"], angles: [45, 90, 225], values: [30, 60, 150] }
+                    },
+                    {
+                        id: "TP3-S-10", topic: "Problem Solving", sub: "Drawing Marbles", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A bag contains four green, four red and four yellow marbles. How likely is a randomly drawn marble to be red?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely",
+                        explanation: "Four of the 12 marbles are red. A probability of 1/3 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-11", topic: "Problem Solving", sub: "Finding Quantities from Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "In a chart of 120 pupils, the Science Club and Language Club sectors are each 90°. How many pupils belong to either of those clubs?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 80"],
+                        answer: "C. 60",
+                        explanation: "(90 + 90)/360 × 120 = 60 pupils.",
+                        chartData: { labels: ["Science", "Language", "Other"], angles: [90, 90, 180], values: [30, 30, 60] }
+                    },
+                    {
+                        id: "TP3-S-12", topic: "Problem Solving", sub: "Drawing Cards", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is chosen at random from cards numbered 1 to 50. How likely is it to show a number less than 10?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely",
+                        explanation: "Nine of the 50 cards show numbers less than 10. A probability of 9/50 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-13", topic: "Problem Solving", sub: "Multi-step Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 160 cars, white occupies 180°, black 90° and silver 90°. How many are black?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 50"],
+                        answer: "C. 40",
+                        explanation: "90/360 × 160 = 40 cars.",
+                        chartData: { labels: ["White", "Black", "Silver"], angles: [180, 90, 90], values: [80, 40, 40] }
+                    },
+                    {
+                        id: "TP3-S-14", topic: "Problem Solving", sub: "Rolling Dice", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "How likely is a fair die to show a multiple of 3?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Two of the six outcomes are multiples of 3, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-15", topic: "Problem Solving", sub: "Finding the Difference", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 160 pupils, Mathematics occupies 180° and History 45°. How many more chose Mathematics than History?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(180 − 45)/360 × 160 = 60 pupils.",
+                        chartData: { labels: ["Mathematics", "History", "Other"], angles: [180, 45, 135], values: [80, 20, 60] }
+                    },
+                    {
+                        id: "TP3-S-16", topic: "Problem Solving", sub: "Coin Tosses", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Ali tosses two fair coins. How likely are both to land tails up?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "B. Unlikely",
+                        explanation: "The four equally likely outcomes are HH, HT, TH and TT. Only TT gives two tails, so it is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-17", topic: "Problem Solving", sub: "Finding Quantities from Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Of 300 pupils, a 90° sector represents Girl Guides. How many Girl Guides are there?",
+                        options: ["A. 50", "B. 75", "C. 100", "D. 125"],
+                        answer: "B. 75",
+                        explanation: "90/360 × 300 = 75 Girl Guides.",
+                        chartData: { labels: ["Girl Guides", "Other"], angles: [90, 270], values: [75, 225] }
+                    },
+                    {
+                        id: "TP3-S-18", topic: "Problem Solving", sub: "Everyday Probability", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A card is drawn at random from cards numbered 1 to 10. How likely is it to show a prime number?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Four of the ten cards show prime numbers. A probability of 2/5 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-S-19", topic: "Problem Solving", sub: "Sales Pie Charts", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "A stall sold 120 cups of drinks. Plain tea occupies 180° and syrup drinks occupy 90°. How many cups of other drinks were sold?",
+                        options: ["A. 20", "B. 30", "C. 40", "D. 50"],
+                        answer: "B. 30",
+                        explanation: "(360 − 180 − 90)/360 × 120 = 30 cups.",
+                        chartData: { labels: ["Plain Tea", "Syrup Drinks", "Other"], angles: [180, 90, 90], values: [60, 30, 30] }
+                    },
+                    {
+                        id: "TP3-S-20", topic: "Problem Solving", sub: "Drawing Balls", level: "sederhana", cog: "Applying", type: "objektif",
+                        question: "Bag A has two red balls and eight blue balls. Bag B has five of each. Which bag gives you a better chance of drawing red?",
+                        options: ["A. Bag A", "B. Bag B", "C. Equal", "D. Uncertain"],
+                        answer: "B. Bag B",
+                        explanation: "Bag B gives a chance of 5/10, compared with 2/10 for Bag A.",
+                        chartData: { type: "prob", status: "sama" }
+                    }
+                ],
+                susah: [
+                    {
+                        id: "TP3-T-01", topic: "Problem Solving", sub: "Pie Charts and Probability", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A bag holds 160 marbles. The colour sectors are red (180°), blue (90°), green (45°) and yellow (45°). How likely is a randomly drawn marble to be green?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Certain"],
+                        answer: "B. Unlikely",
+                        explanation: "Green represents 45/360 = 1/8 of the marbles, so drawing green is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-T-02", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 400 Year 6 pupils, 135° represents those choosing extra Science classes and 180° those choosing Mathematics. How many chose neither subject?",
+                        options: ["A. 30", "B. 40", "C. 50", "D. 60"],
+                        answer: "C. 50",
+                        explanation: "(360 − 135 − 180)/360 × 400 = 50 pupils.",
+                        chartData: { labels: ["Science", "Mathematics", "Other"], angles: [135, 180, 45], values: [150, 200, 50] }
+                    },
+                    {
+                        id: "TP3-T-03", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 240 quiz participants, a 90° sector represents those with excellent results. How many did not achieve an excellent result?",
+                        options: ["A. 60", "B. 120", "C. 150", "D. 180"],
+                        answer: "D. 180",
+                        explanation: "(360 − 90)/360 × 240 = 180 participants.",
+                        chartData: { labels: ["Excellent", "Other"], angles: [90, 270], values: [60, 180] }
+                    },
+                    {
+                        id: "TP3-T-04", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 320 bus passengers, the destination sectors are north (180°), south (90°), east (45°) and west (45°). How many are travelling north or east?",
+                        options: ["A. 160", "B. 180", "C. 200", "D. 220"],
+                        answer: "C. 200",
+                        explanation: "(180 + 45)/360 × 320 = 200 passengers.",
+                        chartData: { labels: ["North", "South", "East", "West"], angles: [180, 90, 45, 45], values: [160, 80, 40, 40] }
+                    },
+                    {
+                        id: "TP3-T-05", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sector P is 90° and represents 75 people. How many people does the whole chart represent?",
+                        options: ["A. 200", "B. 250", "C. 300", "D. 360"],
+                        answer: "C. 300",
+                        explanation: "360 ÷ 90 × 75 = 300 people.",
+                        chartData: { labels: ["P", "Other"], angles: [90, 270], values: [75, 225] }
+                    },
+                    {
+                        id: "TP3-T-06", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A bag contains 240 marbles. The pie chart shows red (180°), white (90°) and black (90°). How likely is a randomly drawn marble to be white?",
+                        options: ["A. Unlikely", "B. Equally likely", "C. Likely", "D. Certain"],
+                        answer: "A. Unlikely",
+                        explanation: "White represents 90/360 = 1/4 of the marbles, so drawing white is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-T-07", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart of a 24-hour day shows sleep (180°), school (90°), revision (45°) and recreation. How many hours are spent on recreation?",
+                        options: ["A. 1 hour", "B. 2 hours", "C. 3 hours", "D. 4 hours"],
+                        answer: "C. 3 hours",
+                        explanation: "(360 − 180 − 90 − 45)/360 × 24 = 3 hours.",
+                        chartData: { labels: ["Sleep", "School", "Revision", "Recreation"], angles: [180, 90, 45, 45], values: [12, 6, 3, 3] }
+                    },
+                    {
+                        id: "TP3-T-08", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sector A is 90° and represents 40 pupils. Sector B represents 80 pupils. Find the angle of sector B.",
+                        options: ["A. 90°", "B. 120°", "C. 135°", "D. 180°"],
+                        answer: "D. 180°",
+                        explanation: "80 is twice 40, so sector B is twice 90°, or 180°.",
+                        chartData: { labels: ["A", "B", "Other"], angles: [90, 180, 90], values: [40, 80, 40] }
+                    },
+                    {
+                        id: "TP3-T-09", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pie chart of 160 vehicle faults shows engine (180°), tyre (90°), battery (45°) and other faults (45°). How many more engine faults than battery faults were recorded?",
+                        options: ["A. 40", "B. 50", "C. 60", "D. 70"],
+                        answer: "C. 60",
+                        explanation: "(180 − 45)/360 × 160 = 60 faults.",
+                        chartData: { labels: ["Engine", "Tyre", "Battery", "Other"], angles: [180, 90, 45, 45], values: [80, 40, 20, 20] }
+                    },
+                    {
+                        id: "TP3-T-10", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 100 cards, 45 win a main prize, 45 win a consolation prize and 10 are blank. How likely is a randomly drawn card to be blank?",
+                        options: ["A. Impossible", "B. Unlikely", "C. Equally likely", "D. Likely"],
+                        answer: "B. Unlikely",
+                        explanation: "Ten of the 100 cards are blank. A probability of 1/10 is unlikely.",
+                        chartData: { type: "prob", status: "kecil" }
+                    },
+                    {
+                        id: "TP3-T-11", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Of 360 reference books sold at a fair, Mathematics occupies a 135° sector. How many Mathematics books were sold?",
+                        options: ["A. 105", "B. 120", "C. 135", "D. 150"],
+                        answer: "C. 135",
+                        explanation: "135/360 × 360 = 135 books.",
+                        chartData: { labels: ["Mathematics", "Other"], angles: [135, 225], values: [135, 225] }
+                    },
+                    {
+                        id: "TP3-T-12", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A sports survey shows football (180°), badminton (90°), hockey (45°) and tennis (45°). If 40 pupils chose tennis, how many were surveyed?",
+                        options: ["A. 160", "B. 240", "C. 320", "D. 360"],
+                        answer: "C. 320",
+                        explanation: "360 ÷ 45 × 40 = 320 pupils.",
+                        chartData: { labels: ["Football", "Badminton", "Hockey", "Tennis"], angles: [180, 90, 45, 45], values: [160, 80, 40, 40] }
+                    },
+                    {
+                        id: "TP3-T-13", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "The sector angles X, Y and Z are in the ratio 1 : 2 : 5. The whole chart represents 400 units. How many units does Z represent?",
+                        options: ["A. 150", "B. 200", "C. 225", "D. 250"],
+                        answer: "D. 250",
+                        explanation: "The total is 1 + 2 + 5 = 8 parts. Sector Z represents 5/8 × 400 = 250 units.",
+                        chartData: { labels: ["X", "Y", "Z"], angles: [45, 90, 225], values: [50, 100, 250] }
+                    },
+                    {
+                        id: "TP3-T-14", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "The probability of drawing a blue marble is 0.25. There are 40 blue marbles. How many marbles are in the jar altogether?",
+                        options: ["A. 80", "B. 120", "C. 160", "D. 200"],
+                        answer: "C. 160",
+                        explanation: "Blue marbles make up 1/4 of the total. 40 × 4 = 160 marbles.",
+                        chartData: { type: "prob", status: "sama" }
+                    },
+                    {
+                        id: "TP3-T-15", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A pupil divides daily money between food (180°), stationery (90°), savings (45°) and donations. Food costs RM9.00. What is the daily total?",
+                        options: ["A. RM12.00", "B. RM15.00", "C. RM18.00", "D. RM20.00"],
+                        answer: "C. RM18.00",
+                        explanation: "180° is half of 360°. The total is 2 × RM9.00 = RM18.00.",
+                        chartData: { labels: ["Food", "Stationery", "Savings", "Donations"], angles: [180, 90, 45, 45], values: [9, 4.5, 2.25, 2.25] }
+                    },
+                    {
+                        id: "TP3-T-16", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A box contains 200 draw cards. The first-prize sector is 90° and the second-prize sector is 135°. How many cards award either prize?",
+                        options: ["A. 100", "B. 125", "C. 150", "D. 175"],
+                        answer: "B. 125",
+                        explanation: "(90 + 135)/360 × 200 = 125 cards.",
+                        chartData: { labels: ["Main", "Second", "Other"], angles: [90, 135, 135], values: [50, 75, 75] }
+                    },
+                    {
+                        id: "TP3-T-17", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "Sector A is 90° and represents 60 people. Sector B represents 120 people. Compare the chances of selecting a person from sector A and sector B.",
+                        options: ["A. Sector A is twice as likely as B", "B. Sector A is half as likely as B", "C. Equal", "D. Unrelated"],
+                        answer: "B. Sector A is half as likely as B",
+                        explanation: "60 is half of 120, so selecting a person from sector A is half as likely.",
+                        chartData: { labels: ["A", "B", "Other"], angles: [90, 180, 90], values: [60, 120, 60] }
+                    },
+                    {
+                        id: "TP3-T-18", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "In a survey of 240 pupils, the reading sector is 180° and the sport sector is 90°. How many pupils chose either hobby?",
+                        options: ["A. 120", "B. 150", "C. 180", "D. 200"],
+                        answer: "C. 180",
+                        explanation: "(180 + 90)/360 × 240 = 180 pupils.",
+                        chartData: { labels: ["Reading", "Sport", "Other"], angles: [180, 90, 90], values: [120, 60, 60] }
+                    },
+                    {
+                        id: "TP3-T-19", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "A 45° sector represents 25 units. How many units does a 180° sector represent in the same chart?",
+                        options: ["A. 50", "B. 75", "C. 100", "D. 125"],
+                        answer: "C. 100",
+                        explanation: "180 ÷ 45 × 25 = 100 units.",
+                        chartData: { labels: ["M", "Sector 180°", "Other"], angles: [45, 180, 135], values: [25, 100, 75] }
+                    },
+                    {
+                        id: "TP3-T-20", topic: "Problem Solving", sub: "Multi-step Everyday Problems", level: "susah", cog: "Applying", type: "objektif",
+                        question: "The probability of winning a prize is 0.2 for each entrant. If there are 500 entrants, how many winners are expected?",
+                        options: ["A. 50", "B. 100", "C. 150", "D. 200"],
+                        answer: "B. 100",
+                        explanation: "0.2 × 500 = 100 expected winners.",
+                        chartData: { type: "prob", status: "besar" }
+                    }
+                ]
+            }
+        };
+
+        // --- HELPER FUNCTIONS & UI ROUTING ---
+        function renderHeaderNav() {
+            const nav = document.getElementById('header-nav');
+            if (!nav) return;
+            
+            if (!APP_STATE.currentUser) {
+                nav.innerHTML = `
+                    <button onclick="app.showLogin()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-semibold transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Log In
+                    </button>
+                    <button onclick="app.showRegister()" class="px-4 py-2 bg-pink-600 hover:bg-pink-500 rounded-xl text-sm font-semibold transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Register
+                    </button>
+                `;
+            } else {
+                nav.innerHTML = `
+                    <div class="flex items-center gap-3 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-2xl shadow-md">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center font-bold text-white text-sm">
+                            ${APP_STATE.currentUser.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p class="text-xs font-bold text-white">${APP_STATE.currentUser.name}</p>
+                            <p class="text-[10px] text-indigo-300">Score: ${APP_STATE.currentUser.totalScore || 0}</p>
+                        </div>
+                        <button onclick="app.logout()" title="Log Out" class="text-slate-400 hover:text-pink-400 p-1.5 transition ml-2">
+                            <i class="fa-solid fa-right-from-bracket text-base"></i>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // --- APP CONTROLLER OBJECT ---
+        const app = {
+            init() {
+                // Load users from storage
+                const savedUsers = schoolStorage.getItem('edu_kidz_users');
+                if (savedUsers) {
+                    APP_STATE.users = JSON.parse(savedUsers);
+                }
+                const active = schoolStorage.getItem('edu_kidz_current_user');
+                if (active) {
+                    APP_STATE.currentUser = JSON.parse(active);
+                }
+                this.goHome();
+            },
+
+            saveUsers() {
+                schoolStorage.setItem('edu_kidz_users', JSON.stringify(APP_STATE.users));
+                if (APP_STATE.currentUser) {
+                    schoolStorage.setItem('edu_kidz_current_user', JSON.stringify(APP_STATE.currentUser));
+                }
+            },
+
+            goHome() {
+                APP_STATE.currentView = 'home';
+                renderHeaderNav();
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="text-center py-8 sm:py-12">
+                        <div class="inline-block p-4 bg-gradient-to-tr from-indigo-500/20 to-pink-500/20 rounded-3xl mb-6 border border-indigo-500/30 glow-effect">
+                            <i class="fa-solid fa-brain text-5xl sm:text-6xl text-indigo-400"></i>
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-3">
+                            MATH KIDS – EDU KIDZ <span class="text-pink-400">TAHUN 6</span>
+                        </h2>
+                        <p class="text-base sm:text-lg text-indigo-200 max-w-2xl mx-auto mb-8">
+                            Interactive KSSR Module • Topic 8.0 Data Handling and Probability
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-8">
+                            <button onclick="app.startPlay()" class="p-5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 rounded-2xl font-bold shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-3 border border-indigo-500/40">
+                                <i class="fa-solid fa-gamepad text-3xl text-pink-300"></i>
+                                <span>START PLAYING</span>
+                            </button>
+                            <button onclick="app.showTopicSelect()" class="p-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 rounded-2xl font-bold shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-3 border border-purple-500/40">
+                                <i class="fa-solid fa-book-open text-3xl text-indigo-300"></i>
+                                <span>CHOOSE A TOPIC</span>
+                            </button>
+                            <button onclick="app.showProgress()" class="p-5 bg-gradient-to-r from-pink-600 to-rose-700 hover:from-pink-500 hover:to-rose-600 rounded-2xl font-bold shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-3 border border-pink-500/40">
+                                <i class="fa-solid fa-chart-line text-3xl text-yellow-300"></i>
+                                <span>PROGRESS AND PROFILE</span>
+                            </button>
+                            <button onclick="app.showLeaderboard()" class="p-5 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 rounded-2xl font-bold shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-3 border border-amber-500/40">
+                                <i class="fa-solid fa-trophy text-3xl text-white"></i>
+                                <span>LEADERBOARD</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <button onclick="app.showSettings()" class="px-6 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl font-semibold text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-gear"></i> Settings
+                            </button>
+                            ${!APP_STATE.currentUser ? `
+                                <button onclick="app.showLogin()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-semibold text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-right-to-bracket"></i> Log In
+                                </button>
+                            ` : `
+                                <button onclick="app.showProfile()" class="px-6 py-2.5 bg-indigo-700 hover:bg-indigo-600 rounded-xl font-semibold text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-user"></i> My Profile (${APP_STATE.currentUser.name})
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+
+            showLogin() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-right-to-bracket text-indigo-400"></i> Log In
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                        </div>
+                        <form onsubmit="app.handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-indigo-300 mb-1">Username</label>
+                                <input type="text" id="login-username" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 font-medium" placeholder="Enter your username…">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-indigo-300 mb-1">Password</label>
+                                <input type="password" id="login-password" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 font-medium" placeholder="Enter your password…">
+                            </div>
+                            <div class="pt-4 flex gap-3">
+                                <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-500 py-3 rounded-xl font-bold transition shadow-lg">Log In</button>
+                                <button type="button" onclick="app.showRegister()" class="px-4 bg-slate-700 hover:bg-slate-600 rounded-xl font-semibold transition text-sm">Create an Account</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            },
+
+            handleLogin(e) {
+                e.preventDefault();
+                const u = document.getElementById('login-username').value.trim();
+                const p = document.getElementById('login-password').value.trim();
+                const found = APP_STATE.users.find(x => x.username === u && x.password === p);
+                if (found) {
+                    APP_STATE.currentUser = found;
+                    this.saveUsers();
+                    this.showModal("Success!", `Welcome back, ${found.name}! 🎉`, () => {
+                        this.closeModal();
+                        this.goHome();
+                    });
+                } else {
+                    this.showModal("Error", "The username or password is incorrect. Please try again.", () => this.closeModal());
+                }
+            },
+
+            showRegister() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus text-pink-400"></i> Create an Account
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                        </div>
+                        <form onsubmit="app.handleRegister(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-indigo-300 mb-1">Pupil’s Full Name</label>
+                                <input type="text" id="reg-name" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 font-medium" placeholder="Cth: Aina Sofea">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-indigo-300 mb-1">Username</label>
+                                <input type="text" id="reg-username" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 font-medium" placeholder="Cth: aina6beta">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-indigo-300 mb-1">Password</label>
+                                <input type="password" id="reg-password" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 font-medium" placeholder="Cth: rahsia123">
+                            </div>
+                            <div class="pt-4 flex gap-3">
+                                <button type="submit" class="flex-1 bg-pink-600 hover:bg-pink-500 py-3 rounded-xl font-bold transition shadow-lg">Register Now</button>
+                                <button type="button" onclick="app.showLogin()" class="px-4 bg-slate-700 hover:bg-slate-600 rounded-xl font-semibold transition text-sm">Already Have an Account?</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            },
+
+            handleRegister(e) {
+                e.preventDefault();
+                const name = document.getElementById('reg-name').value.trim();
+                const username = document.getElementById('reg-username').value.trim();
+                const password = document.getElementById('reg-password').value.trim();
+
+                if (APP_STATE.users.some(x => x.username === username)) {
+                    this.showModal("Error", "That username is taken. Choose another one.", () => this.closeModal());
+                    return;
+                }
+
+                const newUser = {
+                    id: 'usr_' + Date.now(),
+                    name,
+                    username,
+                    password,
+                    totalScore: 0,
+                    totalAnswered: 0,
+                    totalCorrect: 0,
+                    totalWrong: 0,
+                    history: []
+                };
+
+                APP_STATE.users.push(newUser);
+                APP_STATE.currentUser = newUser;
+                this.saveUsers();
+                this.showModal("Well Done!", "Your account is ready. Enjoy the quiz!", () => {
+                    this.closeModal();
+                    this.goHome();
+                });
+            },
+
+            logout() {
+                APP_STATE.currentUser = null;
+                schoolStorage.removeItem('edu_kidz_current_user');
+                renderHeaderNav();
+                this.goHome();
+            },
+
+            startPlay() {
+                if (!APP_STATE.currentUser) {
+                    this.showModal("Login Required", "Log in or create an account to save your progress and scores.", () => {
+                        this.closeModal();
+                        this.showLogin();
+                    });
+                    return;
+                }
+                this.showTopicSelect();
+            },
+
+            showTopicSelect() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-4xl mx-auto py-4">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-book-open text-purple-400"></i> Choose a Topic
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-house text-xl"></i></button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div onclick="app.selectTopic(1)" class="bg-slate-900/80 border border-indigo-500/30 hover:border-indigo-500 rounded-2xl p-6 cursor-pointer transition transform hover:-translate-y-1 shadow-xl flex flex-col justify-between">
+                                <div>
+                                    <span class="text-xs font-bold px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-full">Topic 8.1</span>
+                                    <h4 class="text-xl font-bold text-white mt-3 mb-2">Pie Charts and Data Interpretation</h4>
+                                    <p class="text-xs text-slate-300">Complete pie charts and interpret sectors of 45°, 90° and 180°.</p>
+                                </div>
+                                <div class="mt-6 flex items-center justify-between text-indigo-400 font-semibold text-sm">
+                                    <span>Choose Topic</span> <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                            <div onclick="app.selectTopic(2)" class="bg-slate-900/80 border border-purple-500/30 hover:border-purple-500 rounded-2xl p-6 cursor-pointer transition transform hover:-translate-y-1 shadow-xl flex flex-col justify-between">
+                                <div>
+                                    <span class="text-xs font-bold px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full">Topic 8.2</span>
+                                    <h4 class="text-xl font-bold text-white mt-3 mb-2">Probability</h4>
+                                    <p class="text-xs text-slate-300">Impossible, unlikely, equally likely, likely and certain.</p>
+                                </div>
+                                <div class="mt-6 flex items-center justify-between text-purple-400 font-semibold text-sm">
+                                    <span>Choose Topic</span> <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                            <div onclick="app.selectTopic(3)" class="bg-slate-900/80 border border-pink-500/30 hover:border-pink-500 rounded-2xl p-6 cursor-pointer transition transform hover:-translate-y-1 shadow-xl flex flex-col justify-between">
+                                <div>
+                                    <span class="text-xs font-bold px-3 py-1 bg-pink-500/20 text-pink-300 rounded-full">Topic 8.3</span>
+                                    <h4 class="text-xl font-bold text-white mt-3 mb-2">Problem Solving</h4>
+                                    <p class="text-xs text-slate-300">Solve everyday problems involving data handling and probability.</p>
+                                </div>
+                                <div class="mt-6 flex items-center justify-between text-pink-400 font-semibold text-sm">
+                                    <span>Choose Topic</span> <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            selectTopic(topicId) {
+                APP_STATE.gameSettings.topic = topicId;
+                this.showDifficultySelect();
+            },
+
+            showDifficultySelect() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-yellow-400"></i> Choose a Difficulty Level
+                            </h3>
+                            <button onclick="app.showTopicSelect()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-arrow-left text-xl"></i></button>
+                        </div>
+                        <div class="space-y-4 mb-6">
+                            <button onclick="app.selectDifficulty('mudah')" class="w-full p-4 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-emerald-300">EASY</h4>
+                                    <p class="text-xs text-slate-300">Recall facts and practise one-step calculations.</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-emerald-400 group-hover:translate-x-1 transition"></i>
+                            </button>
+                            <button onclick="app.selectDifficulty('sederhana')" class="w-full p-4 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-amber-300">MEDIUM</h4>
+                                    <p class="text-xs text-slate-300">Interpret data in two steps.</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-amber-400 group-hover:translate-x-1 transition"></i>
+                            </button>
+                            <button onclick="app.selectDifficulty('susah')" class="w-full p-4 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-rose-300">HARD</h4>
+                                    <p class="text-xs text-slate-300">Use reasoning to solve multi-step problems.</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-rose-400 group-hover:translate-x-1 transition"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            selectDifficulty(diff) {
+                APP_STATE.gameSettings.difficulty = diff;
+                this.showTimerSelect();
+            },
+
+            showTimerSelect() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-stopwatch text-indigo-400"></i> Choose a Time Limit
+                            </h3>
+                            <button onclick="app.showDifficultySelect()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-arrow-left text-xl"></i></button>
+                        </div>
+                        <div class="space-y-4 mb-6">
+                            <button onclick="app.startGameSession(30)" class="w-full p-4 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-indigo-300">30 SECONDS</h4>
+                                    <p class="text-xs text-slate-300">A quick challenge.</p>
+                                </div>
+                                <i class="fa-solid fa-bolt text-indigo-400"></i>
+                            </button>
+                            <button onclick="app.startGameSession(60)" class="w-full p-4 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-indigo-300">1 MINUTE</h4>
+                                    <p class="text-xs text-slate-300">More time to think and calculate.</p>
+                                </div>
+                                <i class="fa-solid fa-clock text-indigo-400"></i>
+                            </button>
+                            <button onclick="app.startGameSession(0)" class="w-full p-4 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/50 rounded-2xl text-left transition flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-lg font-bold text-indigo-300">NO TIME LIMIT</h4>
+                                    <p class="text-xs text-slate-300">Work at your own pace.</p>
+                                </div>
+                                <i class="fa-solid fa-infinity text-indigo-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            startGameSession(timeLimit) {
+                APP_STATE.gameSettings.timeLimit = timeLimit;
+                const { topic, difficulty } = APP_STATE.gameSettings;
+                
+                // Get questions from bank and pick random 20
+                const bank = QUESTION_BANK[topic][difficulty];
+                // Shuffle array
+                const shuffled = [...bank].sort(() => 0.5 - Math.random());
+                APP_STATE.session = {
+                    questions: shuffled.slice(0, 20),
+                    currentIndex: 0,
+                    score: 0,
+                    correctCount: 0,
+                    wrongCount: 0,
+                    startTime: Date.now(),
+                    timerInterval: null,
+                    timeLeft: timeLimit,
+                    userAnswers: []
+                };
+
+                this.renderGameScreen();
+            },
+
+            renderGameScreen() {
+                const session = APP_STATE.session;
+                if (session.currentIndex >= session.questions.length) {
+                    this.endGameSession();
+                    return;
+                }
+
+                const q = session.questions[session.currentIndex];
+                const container = document.getElementById('app-container');
+                
+                // Progress percentage
+                const progressPercent = ((session.currentIndex) / session.questions.length) * 100;
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto py-2">
+                        <!-- Top status bar -->
+                        <div class="flex justify-between items-center mb-4 text-xs font-bold text-slate-300 uppercase">
+                            <span class="bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full border border-indigo-500/30">
+                                Question ${session.currentIndex + 1} / ${session.questions.length}
+                            </span>
+                            <div class="flex items-center gap-4">
+                                <span class="bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full border border-pink-500/30">
+                                    Marks: ${session.score} / 100
+                                </span>
+                                ${APP_STATE.gameSettings.timeLimit > 0 ? `
+                                    <span id="timer-badge" class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full border border-amber-500/30 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-clock"></i> <span id="time-left-val">${session.timeLeft}</span>s
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-900 h-2 rounded-full mb-6 overflow-hidden border border-slate-700">
+                            <div class="bg-gradient-to-r from-indigo-500 to-pink-500 h-full transition-all duration-300" style="width: ${progressPercent}%"></div>
+                        </div>
+
+                        <!-- Question Card -->
+                        <div class="bg-slate-900/90 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-extrabold uppercase text-indigo-400 bg-indigo-950 px-3 py-1 rounded-lg border border-indigo-800">
+                                    ${q.topic} • ${q.sub}
+                                </span>
+                                <span class="text-[11px] font-bold text-emerald-400 uppercase">5 marks</span>
+                            </div>
+                            
+                            <h3 class="text-lg sm:text-xl font-bold text-white mb-6 leading-relaxed">
+                                ${q.question}
+                            </h3>
+
+                            <!-- Chart / Probability Graphic Visual (Canvas or SVG) -->
+                            ${this.renderVisualAsset(q)}
+
+                            <!-- Options -->
+                            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                                ${q.options.map((opt, idx) => `
+                                    <button onclick="app.submitAnswer('${opt.replace(/'/g, "\\'")}')" class="option-btn p-4 bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 rounded-2xl text-left font-semibold text-white transition flex items-center justify-between group shadow-md">
+                                        <span class="text-sm">${opt}</span>
+                                        <span class="w-6 h-6 rounded-full bg-slate-700 group-hover:bg-indigo-600 flex items-center justify-center text-xs text-slate-300 group-hover:text-white font-bold transition">
+                                            ${String.fromCharCode(65 + idx)}
+                                        </span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Navigation Bar inside game -->
+                        <div class="flex justify-between items-center">
+                            <button onclick="app.showTopicSelect()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-semibold transition text-slate-300 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Back to Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Start timer if enabled
+                if (APP_STATE.gameSettings.timeLimit > 0) {
+                    this.startTimer();
+                }
+            },
+
+            renderVisualAsset(q) {
+                if (q.chartData && q.chartData.type === 'prob') {
+                    // Probability visual icon
+                    let iconHtml = '<i class="fa-solid fa-dice text-4xl text-indigo-400 mb-2"></i>';
+                    if (/coin/i.test(q.sub)) iconHtml = '<i class="fa-solid fa-coins text-4xl text-yellow-400 mb-2"></i>';
+                    if (/balls/i.test(q.sub)) iconHtml = '<i class="fa-solid fa-bowling-ball text-4xl text-pink-400 mb-2"></i>';
+                    if (/dice/i.test(q.sub)) iconHtml = '<i class="fa-solid fa-dice-six text-4xl text-emerald-400 mb-2"></i>';
+
+                    return `
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-col items-center justify-center text-center">
+                            ${iconHtml}
+                            <p class="text-xs text-indigo-200 font-semibold uppercase tracking-wider">Everyday Probability</p>
+                        </div>
+                    `;
+                } else if (q.chartData && q.chartData.angles) {
+                    // Render SVG Pie Chart
+                    const angles = q.chartData.angles;
+                    const labels = q.chartData.labels;
+                    const hideAngles = /^(TP1-(M-(04|13)|S-(01|05|09|17)|T-(08|10|16|20))|TP3-T-08)$/.test(q.id);
+                    const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
+                    
+                    let cumulativeAngle = 0;
+                    let svgSectors = '';
+
+                    angles.forEach((ang, idx) => {
+                        const startAngle = cumulativeAngle;
+                        const endAngle = cumulativeAngle + ang;
+                        cumulativeAngle = endAngle;
+
+                        // SVG arc calculation for 150x150 circle (radius 60, center 75,75)
+                        const x1 = 75 + 60 * Math.cos((startAngle - 90) * Math.PI / 180);
+                        const y1 = 75 + 60 * Math.sin((startAngle - 90) * Math.PI / 180);
+                        const x2 = 75 + 60 * Math.cos((endAngle - 90) * Math.PI / 180);
+                        const y2 = 75 + 60 * Math.sin((endAngle - 90) * Math.PI / 180);
+                        const largeArc = ang > 180 ? 1 : 0;
+
+                        if (ang === 360) {
+                            svgSectors += `<circle cx="75" cy="75" r="60" fill="${colors[idx % colors.length]}" />`;
+                        } else {
+                            const pathData = `M 75 75 L ${x1} ${y1} A 60 60 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                            svgSectors += `<path d="${pathData}" fill="${colors[idx % colors.length]}" stroke="#1e293b" stroke-width="2" />`;
+                        }
+                    });
+
+                    return `
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-center gap-6">
+                            <div class="w-36 h-36 relative">
+                                <svg viewBox="0 0 150 150" class="w-full h-full drop-shadow-lg">
+                                    ${svgSectors}
+                                    <circle cx="75" cy="75" r="15" fill="#0f172a" />
+                                </svg>
+                            </div>
+                            <div class="flex flex-col gap-1.5 text-left">
+                                <p class="text-xs font-bold text-slate-300 uppercase mb-1"><i class="fa-solid fa-chart-pie text-indigo-400"></i> Pie Chart Key:</p>
+                                ${labels.map((lbl, idx) => `
+                                    <div class="flex items-center gap-2 text-xs text-slate-300">
+                                        <span class="w-3 h-3 rounded-full inline-block" style="background-color: ${colors[idx % colors.length]}"></span>
+                                        <span class="font-medium">${lbl}: <strong class="text-white">${hideAngles ? "" : `${angles[idx]}°`}</strong></span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                return '';
+            },
+
+            startTimer() {
+                if (APP_STATE.session.timerInterval) clearInterval(APP_STATE.session.timerInterval);
+                APP_STATE.session.timerInterval = setInterval(() => {
+                    APP_STATE.session.timeLeft--;
+                    const valEl = document.getElementById('time-left-val');
+                    if (valEl) valEl.innerText = APP_STATE.session.timeLeft;
+
+                    if (APP_STATE.session.timeLeft <= 0) {
+                        clearInterval(APP_STATE.session.timerInterval);
+                        this.handleTimeOut();
+                    }
+                }, 1000);
+            },
+
+            handleTimeOut() {
+                const session = APP_STATE.session;
+                const q = session.questions[session.currentIndex];
+                if (!q || session.userAnswers.length > session.currentIndex) return;
+                session.wrongCount++;
+                session.userAnswers.push({ question: q.question, selected: "Time’s up", correct: q.answer, isCorrect: false });
+
+                this.showFeedbackModal(false, "Time’s up!", q.answer, q.explanation, () => {
+                    this.closeModal();
+                    session.currentIndex++;
+                    session.timeLeft = APP_STATE.gameSettings.timeLimit;
+                    this.renderGameScreen();
+                });
+            },
+
+            submitAnswer(selectedOpt) {
+                if (APP_STATE.session.timerInterval) clearInterval(APP_STATE.session.timerInterval);
+
+                const session = APP_STATE.session;
+                const q = session.questions[session.currentIndex];
+                if (!q || session.userAnswers.length > session.currentIndex) return;
+                const isCorrect = (selectedOpt === q.answer);
+
+                if (isCorrect) {
+                    session.score += 5;
+                    session.correctCount++;
+                    try { confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } }); } catch(e){}
+                } else {
+                    session.wrongCount++;
+                }
+
+                session.userAnswers.push({ question: q.question, selected: selectedOpt, correct: q.answer, isCorrect });
+
+                this.showFeedbackModal(isCorrect, isCorrect ? "CORRECT!" : "INCORRECT", q.answer, q.explanation, () => {
+                    this.closeModal();
+                    session.currentIndex++;
+                    session.timeLeft = APP_STATE.gameSettings.timeLimit;
+                    this.renderGameScreen();
+                });
+            },
+
+            showFeedbackModal(isCorrect, title, correctAns, explanation, callback) {
+                const modal = document.getElementById('modal-container');
+                const content = document.getElementById('modal-content');
+
+                content.innerHTML = `
+                    <div class="text-center">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${isCorrect ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">
+                            <i class="fa-solid ${isCorrect ? 'fa-check text-3xl' : 'fa-xmark text-3xl'}"></i>
+                        </div>
+                        <h4 class="text-2xl font-black ${isCorrect ? 'text-emerald-400' : 'text-rose-400'} mb-2">${title}</h4>
+                        ${!isCorrect ? `
+                            <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 text-left my-4 text-xs space-y-2">
+                                <p class="text-slate-400">Correct Answer: <strong class="text-emerald-400">${correctAns}</strong></p>
+                            </div>
+                        ` : ''}
+                        <p class="text-xs text-slate-300 leading-relaxed mb-6 bg-slate-900/60 p-3 rounded-xl border border-slate-800 text-left">
+                            <strong>Explanation:</strong> ${explanation}
+                        </p>
+                        <button id="feedback-next-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition shadow-lg text-white">
+                            Next <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                `;
+
+                modal.classList.remove('hidden');
+                document.getElementById('feedback-next-btn').onclick = callback;
+            },
+
+            endGameSession() {
+                const session = APP_STATE.session;
+                const timeTakenSec = Math.floor((Date.now() - session.startTime) / 1000);
+                const accuracy = Math.round((session.correctCount / session.questions.length) * 100);
+
+                // Update user stats
+                if (APP_STATE.currentUser) {
+                    APP_STATE.currentUser.totalScore = (APP_STATE.currentUser.totalScore || 0) + session.score;
+                    APP_STATE.currentUser.totalAnswered = (APP_STATE.currentUser.totalAnswered || 0) + session.questions.length;
+                    APP_STATE.currentUser.totalCorrect = (APP_STATE.currentUser.totalCorrect || 0) + session.correctCount;
+                    APP_STATE.currentUser.totalWrong = (APP_STATE.currentUser.totalWrong || 0) + session.wrongCount;
+
+                    if (!APP_STATE.currentUser.history) APP_STATE.currentUser.history = [];
+                    APP_STATE.currentUser.history.push({
+                        date: new Date().toLocaleDateString('ms-MY'),
+                        topic: APP_STATE.gameSettings.topic,
+                        difficulty: APP_STATE.gameSettings.difficulty,
+                        score: session.score,
+                        correct: session.correctCount,
+                        accuracy,
+                        timeTaken: timeTakenSec
+                    });
+
+                    // Update in global users list
+                    const idx = APP_STATE.users.findIndex(u => u.id === APP_STATE.currentUser.id);
+                    if (idx !== -1) {
+                        APP_STATE.users[idx] = APP_STATE.currentUser;
+                    }
+                    this.saveUsers();
+                }
+
+                try { confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 } }); } catch(e){}
+
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto py-6 text-center">
+                        <div class="inline-block p-4 bg-gradient-to-tr from-yellow-500/20 to-pink-500/20 rounded-3xl mb-4 border border-yellow-500/30">
+                            <i class="fa-solid fa-trophy text-5xl text-yellow-400"></i>
+                        </div>
+                        <h3 class="text-3xl font-black text-white mb-2">SESSION COMPLETE, ${APP_STATE.currentUser ? APP_STATE.currentUser.name.toUpperCase() : 'PLAYER'}! 🎉</h3>
+                        <p class="text-sm text-indigo-300 mb-6">Well done on completing the Year 6 KSSR Mathematics quiz.</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-slate-900 border border-slate-700 p-4 rounded-2xl">
+                                <p class="text-xs text-slate-400 uppercase font-semibold">Final Score</p>
+                                <p class="text-2xl font-black text-pink-400 mt-1">${session.score} / 100</p>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-700 p-4 rounded-2xl">
+                                <p class="text-xs text-slate-400 uppercase font-semibold">Correct</p>
+                                <p class="text-2xl font-black text-emerald-400 mt-1">${session.correctCount} / 20</p>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-700 p-4 rounded-2xl">
+                                <p class="text-xs text-slate-400 uppercase font-semibold">Accuracy</p>
+                                <p class="text-2xl font-black text-indigo-400 mt-1">${accuracy}%</p>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-700 p-4 rounded-2xl">
+                                <p class="text-xs text-slate-400 uppercase font-semibold">Time</p>
+                                <p class="text-2xl font-black text-amber-400 mt-1">${timeTakenSec}s</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-4">
+                            <button onclick="app.startPlay()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition shadow-lg text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i> Play Again
+                            </button>
+                            <button onclick="app.showTopicSelect()" class="px-6 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold transition shadow-lg text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-book"></i> Choose Another Topic
+                            </button>
+                            <button onclick="app.showProgress()" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-bold transition shadow-lg text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line"></i> View Progress
+                            </button>
+                            <button onclick="app.showLeaderboard()" class="px-6 py-3 bg-amber-600 hover:bg-amber-500 rounded-xl font-bold transition shadow-lg text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-trophy"></i> Leaderboard
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            showProgress() {
+                if (!APP_STATE.currentUser) {
+                    this.showModal("Login Required", "Log in to view your progress.", () => {
+                        this.closeModal();
+                        this.showLogin();
+                    });
+                    return;
+                }
+
+                const user = APP_STATE.currentUser;
+                const totalAns = user.totalAnswered || 0;
+                const totalCorr = user.totalCorrect || 0;
+                const accuracy = totalAns > 0 ? Math.round((totalCorr / totalAns) * 100) : 0;
+
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-yellow-400"></i> Progress and Profile
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-house text-xl"></i></button>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 mb-6 shadow-xl">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-pink-600 flex items-center justify-center font-black text-2xl text-white shadow-lg">
+                                    ${user.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h4 class="text-xl font-bold text-white">${user.name}</h4>
+                                    <p class="text-xs text-indigo-300">Username: @${user.username}</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400 uppercase font-semibold">Total Marks</p>
+                                    <p class="text-2xl font-black text-pink-400 mt-1">${user.totalScore || 0}</p>
+                                </div>
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400 uppercase font-semibold">Questions Answered</p>
+                                    <p class="text-2xl font-black text-indigo-400 mt-1">${totalAns}</p>
+                                </div>
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400 uppercase font-semibold">Correct Answer</p>
+                                    <p class="text-2xl font-black text-emerald-400 mt-1">${totalCorr}</p>
+                                </div>
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400 uppercase font-semibold">Accuracy</p>
+                                    <p class="text-2xl font-black text-yellow-400 mt-1">${accuracy}%</p>
+                                </div>
+                            </div>
+
+                            <h5 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Quiz History</h5>
+                            ${user.history && user.history.length > 0 ? `
+                                <div class="space-y-2 max-h-60 overflow-y-auto pr-2">
+                                    ${user.history.slice().reverse().map(h => `
+                                        <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between text-xs">
+                                            <div>
+                                                <span class="text-indigo-400 font-bold">Topic ${h.topic} (${({mudah: 'Easy', sederhana: 'Medium', susah: 'Hard'})[h.difficulty] || h.difficulty})</span>
+                                                <p class="text-slate-400 text-[10px]">${h.date} • Time: ${h.timeTaken}s</p>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="font-bold text-pink-400">${h.score} marks</span>
+                                                <p class="text-emerald-400 text-[10px]">Correct: ${h.correct}/20 (${h.accuracy}%)</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-xs text-slate-400 italic bg-slate-950 p-4 rounded-xl text-center">No quizzes completed yet. Start playing to see your results.</p>
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+
+            showLeaderboard() {
+                // Sort users by totalScore descending
+                const sorted = [...APP_STATE.users].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0)).slice(0, 10);
+
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-yellow-400"></i> Top 10 Players
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-house text-xl"></i></button>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-xl overflow-hidden">
+                            ${sorted.length > 0 ? `
+                                <div class="space-y-3">
+                                    ${sorted.map((u, idx) => `
+                                        <div class="bg-slate-950 border ${idx === 0 ? 'border-yellow-500/50 bg-yellow-500/5' : 'border-slate-800'} p-4 rounded-2xl flex items-center justify-between">
+                                            <div class="flex items-center gap-4">
+                                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm ${idx === 0 ? 'bg-yellow-500 text-slate-950' : idx === 1 ? 'bg-slate-300 text-slate-950' : idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-800 text-indigo-300'}">
+                                                    #${idx + 1}
+                                                </div>
+                                                <div>
+                                                    <h4 class="text-sm font-bold text-white">${u.name}</h4>
+                                                    <p class="text-[10px] text-slate-400">Questions answered: ${u.totalAnswered || 0}</p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <p class="text-base font-black text-pink-400">${u.totalScore || 0} <span class="text-xs text-slate-400 font-normal">marks</span></p>
+                                                <p class="text-xs text-emerald-400 font-semibold">${u.totalAnswered ? Math.round(((u.totalCorrect || 0) / u.totalAnswered) * 100) : 0}% ketepatan</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-xs text-slate-400 italic text-center py-8">There are no scores on the leaderboard yet.</p>
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+
+            showSettings() {
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto py-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-gear text-slate-400"></i> Game Settings
+                            </h3>
+                            <button onclick="app.goHome()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-house text-xl"></i></button>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-xl">
+                            <div>
+                                <h4 class="text-sm font-bold text-white mb-1">Responsive Display</h4>
+                                <p class="text-xs text-slate-400">Play in portrait or landscape on computers, tablets and phones.</p>
+                            </div>
+                            <hr class="border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-bold text-white mb-1">Ministry of Education Curriculum</h4>
+                                <p class="text-xs text-slate-400">Aligned with the Year 6 KSSR Mathematics curriculum for Topic 8.0 Data Handling and Probability.</p>
+                            </div>
+                            <hr class="border-slate-800">
+                            <div class="pt-2">
+                                <button onclick="app.goHome()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition shadow-lg text-sm">Back to Main Menu</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            showModal(title, message, callback) {
+                const modal = document.getElementById('modal-container');
+                const content = document.getElementById('modal-content');
+                content.innerHTML = `
+                    <h4 class="text-xl font-black text-white mb-2">${title}</h4>
+                    <p class="text-xs text-slate-300 mb-6 leading-relaxed">${message}</p>
+                    <button id="modal-ok-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition shadow-lg text-white text-sm">OK</button>
+                `;
+                modal.classList.remove('hidden');
+                document.getElementById('modal-ok-btn').onclick = callback;
+            },
+
+            closeModal() {
+                document.getElementById('modal-container').classList.add('hidden');
+            }
+        };
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            app.init();
+        };
+    </script>
+</body>
+</html>

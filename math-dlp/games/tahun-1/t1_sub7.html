@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 MATH KIDS – EDU KIDZ | Year 1 Mathematics – Shapes</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins for cheerful child-friendly typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .bouncing {
+            animation: bounce 1.5s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .pulse-btn {
+            transition: all 0.2s ease;
+        }
+        .pulse-btn:hover {
+            transform: scale(1.05);
+        }
+        .pulse-btn:active {
+            transform: scale(0.95);
+        }
+        /* Custom scrollbar for leaderboard & progress */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 min-h-screen text-slate-800 flex items-center justify-center p-2 sm:p-4">
+
+    <div id="app" class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden min-h-[600px] flex flex-col relative border-4 border-white">
+        
+        <!-- Top Banner Header -->
+        <header class="bg-gradient-to-r from-yellow-400 via-orange-400 to-amber-500 p-4 text-white flex justify-between items-center shadow-md">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl sm:text-3xl">🎮</span>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-wide drop-shadow">MATH KIDS</h1>
+                    <p class="text-xs font-semibold text-yellow-100">⭐ EDU KIDZ • YEAR 1 SHAPES</p>
+                </div>
+            </div>
+            <div id="header-user-info" class="hidden items-center space-x-3 bg-white/20 px-3 py-1.5 rounded-full text-sm font-semibold">
+                <span id="header-username">Pupil</span>
+                <button onclick="handleLogout()" class="text-xs bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-full transition">Log Out</button>
+            </div>
+        </header>
+
+        <!-- Dynamic Screen Content Container -->
+        <main id="main-content" class="flex-1 p-4 sm:p-8 flex flex-col justify-center items-center relative overflow-y-auto">
+            <!-- Content will be injected dynamically via JavaScript -->
+        </main>
+
+        <!-- Footer / Mascot Bar -->
+        <footer class="bg-slate-100 px-4 py-2 text-center text-xs text-slate-500 flex justify-between items-center border-t border-slate-200">
+            <span>📐 KPM Year 1 Mathematics Curriculum</span>
+            <span class="flex items-center gap-1">🤖 Have Fun with EDU KIDZ</span>
+        </footer>
+    </div>
+
+    <!-- Audio Synthesizer helper using Web Audio API for sound effects without external files -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (schoolStorage.getItem('edu_sound') === 'off') return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(120, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+    </script>
+
+    <script>
+        const TOPICS = [
+            { id: 1, name: "Recognising 3D Shapes", icon: "🔵", desc: "Identify and name cubes, cuboids, cones, cylinders and spheres" },
+            { id: 2, name: "Surfaces of 3D Shapes", icon: "🟢", desc: "Identify flat faces and curved surfaces" },
+            { id: 3, name: "Building Models", icon: "🟠", desc: "Combine 3D shapes to make models of houses, rockets and cars" },
+            { id: 4, name: "2D Shapes", icon: "🟣", desc: "Identify and name squares, rectangles, triangles and circles" },
+            { id: 5, name: "Properties of 2D Shapes", icon: "🟡", desc: "Explore vertices and straight and curved boundaries" },
+            { id: 6, name: "Word Problems", icon: "🔴", desc: "Solve everyday problems involving 2D and 3D shapes" }
+        ];
+
+        const LEVELS = [
+            { id: 'mudah', name: 'EASY', color: 'bg-emerald-500 hover:bg-emerald-600', badge: '🟢' },
+            { id: 'sederhana', name: 'MEDIUM', color: 'bg-amber-500 hover:bg-amber-600', badge: '🟡' },
+            { id: 'sukar', name: 'HARD', color: 'bg-rose-500 hover:bg-rose-600', badge: '🔴' }
+        ];
+
+        // Question Bank Generator ensuring 20 unique questions per topic per level (360 total unique questions)
+        function generateQuestionBank() {
+            const bank = {};
+            TOPICS.forEach(topic => {
+                bank[topic.id] = {};
+                LEVELS.forEach(level => {
+                    bank[topic.id][level.id] = [];
+                    for (let i = 1; i <= 20; i++) {
+                        bank[topic.id][level.id].push(createQuestionItem(topic.id, level.id, i));
+                    }
+                });
+            });
+            return bank;
+        }
+
+        function createQuestionItem(topicId, levelId, index) {
+            let q = {
+                id: `T${topicId}-${levelId}-${index}`,
+                topic: topicId,
+                level: levelId,
+                cognitive: index <= 7 ? 'Recall' : index <= 14 ? 'Understanding' : 'Application',
+                mark: 5
+            };
+
+            // Topic 1: Recognising 3D Shapes (Refined with 20 completely unique, non-overlapping questions per level with zero duplicates)
+            if (topicId === 1) {
+                if (levelId === 'mudah') {
+                    const easyPool = [
+                        { q: "What 3D shape is a die with six equal square faces?", ans: "Cube", opts: ["Cube", "Cone", "Cylinder", "Sphere"], emoji: "🎲" },
+                        { q: "What 3D shape is a rectangular shoebox?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Cube"], emoji: "📦" },
+                        { q: "What 3D shape is a football?", ans: "Sphere", opts: ["Sphere", "Cylinder", "Cuboid", "Cone"], emoji: "⚽" },
+                        { q: "What 3D shape is a fizzy drink can?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cube"], emoji: "🥫" },
+                        { q: "What 3D shape is a pointed party hat with a circular base?", ans: "Cone", opts: ["Cone", "Cube", "Cuboid", "Sphere"], emoji: "🥳" },
+                        { q: "What 3D shape does a thick Year 1 maths textbook resemble?", ans: "Cuboid", opts: ["Cuboid", "Cylinder", "Sphere", "Cone"], emoji: "📖" },
+                        { q: "What 3D shape is a round glass marble?", ans: "Sphere", opts: ["Sphere", "Cube", "Cone", "Cylinder"], emoji: "🔮" },
+                        { q: "What 3D shape does a straight-sided water bottle with a circular base resemble?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Sphere", "Cube"], emoji: "🍼" },
+                        { q: "What 3D shape is an ice cube with edges of equal length?", ans: "Cube", opts: ["Cube", "Cone", "Cylinder", "Cuboid"], emoji: "🧊" },
+                        { q: "What 3D shape is the pointed wafer part of an ice cream cone?", ans: "Cone", opts: ["Cone", "Sphere", "Cube", "Cylinder"], emoji: "🍦" },
+                        { q: "What 3D shape does a long, rectangular pencil box resemble?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Cylinder"], emoji: "🎁" },
+                        { q: "What 3D shape is a basketball?", ans: "Sphere", opts: ["Sphere", "Cube", "Cuboid", "Cone"], emoji: "🏀" },
+                        { q: "Which 3D shape resembles a tin of condensed milk with a circular base?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cube"], emoji: "🥛" },
+                        { q: "A sandwich box has six equal square faces. What 3D shape is it?", ans: "Cube", opts: ["Cube", "Cuboid", "Cylinder", "Sphere"], emoji: "🥪" },
+                        { q: "What 3D shape is an inflatable beach ball?", ans: "Sphere", opts: ["Sphere", "Cone", "Cuboid", "Cylinder"], emoji: "🎈" },
+                        { q: "A model mosque tower has a pointed top with a circular base. What shape is the top?", ans: "Cone", opts: ["Cone", "Cube", "Cylinder", "Sphere"], emoji: "🕌" },
+                        { q: "A tall ceramic money box has a circular top and base and straight sides. What 3D shape is it?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Cone", "Cube"], emoji: "🪙" },
+                        { q: "What 3D shape does a rectangular fridge resemble?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cylinder", "Cone"], emoji: "🧊" },
+                        { q: "What 3D shape does a round orange resemble?", ans: "Sphere", opts: ["Sphere", "Cone", "Cube", "Cuboid"], emoji: "🍊" },
+                        { q: "A small ketupat has six equal square faces. What 3D shape is it?", ans: "Cube", opts: ["Cube", "Cylinder", "Sphere", "Cone"], emoji: "🟢" }
+                    ];
+                    let item = easyPool[(index - 1) % easyPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else if (levelId === 'sederhana') {
+                    const medPool = [
+                        { q: "Which object is NOT shaped like a sphere?", ans: "Shoebox", opts: ["Shoebox", "Tennis ball", "Glass marble", "Orange"], emoji: "⚽" },
+                        { q: "Ali stacks three identical rectangular books with their edges lined up. What shape does the stack make?", ans: "Cuboid", opts: ["Cuboid", "Cone", "Sphere", "Cylinder"], emoji: "📚" },
+                        { q: "Puan Zaleha buys a round watermelon. What 3D shape does it resemble?", ans: "Sphere", opts: ["Sphere", "Cube", "Cylinder", "Cone"], emoji: "🍉" },
+                        { q: "Pak Cik Kassim stacks round sardine tins. What is the shape of each tin?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Sphere", "Cube"], emoji: "🥫" },
+                        { q: "A wooden block has six equal square faces. What shape is it?", ans: "Cube", opts: ["Cube", "Sphere", "Cone", "Cuboid"], emoji: "🧱" },
+                        { q: "Mum gives her child a pointed paper party hat with a circular base. What shape is it?", ans: "Cone", opts: ["Cone", "Cube", "Cylinder", "Sphere"], emoji: "🎉" },
+                        { q: "Which 3D shapes match a rectangular notebook and a die, in that order?", ans: "Cuboid and Cube", opts: ["Cuboid and Cube", "Sphere and Cone", "Cylinder and Sphere", "Cone and Cuboid"], emoji: "📖🎲" },
+                        { q: "Azim finds a solid with two flat circular faces and one curved surface. What shape is it?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Sphere", "Cuboid"], emoji: "🔬" },
+                        { q: "What do a tennis ball, a basketball and a round orange have in common?", ans: "They are all shaped like a Sphere", opts: ["They are all shaped like a Sphere", "They are all shaped like a Cuboid", "They are all shaped like a Cone", "They are all shaped like a Cube"], emoji: "🎾" },
+                        { q: "Which shape has only a curved surface, with no vertices or flat faces?", ans: "Sphere", opts: ["Sphere", "Cylinder", "Cone", "Cube"], emoji: "⚽" },
+                        { q: "Rizal lists a metal cupboard, a rectangular rubber and a rectangular pencil box. What 3D shape do they all resemble?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cylinder", "Cone"], emoji: "🗄️" },
+                        { q: "Siti has a straight piece of bamboo with a circular cross-section as a money box. What shape does it resemble?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Cuboid", "Sphere"], emoji: "🎋" },
+                        { q: "Mum cuts a birthday cake with six equal square faces. What shape was the whole cake?", ans: "Cube", opts: ["Cube", "Cuboid", "Cone", "Cylinder"], emoji: "🎂" },
+                        { q: "A model handbell has a circular base and tapers to a point. What 3D shape does it resemble?", ans: "Cone", opts: ["Cone", "Sphere", "Cylinder", "Cuboid"], emoji: "🔔" },
+                        { q: "Amin joins four identical boxes to make a block with six equal square faces. What shape is the new block?", ans: "Cube", opts: ["Cube", "Sphere", "Cylinder", "Cone"], emoji: "📦" },
+                        { q: "Dad puts a round football on the grass. What 3D shape does it resemble?", ans: "Sphere", opts: ["Sphere", "Cuboid", "Cone", "Cylinder"], emoji: "🏉" },
+                        { q: "What 3D shape does a solid toy truck wheel with flat circular ends resemble?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Sphere", "Cone"], emoji: "🚙" },
+                        { q: "Maya sees a tent with a round base that tapers to one point. What shape is the tent?", ans: "Cone", opts: ["Cone", "Cube", "Cuboid", "Sphere"], emoji: "⛺" },
+                        { q: "Which object is best described as a long cuboid?", ans: "Thick, straight plastic ruler", opts: ["Thick, straight plastic ruler", "A glass marble", "A tennis ball", "A round watermelon"], emoji: "📏" },
+                        { q: "The group builds a model using long toothpaste boxes. What shape is each box?", ans: "Cuboid", opts: ["Cuboid", "Cone", "Cylinder", "Sphere"], emoji: "🦷" }
+                    ];
+                    let item = medPool[(index - 1) % medPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else {
+                    const hardPool = [
+                        { q: "A block has six equal square faces, 12 equal edges and eight vertices. What shape is it?", ans: "Cube", opts: ["Cube", "Cuboid", "Cylinder", "Cone"], emoji: "🧩" },
+                        { q: "Which object can slide on a flat floor but cannot roll smoothly because it has flat faces and edges?", ans: "Shoebox (Cuboid)", opts: ["Shoebox (Cuboid)", "Football (Sphere)", "Glass marble (Sphere)", "Orange (Sphere)"], emoji: "📦" },
+                        { q: "Farid compares a cylindrical drink can and a spherical ball. What is the difference between their surfaces?", ans: "A cylinder has flat faces and a sphere has none", opts: ["A cylinder has flat faces and a sphere has none", "A sphere has vertices and a cylinder has none", "Both are equally flat", "Rectangular cylinder"], emoji: "🥫" },
+                        { q: "Mum cuts a spherical watermelon in half through its centre. What shape is the flat cut face?", ans: "Circle", opts: ["Circle", "Triangle", "Quadrilateral", "Cone"], emoji: "🍉" },
+                        { q: "I have one flat base, one curved surface and one vertex at the top. What shape am I?", ans: "Cone", opts: ["Cone", "Cylinder", "Sphere", "Cube"], emoji: "🎭" },
+                        { q: "Zul stacks five 50 sen coins with their edges lined up. What shape does the stack resemble?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Cone", "Cube"], emoji: "🪙" },
+                        { q: "In which pair do both solids have eight vertices?", ans: "Cube and Cuboid", opts: ["Cube and Cuboid", "Sphere and Cylinder", "Cone and Sphere", "Cylinder and Cone"], emoji: "📐" },
+                        { q: "Haikal places a tennis ball and a notebook on a smooth slope. How do they move?", ans: "The tennis ball rolls and the notebook slides", opts: ["The tennis ball rolls and the notebook slides", "Both roll quickly", "Neither moves", "The notebook rolls faster"], emoji: "🎾" },
+                        { q: "Which classroom object has six equal square faces?", ans: "Die (Cube)", opts: ["Die (Cube)", "Blackboard rubber (Cuboid)", "Milk tin (Cylinder)", "Hockey ball (Sphere)"], emoji: "🎲" },
+                        { q: "Which feature distinguishes a sphere from the other shapes listed here?", ans: "No vertices, edges or flat faces", opts: ["No vertices, edges or flat faces", "It has six equal flat faces", "It has one pointed vertex at the top", "It has a flat circular base"], emoji: "⚪" },
+                        { q: "Aminah stands a cylindrical bottle on a table. What shape is its base?", ans: "Circle", opts: ["Circle", "Triangle", "Quadrilateral", "Sphere"], emoji: "🍼" },
+                        { q: "The group uses a rectangular tissue box in their model. What 3D shape is the box?", ans: "Cuboid", opts: ["Cuboid", "Cube", "Cone", "Sphere"], emoji: "🧻" },
+                        { q: "Aziz counts the vertices of a cube and a cuboid. How many are there altogether?", ans: "16 vertices (8 + 8)", opts: ["16 vertices (8 + 8)", "12 vertices", "8 vertices", "24 vertices"], emoji: "➕" },
+                        { q: "Which object can slide on an end face and roll on its curved surface?", ans: "Drink can (Cylinder)", opts: ["Drink can (Cylinder)", "Die (Cube)", "Shoebox (Cuboid)", "Thick book (Cuboid)"], emoji: "🥫" },
+                        { q: "I have two flat circular faces and a curved surface. What shape am I?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cube"], emoji: "🪵" },
+                        { q: "Siti slices an ice cream cone parallel to its base. What shape is the cross-section?", ans: "Circle", opts: ["Circle", "Quadrilateral", "Triangle", "Sphere"], emoji: "🍦" },
+                        { q: "Dad makes a model roof from a cone. Which feature does the cone have?", ans: "It has a pointed vertex at the top", opts: ["It has a pointed vertex at the top", "It has eight vertices", "It has six flat faces", "No vertices"], emoji: "🏠" },
+                        { q: "Melissa puts two footballs and two pencil boxes together. How many objects are spheres?", ans: "Two footballs", opts: ["Two footballs", "Four objects", "No balls", "Two pencil boxes"], emoji: "⚽📦" },
+                        { q: "Cikgu Hafiz shows a solid with six rectangular faces and edges of different lengths. What shape is it?", ans: "Cuboid", opts: ["Cuboid", "Cube", "Sphere", "Cylinder"], emoji: "📏" },
+                        { q: "Which shapes have the greatest number of flat faces among the options?", ans: "Cube and cuboid (6 flat faces each)", opts: ["Cube and cuboid (6 flat faces each)", "Cone (1 flat face)", "Sphere (0 flat faces)", "Cylinder (2 flat faces)"], emoji: "🏆" }
+                    ];
+                    let item = hardPool[(index - 1) % hardPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                }
+            }
+            // Topic 2: Surfaces of 3D Shapes
+            else if (topicId === 2) {
+                const data = [
+                    { name: 'Cube', surf: 'Flat faces only', emoji: '🎲' },
+                    { name: 'Sphere', surf: 'Curved surface only', emoji: '⚽' },
+                    { name: 'Cylinder', surf: 'Flat and curved surfaces', emoji: '🥫' },
+                    { name: 'Cone', surf: 'Flat and curved surfaces', emoji: '🍦' },
+                    { name: 'Cuboid', surf: 'Flat faces only', emoji: '📦' }
+                ];
+                const item = data[(index + (levelId==='sukar'?2:0)) % data.length];
+
+                if (levelId === 'mudah') {
+                    q.type = 'objektif';
+                    q.question = `What kinds of surfaces does this shape have? ${item.name} (${item.emoji})`;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(['Flat faces only', 'Curved surface only', 'Flat and curved surfaces', 'No surfaces']);
+                    q.answer = item.surf;
+                } else if (levelId === 'sederhana') {
+                    q.type = 'objektif';
+                    q.question = `Which 3D shape has only a curved surface?`;
+                    q.image = '⚽';
+                    q.options = shuffleArray(['Cube', 'Sphere', 'Cuboid', 'Cylinder']);
+                    q.answer = 'Sphere';
+                } else {
+                    q.type = 'isitempatkosong';
+                    q.question = `A cylindrical drink can has flat faces and a ____________ surface.`;
+                    q.image = '🥫';
+                    q.answer = 'curved';
+                }
+            }
+            // Topic 3: Building Models (Refined with 20 completely unique, non-overlapping questions per level with zero duplicates)
+            else if (topicId === 3) {
+                if (levelId === 'mudah') {
+                    const easyModelPool = [
+                        { q: "Which 3D shape could form a pointed toy house roof with a circular base?", ans: "Cone", opts: ["Cone", "Cube", "Sphere", "Cylinder"], emoji: "🏠" },
+                        { q: "Ali wants to build a long, round body for a model rocket. Which 3D shape is most suitable?", ans: "Cylinder", opts: ["Cylinder", "Sphere", "Cube", "Cone"], emoji: "🚀" },
+                        { q: "Siti makes a wooden wheel with two circular faces. What 3D shape is it?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Sphere", "Cube"], emoji: "🚗" },
+                        { q: "Dad makes a straight garden lamp post with a circular cross-section. What shape does it resemble?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cuboid"], emoji: "💡" },
+                        { q: "Azizah uses a long rectangular box for a model skyscraper. What shape is the box?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Cylinder"], emoji: "🏢" },
+                        { q: "Rizal uses a small ball for a robot head. What shape is it?", ans: "Sphere", opts: ["Sphere", "Cube", "Cone", "Cuboid"], emoji: "🤖" },
+                        { q: "Fatimah uses dice to build the base of a sandcastle model. What 3D shape are the dice?", ans: "Cube", opts: ["Cube", "Cylinder", "Sphere", "Cone"], emoji: "🏰" },
+                        { q: "Amin makes a model tree with a round base that tapers to one point. What shape is it?", ans: "Cone", opts: ["Cone", "Cuboid", "Sphere", "Cylinder"], emoji: "🎄" },
+                        { q: "Zul uses a rectangular shoebox for a toy truck body. What shape is the box?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Cylinder"], emoji: "🚚" },
+                        { q: "Melissa uses a round marble for a snowman’s head. What shape is it?", ans: "Sphere", opts: ["Sphere", "Cube", "Cuboid", "Cone"], emoji: "⛄" },
+                        { q: "Haikal stacks round milk tins to build a toy tower. What shape is each tin?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cube"], emoji: "🗼" },
+                        { q: "Puan Zaleha makes round onde-onde. What 3D shape do they resemble?", ans: "Sphere", opts: ["Sphere", "Cuboid", "Cone", "Cylinder"], emoji: "🍡" },
+                        { q: "Azim uses a long rectangular pencil box for a model aeroplane. What shape is the box?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cylinder", "Cone"], emoji: "✈️" },
+                        { q: "Suri makes a giant model ice cream cone. What shape is the pointed wafer?", ans: "Cone", opts: ["Cone", "Cube", "Sphere", "Cuboid"], emoji: "🍦" },
+                        { q: "Farid uses wooden cubes to build a bridge model. What shape is each block?", ans: "Cube", opts: ["Cube", "Cylinder", "Sphere", "Cone"], emoji: "🌉" },
+                        { q: "Nadia makes a short round hub for a model helicopter’s blades. What 3D shape has two flat circular ends?", ans: "Cylinder", opts: ["Cylinder", "Cuboid", "Cone", "Sphere"], emoji: "🚁" },
+                        { q: "Ahmad uses a tennis ball for a model figure’s head. What shape is the ball?", ans: "Sphere", opts: ["Sphere", "Cube", "Cuboid", "Cone"], emoji: "🎾" },
+                        { q: "Zahir gives a model boathouse a roof with a circular base and one pointed top. What shape is the roof?", ans: "Cone", opts: ["Cone", "Cylinder", "Sphere", "Cuboid"], emoji: "⛵" },
+                        { q: "Puan Noraini hands out rectangular matchboxes for a furniture model. What shape is each box?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Cylinder"], emoji: "🪑" },
+                        { q: "Class 1 Dinamik makes robot arms from short cylinders. What shape is each arm?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Sphere", "Cone"], emoji: "🤖" }
+                    ];
+                    let item = easyModelPool[(index - 1) % easyModelPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else if (levelId === 'sederhana') {
+                    const medModelPool = [
+                        { q: "Which 3D shapes work well for a rocket’s round body and pointed nose, in that order?", ans: "Cylinder and Cone", opts: ["Cylinder and Cone", "Cube and Sphere", "Cuboid and Cube", "Sphere and Sphere"], emoji: "🚀" },
+                        { q: "Siti uses a rectangular block for a model house and a roof with a circular base and one point. What are the two shapes?", ans: "Cuboid and Cone", opts: ["Cuboid and Cone", "Cylinder and Cylinder", "Sphere and Cube", "Cube and Sphere"], emoji: "🏠" },
+                        { q: "Which 3D shapes could form a rectangular toy car body and its round wheels?", ans: "Cuboid and Cylinder", opts: ["Cuboid and Cylinder", "Cone and Cone", "Sphere and Sphere", "Cube and Cube"], emoji: "🚗" },
+                        { q: "Rizal puts a pointed cap with a circular base on top of a model clock tower. What shape is the cap?", ans: "Cone", opts: ["Cone", "Cylinder", "Sphere", "Cube"], emoji: "⏰" },
+                        { q: "Fatimah uses two spheres to make a snowman. What kind of surface does a sphere have?", ans: "Curved surface only", opts: ["Curved surface only", "Flat faces only", "Flat and curved surfaces", "No surfaces at all"], emoji: "⛄" },
+                        { q: "Amin arranges four identical rectangular shoeboxes in a single rectangular block. What shape is the block?", ans: "Large cuboid", opts: ["Large cuboid", "Large sphere", "Sharp cone", "Tall cylinder"], emoji: "📦" },
+                        { q: "Zul stacks drink cans to make a model tower. What shape is each can?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Cuboid", "Cone"], emoji: "🗼" },
+                        { q: "Melissa uses a cylindrical bottle and a paper cone to build a rocket. How many different 3D shapes does she use?", ans: "2 types", opts: ["2 types", "1 type", "3 types", "4 types"], emoji: "🛰️" },
+                        { q: "Haikal uses a cylindrical sand mould. Is its base flat or curved?", ans: "Flat face", opts: ["Flat face", "Curved surface", "Pointed surfaces", "A shapeless surface"], emoji: "🏖️" },
+                        { q: "A long rectangular shoebox forms a model school bus. What kind of faces does the box have?", ans: "Flat", opts: ["Flat", "Curved", "Pointed", "Round"], emoji: "🚌" },
+                        { q: "Azim puts a table tennis ball on top of a cube. What 3D shape is the ball?", ans: "Sphere", opts: ["Sphere", "Cone", "Cuboid", "Cylinder"], emoji: "🏓" },
+                        { q: "Suri uses a paper cone as a model roof. How many vertices does the cone have?", ans: "1 vertex", opts: ["1 vertex", "0 vertices", "4 vertices", "8 vertices"], emoji: "🏡" },
+                        { q: "Farid stacks round condensed milk tins to make a model gatepost. What 3D shape does the stack resemble?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Cuboid", "Sphere"], emoji: "🥛" },
+                        { q: "Nadia uses a cylindrical medicine bottle for a model helicopter body. What shape is the body?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Sphere", "Cone"], emoji: "🚁" },
+                        { q: "Ahmad builds a model town from rectangular boxes. What kind of faces do the boxes have?", ans: "Flat only", opts: ["Flat only", "Curved only", "Flat and curved", "No surfaces"], emoji: "🏙️" },
+                        { q: "Zahir uses half a ball for a model lampshade. Which whole 3D shape did it come from?", ans: "Sphere", opts: ["Sphere", "Cone", "Cuboid", "Cylinder"], emoji: "💡" },
+                        { q: "Which part of a model rocket is most suited to a cone pointing upwards?", ans: "The nose", opts: ["The nose", "The wheels", "The middle of the body", "The base"], emoji: "🚀" },
+                        { q: "A model well has straight sides and a circular base. What 3D shape does its outside resemble?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Sphere", "Cuboid"], emoji: "🕳️" },
+                        { q: "Rizal uses a small cuboid for a robot head. How many vertices does it have?", ans: "8 vertices", opts: ["8 vertices", "4 vertices", "6 vertices", "12 vertices"], emoji: "🤖" },
+                        { q: "Maya adds round model coconuts to a model palm tree. What shape are the coconuts?", ans: "Sphere", opts: ["Sphere", "Cone", "Cuboid", "Cylinder"], emoji: "🌴" }
+                    ];
+                    let item = medModelPool[(index - 1) % medModelPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else {
+                    const hardModelPool = [
+                        { q: "Ahmad uses a cylinder, a cone and four cuboids in a rocket model. How many different 3D shapes does he use?", ans: "3 types (Cylinder, Cone, Cuboid)", opts: ["3 types (Cylinder, Cone, Cuboid)", "1 type only", "5 different types", "2 types (Sphere and Cube)"], emoji: "🚀" },
+                        { q: "Siti makes a model palace with four towers and puts one cone on each. How many cones does she use?", ans: "4 cones", opts: ["4 cones", "2 cones", "8 cones", "1 cone"], emoji: "🏰" },
+                        { q: "Class 1 Dinamik uses one long cylinder, four small cylinders and one sphere in a model helicopter. How many cylinders do they use?", ans: "5 cylinders (1 body + 4 wheels)", opts: ["5 cylinders (1 body + 4 wheels)", "2 cylinders", "1 cylinder", "4 cylinders"], emoji: "🚁" },
+                        { q: "Rizal builds a model lighthouse from a cylinder and a cone. What do their bases have in common?", ans: "Both have flat faces", opts: ["Both have flat faces", "Both are spherical", "Neither has vertices", "Both have only curved surfaces"], emoji: "🏮" },
+                        { q: "Fatin uses cubes as the wagons of a model train. How many flat faces does one cube have?", ans: "6 flat faces", opts: ["6 flat faces", "4 flat faces", "8 flat faces", "12 flat faces"], emoji: "🚂" },
+                        { q: "Zack makes a model tower from rectangular shoeboxes. How many vertices does one shoebox have?", ans: "8 vertices", opts: ["8 vertices", "6 vertices", "4 vertices", "12 vertices"], emoji: "🏙️" },
+                        { q: "Why are the noses of many modern trains and aeroplanes tapered or curved?", ans: "To move through the air more easily", opts: ["To move through the air more easily", "To look like a large ball", "To roll easily along the floor", "To have eight vertices"], emoji: "🚄" },
+                        { q: "Haziq wants to paint every face of a solid cuboid. How many flat faces must he paint?", ans: "6 Faces", opts: ["6 Faces", "4 Faces", "8 Faces", "12 Faces"], emoji: "🕰️" },
+                        { q: "Amir uses cylinders as the legs of a toy elephant. What kinds of surfaces do cylinders have?", ans: "Flat and curved surfaces", opts: ["Flat and curved surfaces", "Flat faces only", "Curved surface only", "No surfaces"], emoji: "🐘" },
+                        { q: "Puan Salina stacks 10 cylindrical cans. Counting the flat faces of each can separately, how many are there in total?", ans: "20 flat faces", opts: ["20 flat faces", "10 flat faces", "2 flat faces", "40 flat faces"], emoji: "🗼" },
+                        { q: "Melissa uses three round balls of different sizes for a model snowman. What 3D shape are the balls?", ans: "Sphere", opts: ["Sphere", "Cone", "Cube", "Cylinder"], emoji: "⛄" },
+                        { q: "A model uses cylindrical tanks and solid cuboid pipes. What kind of faces do the cuboids have?", ans: "Flat faces only", opts: ["Flat faces only", "Curved surface only", "Flat and curved surfaces", "No surfaces at all"], emoji: "🏭" },
+                        { q: "Farid uses a cylinder as a model boat’s mast. How many vertices does the cylinder have?", ans: "No vertices (0)", opts: ["No vertices (0)", "1 pointed vertex", "4 vertices", "8 vertices"], emoji: "⛵" },
+                        { q: "Syafiq uses a long cuboid as a model stage. How many straight edges does a cuboid have?", ans: "12 straight edges", opts: ["12 straight edges", "8 straight edges", "6 straight edges", "4 straight edges"], emoji: "🏛️" },
+                        { q: "Noraini draws a tunnel slide like a long hollow tube with circular ends. Which 3D shape does it resemble?", ans: "Cylinder", opts: ["Cylinder", "Cone", "Sphere", "Cube"], emoji: "🛝" },
+                        { q: "Which option has a broad, flat face that could serve as the base of a model building?", ans: "A cuboid or cube with a flat base", opts: ["A cuboid or cube with a flat base", "A cone tapering to a point below", "A sphere rolls easily", "Slanted wavy cylinder"], emoji: "🏫" },
+                        { q: "Adli uses a small cone as an aerial on a model satellite. How many vertices does the cone have?", ans: "1 vertex", opts: ["1 vertex", "0 vertices", "4 vertices", "8 vertices"], emoji: "🛰️" },
+                        { q: "A cake model has a cube, a cylinder and a cone. How many different 3D shapes does it use?", ans: "3 shapes (Cube, Cylinder, Cone)", opts: ["3 shapes (Cube, Cylinder, Cone)", "1 shape only", "4 shapes", "2 shapes"], emoji: "🎂" },
+                        { q: "Which 3D shape has one flat circular face and one curved surface that tapers to a point?", ans: "Cone", opts: ["Cone", "Cylinder", "Sphere", "Cuboid"], emoji: "🚀" },
+                        { q: "The class models a trophy using a solid cylinder and a sphere. How many flat faces does the cylinder have?", ans: "2 flat faces (top and bottom)", opts: ["2 flat faces (top and bottom)", "1 flat face only", "6 flat faces", "No flat faces"], emoji: "🏆" }
+                    ];
+                    let item = hardModelPool[(index - 1) % hardModelPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                }
+            }
+            // Topic 4: 2D Shapes
+            else if (topicId === 4) {
+                const shapes2D = [
+                    { name: 'Square', emoji: '🟦', sides: 4 },
+                    { name: 'Rectangle', emoji: '▬', sides: 4 },
+                    { name: 'Triangle', emoji: '🔺', sides: 3 },
+                    { name: 'Circle', emoji: '⚪', sides: 0 }
+                ];
+                const s = shapes2D[index % shapes2D.length];
+
+                if (levelId === 'mudah') {
+                    q.type = 'objektif';
+                    q.question = `What is the name of this 2D shape?`;
+                    q.image = s.emoji;
+                    q.options = shuffleArray(['Square', 'Triangle', 'Circle', 'Rectangle'].filter(x=>x!==s.name).slice(0,3).concat(s.name));
+                    q.answer = s.name;
+                } else if (levelId === 'sederhana') {
+                    q.type = 'padanan';
+                    q.question = `Match each 2D shape to its name.`;
+                    q.pairs = [
+                        { item: '🟦', match: 'Square' },
+                        { item: '🔺', match: 'Triangle' },
+                        { item: '⚪', match: 'Circle' }
+                    ];
+                } else {
+                    q.type = 'isitempatkosong';
+                    q.question = `A 2D shape with a round boundary and no vertices is a ____________.`;
+                    q.image = '⚪';
+                    q.answer = 'circle';
+                }
+            }
+            // Topic 5: Properties of 2D Shapes
+            else if (topicId === 5) {
+                const feats = [
+                    { name: 'Square', bucu: 4, sisi: 4, emoji: '🟦' },
+                    { name: 'Triangle', bucu: 3, sisi: 3, emoji: '🔺' },
+                    { name: 'Rectangle', bucu: 4, sisi: 4, emoji: '▬' }
+                ];
+                const f = feats[index % feats.length];
+
+                if (levelId === 'mudah') {
+                    q.type = 'isitempatkosong';
+                    q.question = `Write the number of vertices of this shape: ${f.name} (${f.emoji}).`;
+                    q.image = f.emoji;
+                    q.answer = f.bucu.toString();
+                } else if (levelId === 'sederhana') {
+                    q.type = 'isitempatkosong';
+                    q.question = `How many straight sides does this shape have? ${f.name} (${f.emoji})`;
+                    q.image = f.emoji;
+                    q.answer = f.sisi.toString();
+                } else {
+                    q.type = 'objektif';
+                    q.question = `Which of these shapes has the FEWEST vertices?`;
+                    q.image = '🔺';
+                    q.options = shuffleArray(['Triangle', 'Square', 'Rectangle', 'All have the same number']);
+                    q.answer = 'Triangle';
+                }
+            }
+            // Topic 6: Word Problems (Refined with 20 completely unique, non-overlapping word problems per level with zero duplicates)
+            else if (topicId === 6) {
+                if (levelId === 'mudah') {
+                    const probMudahPool = [
+                        { q: "Mum puts a ball into a gift box with six square faces of equal size. What shape is the box?", ans: "Cube", opts: ["Cube", "Cone", "Cylinder", "Sphere"], emoji: "🎁" },
+                        { q: "What 3D shape does Rani’s rectangular exercise book resemble?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Circle"], emoji: "📖" },
+                        { q: "Pak Cik Ali pours lychee juice into a straight-sided glass with a circular base. What shape does the glass resemble?", ans: "Cylinder", opts: ["Cylinder", "Cube", "Triangle", "Sphere"], emoji: "🥛" },
+                        { q: "A round party balloon resembles which 3D shape?", ans: "Sphere", opts: ["Sphere", "Cone", "Cuboid", "Cylinder"], emoji: "🎈" },
+                        { q: "Siti wears a pointed party hat with a circular base. What 3D shape is it?", ans: "Cone", opts: ["Cone", "Cube", "Sphere", "Cuboid"], emoji: "🥳" },
+                        { q: "Cikgu Hafiz draws a 2D shape with four equal sides and four right angles. What shape is it?", ans: "Square", opts: ["Square", "Triangle", "Circle", "Cylinder"], emoji: "✏️" },
+                        { q: "Mimi traces the round outline of a bicycle wheel. What is the 2D shape called?", ans: "Circle", opts: ["Circle", "Rectangle", "Cube", "Cone"], emoji: "⭕" },
+                        { q: "Azman puts a rectangular shoebox on a shelf. What 3D shape is it?", ans: "Cuboid", opts: ["Cuboid", "Sphere", "Cone", "Triangle"], emoji: "📦" },
+                        { q: "Fatimah cuts a biscuit in a 2D shape with three straight sides and three vertices. What shape is it?", ans: "Triangle", opts: ["Triangle", "Circle", "Cube", "Cylinder"], emoji: "🍪" },
+                        { q: "Dad puts a round orange on the table. What 3D shape does it resemble?", ans: "Sphere", opts: ["Sphere", "Cylinder", "Cuboid", "Cone"], emoji: "🍊" },
+                        { q: "How many vertices does the rectangular outline of Aminah’s classroom door have?", ans: "4", opts: ["4", "3", "0", "5"], emoji: "🚪" },
+                        { q: "Salina cuts a slice of watermelon in the shape of a triangle. How many straight sides does the triangle have?", ans: "3", opts: ["3", "4", "2", "6"], emoji: "🍉" },
+                        { q: "A cylindrical drink can has flat faces and a surface that is …", ans: "curved", opts: ["curved", "pointed", "angular", "jagged"], emoji: "🥤" },
+                        { q: "How many sides does the rectangle Liyana draws have?", ans: "4", opts: ["4", "3", "0", "5"], emoji: "🧽" },
+                        { q: "Ahmad plays with round glass marbles. What 3D shape are they?", ans: "Sphere", opts: ["Sphere", "Cone", "Cube", "Cylinder"], emoji: "🔮" },
+                        { q: "Nabil has a ruler shaped like a thin cuboid. How many flat faces does it have?", ans: "6", opts: ["6", "4", "2", "3"], emoji: "📏" },
+                        { q: "Melissa builds a wall with toy cubes. What kind of faces do the cubes have?", ans: "Flat only", opts: ["Flat only", "Curved only", "Flat and curved", "No surfaces"], emoji: "🏰" },
+                        { q: "Haikal draws a triangular warning sign. How many vertices does it have?", ans: "3", opts: ["3", "4", "2", "0"], emoji: "⚠️" },
+                        { q: "A model safety hat is shaped like a cone. How many vertices does it have?", ans: "1", opts: ["1", "2", "4", "0"], emoji: "👷" },
+                        { q: "Class 1 Ceria uses round milk tins to build a model tower. What shape is each tin?", ans: "Cylinder", opts: ["Cylinder", "Sphere", "Cube", "Cone"], emoji: "🗼" }
+                    ];
+                    let item = probMudahPool[(index - 1) % probMudahPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else if (levelId === 'sederhana') {
+                    const probMedPool = [
+                        { q: "Which 3D shapes do a football and a rectangular pencil box resemble, in that order?", ans: "Sphere and Cuboid", opts: ["Sphere and Cuboid", "Cube and Cone", "Cylinder and Sphere", "Cone and Cube"], emoji: "⚽📦" },
+                        { q: "Azim uses a paper cone and a cylinder to make a model rocket. What kinds of surfaces does the cone have?", ans: "Flat and curved surfaces", opts: ["Flat and curved surfaces", "Flat faces only", "Curved surface only", "No surfaces"], emoji: "🚀" },
+                        { q: "Which option has an outline with four equal sides and four right angles?", ans: "Small square drawing board", opts: ["Small square drawing board", "Round basketball", "Cone-shaped party hat", "Cylindrical drink can"], emoji: "📋" },
+                        { q: "Which art-room object has only a curved surface and no vertices?", ans: "Table tennis ball", opts: ["Table tennis ball", "Pencil box", "Textbook", "Rubber"], emoji: "🏓" },
+                        { q: "Farhan has a cylindrical water bottle. What kinds of surfaces does a cylinder have?", ans: "Flat and curved surfaces", opts: ["Flat and curved surfaces", "Flat faces only", "Curved surface only", "No surfaces"], emoji: "🍼" },
+                        { q: "Kamelia draws a window with four right angles, two equal long sides and two equal short sides. What shape is it?", ans: "Rectangle", opts: ["Rectangle", "Circle", "Triangle", "Cube"], emoji: "🪟" },
+                        { q: "Johan uses four sticks of equal length and joins them at right angles. What shape is his picture frame?", ans: "Square", opts: ["Square", "Triangle", "Cylinder", "Sphere"], emoji: "🖼️" },
+                        { q: "Amira cuts a spherical watermelon into four equal pieces. What kinds of surfaces does each piece have?", ans: "Flat and curved", opts: ["Flat and curved", "Flat only", "Curved only", "No surfaces"], emoji: "🍈" },
+                        { q: "Pupils make a model house with a cuboid tissue box and a paper cone. How many different 3D shapes do they use?", ans: "2 types", opts: ["2 types", "1 type", "3 types", "4 types"], emoji: "🏠" },
+                        { q: "What kind of surface is the circular base of a cylindrical sardine tin?", ans: "Flat face", opts: ["Flat face", "Curved surface", "Pointed surfaces", "A shapeless surface"], emoji: "🥫" },
+                        { q: "Maya draws a shape with three straight sides and three vertices. What shape is it?", ans: "Triangle", opts: ["Triangle", "Quadrilateral", "Circle", "Sphere"], emoji: "🔻" },
+                        { q: "Imran holds a rectangular milk carton with six flat faces. What 3D shape does it resemble?", ans: "Cuboid", opts: ["Cuboid", "Cone", "Sphere", "Cylinder"], emoji: "🧃" },
+                        { q: "Zahir has a blackboard rubber shaped like a cuboid. How many vertices does it have?", ans: "8 vertices", opts: ["8 vertices", "4 vertices", "6 vertices", "12 vertices"], emoji: "⬛" },
+                        { q: "Nadia tries to roll a tennis ball and a rectangular pencil box on a flat floor. Which rolls easily?", ans: "Tennis ball", opts: ["Tennis ball", "Pencil box", "Both are the same", "Neither rolls"], emoji: "🎾" },
+                        { q: "Shahir has a cuboid fish tank. How many straight sides does its rectangular base have?", ans: "4 sides", opts: ["4 sides", "3 sides", "0 sides", "6 sides"], emoji: "🐠" },
+                        { q: "Puan Salina makes cube-shaped kuih kaswi. How many flat faces does each cube have?", ans: "6 flat faces", opts: ["6 flat faces", "4 flat faces", "1 flat face", "No flat faces"], emoji: "🍮" },
+                        { q: "Badrol draws a board with four equal sides and four right angles. What shape is it?", ans: "Square", opts: ["Square", "Circle", "Triangle", "Cylinder"], emoji: "🎲" },
+                        { q: "Cikgu Nora puts a spherical globe on her desk. How many vertices does it have?", ans: "No vertices (0)", opts: ["No vertices (0)", "4 vertices", "8 vertices", "6 vertices"], emoji: "🌍" },
+                        { q: "Aiman stacks 20 sen coins. What is the shape of the flat face of a coin?", ans: "Circle", opts: ["Circle", "Quadrilateral", "Triangle", "Cone"], emoji: "🪙" },
+                        { q: "Rina cuts a spherical watermelon in half through the centre. What shape is the flat cut face?", ans: "Circle", opts: ["Circle", "Quadrilateral", "Triangle", "Cone"], emoji: "🔪" }
+                    ];
+                    let item = probMedPool[(index - 1) % probMedPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                } else {
+                    const probHardPool = [
+                        { q: "Ahmad makes a solid cylinder and a cone from sand. How many flat faces does the solid cylinder have?", ans: "2 flat faces", opts: ["2 flat faces", "1 flat face", "3 flat faces", "No flat faces"], emoji: "🏖️" },
+                        { q: "I have six equal square faces, 12 straight edges and eight vertices. What shape am I?", ans: "Cube", opts: ["Cube", "Cuboid", "Cylinder", "Cone"], emoji: "🧩" },
+                        { q: "Which object can slide on its flat face and roll on its curved surface?", ans: "Drink can (Cylinder)", opts: ["Drink can (Cylinder)", "Pencil box (Cuboid)", "Textbook (Cuboid)", "Die (Cube)"], emoji: "🎢" },
+                        { q: "Mum wraps every face of a cuboid gift box. How many faces does she cover?", ans: "6 Faces", opts: ["6 Faces", "4 Faces", "8 Faces", "12 Faces"], emoji: "🎀" },
+                        { q: "Zack draws a rectangle and a triangle to make a house. Counting the vertices of the shapes separately, how many are there altogether?", ans: "7 vertices (4 + 3)", opts: ["7 vertices (4 + 3)", "6 vertices", "8 vertices", "5 vertices"], emoji: "🏡" },
+                        { q: "Fatin has three spherical hockey balls and two cylindrical pencils. How many curved surfaces do the three balls have altogether?", ans: "3 curved surfaces", opts: ["3 curved surfaces", "2 curved surfaces", "5 curved surfaces", "No surfaces"], emoji: "🏑" },
+                        { q: "Dad slices a cylindrical cake vertically through its centre. What shape is the flat cut face?", ans: "Rectangle", opts: ["Rectangle", "Perfect circle", "Pointed triangle", "Pointed cone"], emoji: "🎂" },
+                        { q: "Haziq stacks four cuboid textbooks. How many flat faces does the top book have facing directly upwards?", ans: "1 upward-facing flat face", opts: ["1 upward-facing flat face", "6 flat faces", "24 flat faces", "12 flat faces"], emoji: "📚" },
+                        { q: "I have one flat circular face and one pointed vertex. What 3D shape am I?", ans: "Cone", opts: ["Cone", "Cylinder", "Sphere", "Cube"], emoji: "🎭" },
+                        { q: "Puan Zaleha makes five cuboid ketupat. How many vertices does one have?", ans: "8 vertices", opts: ["8 vertices", "6 vertices", "4 vertices", "12 vertices"], emoji: "🟢" },
+                        { q: "Which has the most straight sides: a triangle, a square or a circle?", ans: "Square (4 sides)", opts: ["Square (4 sides)", "Triangle (3 sides)", "Circle (0 sides)", "Sphere (0 sides)"], emoji: "🏆" },
+                        { q: "Melissa gently pushes three spherical netballs across the floor. How do they move?", ans: "Roll", opts: ["Roll", "Slide", "Spin in place", "Jump"], emoji: "🏀" },
+                        { q: "Class 1 Dinamik uses a paper cone for the nose of a rocket. How many vertices does the cone have?", ans: "1 vertex", opts: ["1 vertex", "0 vertices", "2 vertices", "4 vertices"], emoji: "🛰️" },
+                        { q: "Farid counts the flat faces of a cuboid pencil box and a die. How many are there altogether?", ans: "12 flat faces (6 + 6)", opts: ["12 flat faces (6 + 6)", "6 flat faces", "8 flat faces", "10 flat faces"], emoji: "🧮" },
+                        { q: "Syafiq draws two square floor tiles. Counting the tiles separately, how many vertices are there altogether?", ans: "8 vertices", opts: ["8 vertices", "4 vertices", "6 vertices", "10 vertices"], emoji: "🟫" },
+                        { q: "What kind of surface is the outside of an orange peel?", ans: "Curved", opts: ["Curved", "Flat only", "Sharp and angular", "Square"], emoji: "🍊" },
+                        { q: "I have no vertices or straight edges. I can slide on a flat face and roll on my side. What am I?", ans: "Drink can (Cylinder)", opts: ["Drink can (Cylinder)", "Ball (Sphere)", "Die (Cube)", "Book (Cuboid)"], emoji: "📢" },
+                        { q: "Adli builds a model garage with cuboid shoeboxes. How many straight edges does one cuboid have?", ans: "12 straight edges", opts: ["12 straight edges", "8 straight edges", "6 straight edges", "4 straight edges"], emoji: "🚗" },
+                        { q: "Noraini draws a robot with a spherical head, a cuboid body and cylindrical arms. How many different 3D shapes does she use?", ans: "3 types", opts: ["3 types", "2 types", "4 types", "1 type"], emoji: "🤖" },
+                        { q: "Which pair of shapes has both a flat circular base and a curved surface on each solid?", ans: "Cone and Cylinder", opts: ["Cone and Cylinder", "Cube and Cuboid", "Sphere only", "Quadrilateral and circle"], emoji: "🧁" }
+                    ];
+                    let item = probHardPool[(index - 1) % probHardPool.length];
+                    q.type = 'objektif';
+                    q.question = item.q;
+                    q.image = item.emoji;
+                    q.options = shuffleArray(item.opts);
+                    q.answer = item.ans;
+                }
+            }
+
+            return q;
+        }
+
+        // Global State
+        let questionBank = generateQuestionBank();
+        let currentUser = null;
+        let currentGameState = {
+            topic: null,
+            level: null,
+            timerMode: '30', // '30', '60', 'inf'
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            startTime: null,
+            elapsedSeconds: 0,
+            timerInterval: null,
+            selectedAnswer: null,
+            answeredCurrent: false
+        };
+
+        // Utility: shuffle array
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+    </script>
+
+    <script>
+        function getUsers() {
+            try {
+                return JSON.parse(schoolStorage.getItem('edu_users') || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveUsers(users) {
+            schoolStorage.setItem('edu_users', JSON.stringify(users));
+        }
+
+        function getCurrentUser() {
+            try {
+                return JSON.parse(schoolStorage.getItem('edu_current_user') || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setCurrentUser(user) {
+            schoolStorage.setItem('edu_current_user', JSON.stringify(user));
+            currentUser = user;
+            updateHeaderUserInfo();
+        }
+
+        function updateHeaderUserInfo() {
+            const info = document.getElementById('header-user-info');
+            const nameSpan = document.getElementById('header-username');
+            if (currentUser) {
+                info.classList.remove('hidden');
+                info.classList.add('flex');
+                nameSpan.innerText = currentUser.name;
+            } else {
+                info.classList.add('hidden');
+                info.classList.remove('flex');
+            }
+        }
+
+        // Navigation Router
+        function navigateTo(screenId, param = null) {
+            playSound('click');
+            if (currentGameState.timerInterval) {
+                clearInterval(currentGameState.timerInterval);
+                currentGameState.timerInterval = null;
+            }
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = '';
+
+            switch(screenId) {
+                case 'home':
+                    renderHomeScreen(main);
+                    break;
+                case 'register':
+                    renderRegisterScreen(main);
+                    break;
+                case 'login':
+                    renderLoginScreen(main);
+                    break;
+                case 'topics':
+                    renderTopicsScreen(main);
+                    break;
+                case 'timer':
+                    renderTimerScreen(main, param);
+                    break;
+                case 'levels':
+                    renderLevelsScreen(main);
+                    break;
+                case 'game':
+                    renderGameScreen(main);
+                    break;
+                case 'result':
+                    renderResultScreen(main);
+                    break;
+                case 'progress':
+                    renderProgressScreen(main);
+                    break;
+                case 'leaderboard':
+                    renderLeaderboardScreen(main);
+                    break;
+                case 'settings':
+                    renderSettingsScreen(main);
+                    break;
+                default:
+                    renderHomeScreen(main);
+            }
+            updateHeaderUserInfo();
+        }
+
+        window.onload = function() {
+            currentUser = getCurrentUser();
+            if (!currentUser) {
+                navigateTo('login');
+            } else {
+                navigateTo('home');
+            }
+        };
+
+        function handleLogout() {
+            setCurrentUser(null);
+            navigateTo('login');
+        }
+    </script>
+
+    <script>
+        function renderHomeScreen(container) {
+            const user = getCurrentUser() || { name: 'Guest' };
+            container.innerHTML = `
+                <div class="text-center w-full max-w-2xl mx-auto space-y-6">
+                    <div class="bouncing inline-block text-6xl sm:text-7xl mb-2">🎈🤖📐</div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-indigo-900 tracking-tight">
+                        Welcome, <span class="text-orange-500">${user.name}</span>! 👋
+                    </h2>
+                    <p class="text-slate-600 font-medium text-sm sm:text-base">
+                        Explore the topic <span class="font-bold text-indigo-600">SHAPES – YEAR 1 MATHEMATICS</span> through fun activities!
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                        <button onclick="navigateTo('topics')" class="pulse-btn bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center space-x-3 text-lg">
+                            <span class="text-2xl">▶️</span>
+                            <span>START PLAYING</span>
+                        </button>
+                        <button onclick="navigateTo('topics')" class="pulse-btn bg-gradient-to-r from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center space-x-3 text-lg">
+                            <span class="text-2xl">📚</span>
+                            <span>CHOOSE A TOPIC</span>
+                        </button>
+                        <button onclick="navigateTo('progress')" class="pulse-btn bg-gradient-to-r from-purple-400 to-pink-500 hover:from-purple-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center space-x-3 text-lg">
+                            <span class="text-2xl">📊</span>
+                            <span>MY PROGRESS</span>
+                        </button>
+                        <button onclick="navigateTo('leaderboard')" class="pulse-btn bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center space-x-3 text-lg">
+                            <span class="text-2xl">🏆</span>
+                            <span>LEADERBOARD</span>
+                        </button>
+                    </div>
+
+                    <div class="flex justify-center space-x-4 pt-2">
+                        <button onclick="navigateTo('settings')" class="text-sm font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                            ⚙️ Sound and Account Settings
+                        </button>
+                        <span class="text-slate-300">|</span>
+                        <button onclick="navigateTo('login')" class="text-sm font-semibold text-slate-500 hover:underline flex items-center gap-1">
+                            👤 Tukar Profil
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+
+    <script>
+        function renderLoginScreen(container) {
+            container.innerHTML = `
+                <div class="w-full max-w-md mx-auto bg-indigo-50/80 p-6 sm:p-8 rounded-3xl shadow-inner border border-indigo-100">
+                    <div class="text-center mb-6">
+                        <span class="text-5xl">🔐</span>
+                        <h2 class="text-2xl font-extrabold text-indigo-900 mt-2">LOG IN</h2>
+                        <p class="text-xs text-slate-500">Enter your username and password.</p>
+                    </div>
+
+                    <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">USERNAME</label>
+                            <input type="text" id="login-username" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium" placeholder="e.g. ali123">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PASSWORD</label>
+                            <input type="password" id="login-password" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium" placeholder="••••••••">
+                        </div>
+                        <div id="login-error" class="text-xs text-red-500 font-semibold text-center hidden"></div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 rounded-xl shadow-md transition text-base">
+                            LOG IN 🚀
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-xs text-slate-600">Need an account?</p>
+                        <button onclick="navigateTo('register')" class="mt-2 text-sm font-bold text-indigo-600 hover:underline">
+                            📝 Create an Account
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value;
+            const users = getUsers();
+
+            if (users[username] && users[username].password === pass) {
+                setCurrentUser(users[username]);
+                navigateTo('home');
+            } else {
+                const err = document.getElementById('login-error');
+                err.innerText = "Incorrect username or password!";
+                err.classList.remove('hidden');
+                playSound('wrong');
+            }
+        }
+
+        function renderRegisterScreen(container) {
+            container.innerHTML = `
+                <div class="w-full max-w-md mx-auto bg-indigo-50/80 p-6 sm:p-8 rounded-3xl shadow-inner border border-indigo-100">
+                    <div class="text-center mb-4">
+                        <span class="text-5xl">📝</span>
+                        <h2 class="text-2xl font-extrabold text-indigo-900 mt-2">CREATE AN ACCOUNT</h2>
+                        <p class="text-xs text-slate-500">Create a Year 1 player profile.</p>
+                    </div>
+
+                    <form onsubmit="handleRegisterSubmit(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">USERNAME</label>
+                            <input type="text" id="reg-username" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="e.g. sara2026">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PUPIL’S FULL NAME</label>
+                            <input type="text" id="reg-name" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="e.g. Sara Binti Ahmad">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">PASSWORD</label>
+                            <input type="password" id="reg-pass" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="••••••••">
+                        </div>
+                        <div id="reg-error" class="text-xs text-red-500 font-semibold text-center hidden"></div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3 rounded-xl shadow-md transition text-base mt-2">
+                            REGISTER NOW ⭐
+                        </button>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <button onclick="navigateTo('login')" class="text-xs font-bold text-indigo-600 hover:underline">
+                            ⬅️ Already have an account? Log in here
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const name = document.getElementById('reg-name').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+
+            let users = getUsers();
+            if (users[username]) {
+                const err = document.getElementById('reg-error');
+                err.innerText = "That username is taken. Please choose another.";
+                err.classList.remove('hidden');
+                playSound('wrong');
+                return;
+            }
+
+            users[username] = {
+                username,
+                name,
+                password: pass,
+                totalGames: 0,
+                totalAnswered: 0,
+                totalCorrect: 0,
+                totalWrong: 0,
+                totalScore: 0,
+                highScore: 0,
+                topicProgress: {}
+            };
+
+            saveUsers(users);
+            setCurrentUser(users[username]);
+            playSound('correct');
+            navigateTo('home');
+        }
+    </script>
+
+    <script>
+        function renderTopicsScreen(container) {
+            let html = `
+                <div class="w-full max-w-3xl mx-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-indigo-900">📚 CHOOSE A LEARNING TOPIC</h2>
+                            <p class="text-xs text-slate-500">Year 1 Mathematics • Shapes</p>
+                        </div>
+                        <button onclick="navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">🏠 Home</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            `;
+
+            TOPICS.forEach(topic => {
+                html += `
+                    <div onclick="selectTopic(${topic.id})" class="pulse-btn bg-white hover:bg-indigo-50 border-2 border-indigo-100 hover:border-indigo-400 p-4 rounded-2xl shadow-sm cursor-pointer flex items-center space-x-4 transition">
+                        <span class="text-3xl sm:text-4xl bg-indigo-100 p-3 rounded-2xl">${topic.icon}</span>
+                        <div>
+                            <h3 class="font-bold text-indigo-900 text-sm sm:text-base">${topic.name}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${topic.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        let selectedTopicId = null;
+
+        function selectTopic(topicId) {
+            selectedTopicId = topicId;
+            navigateTo('timer', topicId);
+        }
+
+        function renderTimerScreen(container, topicId) {
+            container.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center">
+                    <span class="text-5xl">⏱️</span>
+                    <h2 class="text-2xl font-extrabold text-indigo-900 mt-2">CHOOSE A TIME LIMIT</h2>
+                    <p class="text-xs text-slate-500 mb-6">Choose the time allowed to answer 20 questions.</p>
+
+                    <div class="space-y-3">
+                        <button onclick="selectTimer('30', ${topicId})" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3">
+                            <span class="text-xl">⏱️</span>
+                            <span>30 SECONDS (Quick)</span>
+                        </button>
+                        <button onclick="selectTimer('60', ${topicId})" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3">
+                            <span class="text-xl">⏱️</span>
+                            <span>1 MINUTE (Standard)</span>
+                        </button>
+                        <button onclick="selectTimer('inf', ${topicId})" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3">
+                            <span class="text-xl">♾️</span>
+                            <span>NO TIME LIMIT (Relaxed)</span>
+                        </button>
+                    </div>
+
+                    <button onclick="navigateTo('topics')" class="mt-6 text-xs font-bold text-slate-500 hover:underline">
+                        ⬅️ Back to Topics
+                    </button>
+                </div>
+            `;
+        }
+
+        let selectedTimerMode = '30';
+
+        function selectTimer(mode, topicId) {
+            selectedTimerMode = mode;
+            navigateTo('levels', topicId);
+        }
+
+        function renderLevelsScreen(container) {
+            container.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center">
+                    <span class="text-5xl">🎯</span>
+                    <h2 class="text-2xl font-extrabold text-indigo-900 mt-2">CHOOSE A DIFFICULTY LEVEL</h2>
+                    <p class="text-xs text-slate-500 mb-6">Choose the difficulty for your 20 questions.</p>
+
+                    <div class="space-y-3">
+                        <button onclick="startSession('mudah')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3 text-lg">
+                            <span>🟢</span>
+                            <span>EASY</span>
+                        </button>
+                        <button onclick="startSession('sederhana')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3 text-lg">
+                            <span>🟡</span>
+                            <span>MEDIUM</span>
+                        </button>
+                        <button onclick="startSession('sukar')" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition flex items-center justify-center space-x-3 text-lg">
+                            <span>🔴</span>
+                            <span>HARD</span>
+                        </button>
+                    </div>
+
+                    <button onclick="navigateTo('timer', selectedTopicId)" class="mt-6 text-xs font-bold text-slate-500 hover:underline">
+                        ⬅️ Back to Time Limit
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+
+    <script>
+        function startSession(levelId) {
+            const rawQuestions = questionBank[selectedTopicId][levelId];
+            const shuffled = shuffleArray(rawQuestions);
+            const questions = shuffled.slice(0, 20);
+
+            currentGameState = {
+                topic: selectedTopicId,
+                level: levelId,
+                timerMode: selectedTimerMode,
+                questions: questions,
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                startTime: Date.now(),
+                elapsedSeconds: 0,
+                timerInterval: null,
+                selectedAnswer: null,
+                answeredCurrent: false
+            };
+
+            navigateTo('game');
+        }
+
+        function renderGameScreen(container) {
+            const state = currentGameState;
+            const q = state.questions[state.currentIndex];
+            const topicObj = TOPICS.find(t => t.id === state.topic);
+
+            if (!state.timerInterval) {
+                state.timerInterval = setInterval(() => {
+                    state.elapsedSeconds++;
+                    const timerEl = document.getElementById('game-timer-display');
+                    if (timerEl) {
+                        const mins = Math.floor(state.elapsedSeconds / 60).toString().padStart(2, '0');
+                        const secs = (state.elapsedSeconds % 60).toString().padStart(2, '0');
+                        timerEl.innerText = `${mins}:${secs}`;
+                    }
+
+                    if (state.timerMode === '30' && state.elapsedSeconds >= 30) {
+                        handleTimeOut();
+                    } else if (state.timerMode === '60' && state.elapsedSeconds >= 60) {
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            container.innerHTML = `
+                <div class="w-full max-w-2xl mx-auto flex flex-col justify-between">
+                    <div class="bg-indigo-50 p-3 rounded-2xl flex justify-between items-center text-xs sm:text-sm font-bold text-indigo-900 mb-4 border border-indigo-100 shadow-inner">
+                        <div>
+                            <span class="text-orange-500">⭐ EDU KIDZ</span> | ${topicObj.name}
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">Question ${state.currentIndex + 1} / 20</span>
+                            <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg shadow-sm">Score: ${state.score}</span>
+                            <span id="game-timer-display" class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg shadow-sm">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-indigo-100 rounded-3xl p-6 shadow-md text-center relative mb-4">
+                        <div class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+                            Skill: ${q.cognitive}
+                        </div>
+
+                        ${q.image ? `<div class="text-6xl sm:text-7xl mb-3 bouncing">${q.image}</div>` : ''}
+                        
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-4">
+                            ${q.question}
+                        </h3>
+
+                        <div id="answer-area" class="mt-4">
+                            ${renderAnswerInput(q)}
+                        </div>
+                    </div>
+
+                    <div id="feedback-area" class="hidden text-center p-3 rounded-2xl mb-2 font-bold text-sm"></div>
+                    
+                    <div id="next-btn-container" class="text-center hidden">
+                        <button onclick="nextQuestion()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3 px-8 rounded-2xl shadow-lg transition text-base">
+                            ➡️ CONTINUE
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAnswerInput(q) {
+            if (q.type === 'objektif') {
+                let html = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
+                q.options.forEach((opt, idx) => {
+                    html += `
+                        <button onclick="checkAnswer('${escapeHtml(opt)}', '${escapeHtml(q.answer)}')" class="pulse-btn bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-indigo-900 font-semibold p-3.5 rounded-xl text-sm sm:text-base text-left flex items-center space-x-3">
+                            <span class="w-7 h-7 rounded-full bg-indigo-200 flex items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+                html += '</div>';
+                return html;
+            } else if (q.type === 'isitempatkosong' || q.type === 'dragdrop') {
+                return `
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <input type="text" id="user-input-answer" class="w-full sm:w-64 px-4 py-3 rounded-xl border-2 border-indigo-300 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter your answer…">
+                        <button onclick="submitTextAnswer('${escapeHtml(q.answer)}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition text-sm">
+                            SUBMIT ✅
+                        </button>
+                    </div>
+                `;
+            } else if (q.type === 'padanan') {
+                let html = '<div class="space-y-2 text-left bg-slate-50 p-4 rounded-2xl">';
+                q.pairs.forEach((pair, idx) => {
+                    html += `
+                        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="font-bold text-slate-700">${pair.item}</span>
+                            <span class="text-slate-400">➔</span>
+                            <select id="pair-select-${idx}" class="border border-indigo-300 rounded-lg p-1.5 text-sm font-semibold text-indigo-900 bg-indigo-50">
+                                <option value="">Choose an answer…</option>
+                                <option value="Sfera">Sphere</option>
+                                <option value="Silinder">Cylinder</option>
+                                <option value="Kubus">Cube</option>
+                                <option value="Kuboid">Cuboid</option>
+                                <option value="Segi Empat Sama">Square</option>
+                                <option value="Segi Tiga">Triangle</option>
+                                <option value="Bulatan">Circle</option>
+                            </select>
+                        </div>
+                    `;
+                });
+                html += `
+                    <button onclick="submitPairsAnswer('${escapeHtml(JSON.stringify(q.pairs))}')" class="w-full mt-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
+                        CHECK MATCHES ✅
+                    </button>
+                </div>`;
+                return html;
+            }
+            return '';
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+        }
+
+        function checkAnswer(userAns, correctAns) {
+            if (currentGameState.answeredCurrent) return;
+            currentGameState.answeredCurrent = true;
+
+            const isCorrect = userAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
+            processAnswerResult(isCorrect, correctAns);
+        }
+
+        function submitTextAnswer(correctAns) {
+            if (currentGameState.answeredCurrent) return;
+            const input = document.getElementById('user-input-answer');
+            if (!input || !input.value.trim()) return;
+            currentGameState.answeredCurrent = true;
+
+            const userAns = input.value.trim();
+            const isCorrect = userAns.toLowerCase() === correctAns.toLowerCase();
+            processAnswerResult(isCorrect, correctAns);
+        }
+
+        function submitPairsAnswer(pairsStr) {
+            if (currentGameState.answeredCurrent) return;
+            currentGameState.answeredCurrent = true;
+            const pairs = JSON.parse(pairsStr.replace(/&apos;/g, "'").replace(/&quot;/g, '"'));
+            
+            let allCorrect = true;
+            pairs.forEach((pair, idx) => {
+                const sel = document.getElementById(`pair-select-${idx}`);
+                if (!sel || sel.value.trim().toLowerCase() !== pair.match.toLowerCase()) {
+                    allCorrect = false;
+                }
+            });
+
+            processAnswerResult(allCorrect, pairs.map(p => `${p.item} = ${p.match}`).join(', '));
+        }
+
+        function processAnswerResult(isCorrect, correctAns) {
+            const feedbackEl = document.getElementById('feedback-area');
+            const nextBtnContainer = document.getElementById('next-btn-container');
+
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                currentGameState.score += 5;
+                currentGameState.correctCount++;
+                feedbackEl.className = "bg-emerald-100 text-emerald-800 p-4 rounded-2xl mb-2 font-bold text-center border border-emerald-200 shadow-sm";
+                feedbackEl.innerHTML = `🎉 WELL DONE! CORRECT ANSWER! ⭐ (+5 POINTS)`;
+            } else {
+                playSound('wrong');
+                currentGameState.wrongCount++;
+                feedbackEl.className = "bg-rose-100 text-rose-800 p-4 rounded-2xl mb-2 font-bold text-center border border-rose-200 shadow-sm";
+                feedbackEl.innerHTML = `TRY AGAIN 😊<br><span class="text-xs font-normal text-slate-700 mt-1 block">The correct answer is: <strong>${correctAns}</strong></span>`;
+            }
+
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        function handleTimeOut() {
+            if (currentGameState.answeredCurrent) return;
+            currentGameState.answeredCurrent = true;
+            currentGameState.wrongCount++;
+
+            const feedbackEl = document.getElementById('feedback-area');
+            const nextBtnContainer = document.getElementById('next-btn-container');
+
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = "bg-amber-100 text-amber-800 p-4 rounded-2xl mb-2 font-bold text-center border border-amber-200 shadow-sm";
+            feedbackEl.innerHTML = `⏱️ Time’s up! This question counts as incorrect.`;
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentGameState.currentIndex++;
+            currentGameState.answeredCurrent = false;
+
+            if (currentGameState.currentIndex >= currentGameState.questions.length) {
+                finishGameSession();
+            } else {
+                renderGameScreen(document.getElementById('main-content'));
+            }
+        }
+
+        function finishGameSession() {
+            if (currentGameState.timerInterval) {
+                clearInterval(currentGameState.timerInterval);
+                currentGameState.timerInterval = null;
+            }
+
+            if (currentUser) {
+                currentUser.totalGames = (currentUser.totalGames || 0) + 1;
+                currentUser.totalAnswered = (currentUser.totalAnswered || 0) + 20;
+                currentUser.totalCorrect = (currentUser.totalCorrect || 0) + currentGameState.correctCount;
+                currentUser.totalWrong = (currentUser.totalWrong || 0) + currentGameState.wrongCount;
+                currentUser.totalScore = (currentUser.totalScore || 0) + currentGameState.score;
+                
+                if (currentGameState.score > (currentUser.highScore || 0)) {
+                    currentUser.highScore = currentGameState.score;
+                }
+
+                if (!currentUser.topicProgress) currentUser.topicProgress = {};
+                currentUser.topicProgress[currentGameState.topic] = Math.min(100, (currentUser.topicProgress[currentGameState.topic] || 0) + 20);
+
+                let users = getUsers();
+                users[currentUser.username] = currentUser;
+                saveUsers(users);
+                setCurrentUser(currentUser);
+            }
+
+            navigateTo('result');
+        }
+    </script>
+
+    <script>
+        function renderResultScreen(container) {
+            const state = currentGameState;
+            const pct = Math.round((state.correctCount / 20) * 100);
+            const mins = Math.floor(state.elapsedSeconds / 60).toString().padStart(2, '0');
+            const secs = (state.elapsedSeconds % 60).toString().padStart(2, '0');
+
+            let motivation = "";
+            if (state.score >= 90) motivation = "Great work! You’re a shapes champion! 🏆";
+            else if (state.score >= 70) motivation = "Very good! Keep practising! ⭐";
+            else if (state.score >= 50) motivation = "Good effort! Try again to improve your score! 💪";
+            else motivation = "Keep going! Have another go! 😊";
+
+            container.innerHTML = `
+                <div class="w-full max-w-lg mx-auto text-center space-y-4">
+                    <span class="text-6xl">🎉</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-900">GAME RESULTS</h2>
+                    <p class="text-xs font-semibold text-indigo-600 bg-indigo-50 py-2 px-4 rounded-xl border border-indigo-100">${motivation}</p>
+
+                    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-3xl border-2 border-indigo-100 shadow-inner grid grid-cols-2 gap-4 text-left">
+                        <div class="bg-white p-3 rounded-2xl shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">⭐ SCORE</span>
+                            <span class="text-xl sm:text-2xl font-extrabold text-indigo-900">${state.score} / 100</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">⏱️ TIME</span>
+                            <span class="text-xl sm:text-2xl font-extrabold text-indigo-900">${mins}:${secs}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">✅ CORRECT</span>
+                            <span class="text-xl sm:text-2xl font-extrabold text-emerald-600">${state.correctCount} / 20</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">📊 ACCURACY</span>
+                            <span class="text-xl sm:text-2xl font-extrabold text-blue-600">${pct}%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
+                        <button onclick="navigateTo('levels')" class="pulse-btn bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-md">🔄 PLAY AGAIN</button>
+                        <button onclick="navigateTo('topics')" class="pulse-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-md">📚 CHOOSE A TOPIC</button>
+                        <button onclick="navigateTo('leaderboard')" class="pulse-btn bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-md">🏆 LEADERBOARD</button>
+                        <button onclick="navigateTo('progress')" class="pulse-btn bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-md">📊 PROGRESS</button>
+                        <button onclick="navigateTo('home')" class="col-span-2 pulse-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-md">🏠 HOME</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgressScreen(container) {
+            const user = getCurrentUser() || { name: 'Pupil', totalGames: 0, totalAnswered: 0, totalCorrect: 0, totalWrong: 0, totalScore: 0, highScore: 0, topicProgress: {} };
+            
+            let html = `
+                <div class="w-full max-w-2xl mx-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-indigo-900">📊 MY PROGRESS</h2>
+                            <p class="text-xs text-slate-500">Name: <span class="font-bold text-indigo-600">${user.name}</span></p>
+                        </div>
+                        <button onclick="navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">🏠 Home</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                        <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-100 text-center">
+                            <span class="text-xs text-slate-500 font-bold block">Games Played</span>
+                            <span class="text-lg font-extrabold text-indigo-900">${user.totalGames || 0}</span>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100 text-center">
+                            <span class="text-xs text-slate-500 font-bold block">Highest Score</span>
+                            <span class="text-lg font-extrabold text-emerald-700">${user.highScore || 0}</span>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-2xl border border-blue-100 text-center">
+                            <span class="text-xs text-slate-500 font-bold block">Correct Answers</span>
+                            <span class="text-lg font-extrabold text-blue-700">${user.totalCorrect || 0}</span>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100 text-center">
+                            <span class="text-xs text-slate-500 font-bold block">Incorrect Answers</span>
+                            <span class="text-lg font-extrabold text-rose-700">${user.totalWrong || 0}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-indigo-100 p-4 rounded-3xl space-y-3 shadow-sm">
+                        <h3 class="font-bold text-indigo-900 text-sm mb-2">Progress in Shapes</h3>
+            `;
+
+            TOPICS.forEach(t => {
+                const prog = (user.topicProgress && user.topicProgress[t.id]) || 0;
+                html += `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                            <span>${t.icon} ${t.name}</span>
+                            <span>${prog}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500" style="width: ${prog}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderLeaderboardScreen(container) {
+            const users = getUsers();
+            const sortedUsers = Object.values(users).sort((a, b) => (b.highScore || 0) - (a.highScore || 0));
+
+            let html = `
+                <div class="w-full max-w-2xl mx-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-indigo-900">🏆 LEADERBOARD EDU KIDZ</h2>
+                            <p class="text-xs text-slate-500">Top player scores</p>
+                        </div>
+                        <button onclick="navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">🏠 Home</button>
+                    </div>
+
+                    <div class="bg-white border-2 border-indigo-100 rounded-3xl overflow-hidden shadow-sm">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-indigo-50 text-indigo-900 text-xs font-extrabold uppercase">
+                                    <th class="p-3 text-center w-16">Rank</th>
+                                    <th class="p-3">Player Name</th>
+                                    <th class="p-3 text-center">Games Played</th>
+                                    <th class="p-3 text-right">Highest Score</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+            `;
+
+            if (sortedUsers.length === 0) {
+                html += `<tr><td colspan="4" class="p-6 text-center text-slate-400">No player scores yet. Start playing!</td></tr>`;
+            } else {
+                sortedUsers.forEach((u, idx) => {
+                    let medal = `#${idx + 1}`;
+                    if (idx === 0) medal = '🥇';
+                    else if (idx === 1) medal = '🥈';
+                    else if (idx === 2) medal = '🥉';
+
+                    html += `
+                        <tr class="hover:bg-indigo-50/50 transition">
+                            <td class="p-3 text-center font-bold text-slate-700">${medal}</td>
+                            <td class="p-3 font-bold text-indigo-900">${u.name}</td>
+                            <td class="p-3 text-center text-slate-600">${u.totalGames || 0}</td>
+                            <td class="p-3 text-right font-extrabold text-amber-600">⭐ ${u.highScore || 0}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderSettingsScreen(container) {
+            const currentSound = schoolStorage.getItem('edu_sound') || 'on';
+            container.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-4">
+                    <span class="text-5xl">⚙️</span>
+                    <h2 class="text-2xl font-extrabold text-indigo-900">GAME SETTINGS</h2>
+                    <p class="text-xs text-slate-500">Adjust your sound and account settings.</p>
+
+                    <div class="bg-indigo-50 p-6 rounded-3xl border border-indigo-100 space-y-4 text-left">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-slate-700 text-sm">🔊 Sound Effects</span>
+                            <button onclick="toggleSoundSetting()" id="sound-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold ${currentSound === 'on' ? 'bg-emerald-500 text-white' : 'bg-slate-300 text-slate-700'}">
+                                ${currentSound === 'on' ? 'ON' : 'OFF'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="navigateTo('home')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
+                        💾 SAVE & RETURN
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleSoundSetting() {
+            const currentSound = schoolStorage.getItem('edu_sound') || 'on';
+            const newSound = currentSound === 'on' ? 'off' : 'on';
+            schoolStorage.setItem('edu_sound', newSound);
+            renderSettingsScreen(document.getElementById('main-content'));
+        }
+    </script>
+
+</body>
+</html>

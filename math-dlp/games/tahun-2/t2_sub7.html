@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH KIDS – EDU KIDZ: YEAR 2 SHAPES</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka for playful education look -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6EE7B7 0%, #3B82F6 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-short {
+            animation: bounce-short 1s infinite;
+        }
+        .pulse-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col items-center justify-center p-2 sm:p-4 min-h-screen">
+
+    <div id="app" class="w-full max-w-4xl mx-auto flex flex-col items-center">
+        <!-- Main dynamic container rendered via JavaScript -->
+    </div>
+
+    <script>
+        // ==========================================
+        // GAME DATABASE & STATE MANAGEMENT
+        // ==========================================
+        const questionBank = {
+            1: { // TOPIK 1: 3D Shapes & Properties
+                senang: [
+                    { q: "What is the name of this shape?", type: "objektif", shape: "kubus", options: ["Cone", "Cube", "Cylinder", "Cuboid"], answer: 1, explanation: "This is a cube. It has six equal square faces." },
+                    { q: "How many faces does a cube have?", type: "objektif", shape: "kubus", options: ["4", "5", "6", "8"], answer: 2, explanation: "A cube has six flat faces." },
+                    { q: "Which shape has a curved surface?", type: "objektif", shape: "silinder", options: ["Cube", "Cuboid", "Cylinder", "Pyramid"], answer: 2, explanation: "A cylinder has a curved surface around its side." },
+                    { q: "What 3D shape does this rectangular pencil box resemble?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cone", "Circle", "Cylinder"], answer: 0, explanation: "The pencil box is a cuboid." },
+                    { q: "How many vertices does a cone have?", type: "objektif", shape: "kon", options: ["0", "1", "4", "6"], answer: 1, explanation: "A cone has one vertex at its tip." },
+                    { q: "Which solid has a square base and triangular side faces?", type: "objektif", shape: "piramid", options: ["Cone", "Pyramid", "Cylinder", "Cube"], answer: 1, explanation: "A square-based pyramid has four triangular side faces." },
+                    { q: "What shape is a drink can?", type: "objektif", shape: "silinder", options: ["Cube", "Cone", "Cylinder", "Cuboid"], answer: 2, explanation: "A drink can is shaped like a cylinder." },
+                    { q: "What shape is a pointed party hat with a circular base?", type: "objektif", shape: "kon", options: ["Cone", "Cylinder", "Cube", "Cuboid"], answer: 0, explanation: "The party hat is shaped like a cone." },
+                    { q: "How many flat faces does a cuboid have?", type: "objektif", shape: "kuboid", options: ["4", "5", "6", "12"], answer: 2, explanation: "A cuboid has six flat faces." },
+                    { q: "Does a cylinder have any flat faces?", type: "objektif", shape: "silinder", options: ["Yes, 2 flat circular faces", "No", "Yes, 6 faces", "Yes, 4 faces"], answer: 0, explanation: "A cylinder has two flat circular faces at its ends." },
+                    { q: "How many vertices does a cube have?", type: "objektif", shape: "kubus", options: ["4", "6", "8", "12"], answer: 2, explanation: "A cube has eight vertices." },
+                    { q: "What shape is a football?", type: "objektif", shape: "sfera", options: ["Cube", "Sphere", "Cone", "Cylinder"], answer: 1, explanation: "A football is a sphere." },
+                    { q: "Which shape has only flat faces and cannot roll smoothly?", type: "objektif", shape: "kubus", options: ["Cube", "Cylinder", "Cone", "Sphere"], answer: 0, explanation: "A cube has flat faces and edges, so it tumbles rather than rolling smoothly." },
+                    { q: "How many straight edges does a cuboid have?", type: "objektif", shape: "kuboid", options: ["8", "10", "12", "6"], answer: 2, explanation: "A cuboid has 12 straight edges." },
+                    { q: "Which of these shapes is three-dimensional?", type: "objektif", shape: "kubus", options: ["Square", "Cube", "Circle", "Triangle"], answer: 1, explanation: "A cube is a three-dimensional solid." },
+                    { q: "Which solid has one flat circular base and one pointed vertex?", type: "objektif", shape: "kon", options: ["Cylinder", "Cone", "Cube", "Cuboid"], answer: 1, explanation: "A cone has a flat circular base and one vertex." },
+                    { q: "Does a pyramid have a curved surface?", type: "objektif", shape: "piramid", options: ["Yes", "No", "Maybe", "Sometimes"], answer: 1, explanation: "A pyramid has only flat faces." },
+                    { q: "Which solid has 12 straight edges that are all the same length?", type: "objektif", shape: "kubus", options: ["Cuboid", "Cube", "Cylinder", "Cone"], answer: 1, explanation: "A cube has equal length, width and height, so all 12 edges are equal." },
+                    { q: "Which solid does a straight-sided water bottle with a circular base resemble?", type: "objektif", shape: "silinder", options: ["Cone", "Cuboid", "Cylinder", "Pyramid"], answer: 2, explanation: "The bottle resembles a cylinder." },
+                    { q: "What shape is a rectangular tissue box?", type: "objektif", shape: "kuboid", options: ["Cube", "Cuboid", "Cylinder", "Cone"], answer: 1, explanation: "A rectangular tissue box is a cuboid." }
+                ],
+                sederhana: [
+                    { q: "Which solid has six identical square faces?", type: "objektif", shape: "kubus", options: ["Cube", "Cuboid", "Cone", "Cylinder"], answer: 0, explanation: "A cube has six faces of the same shape and size." },
+                    { q: "Which solid has one curved surface and two flat circular faces?", type: "objektif", shape: "silinder", options: ["Cone", "Cylinder", "Cube", "Pyramid"], answer: 1, explanation: "A cylinder has one curved surface and two circular faces." },
+                    { q: "What do a cube and a cuboid have in common?", type: "objektif", shape: "kuboid", options: ["The same numbers of faces, vertices and edges", "The same size", "All edges have the same length", "No vertices"], answer: 0, explanation: "Both have six faces, eight vertices and 12 edges." },
+                    { q: "I have five flat faces, five vertices and eight edges. What am I?", type: "objektif", shape: "piramid", options: ["Square-based pyramid", "Cone", "Cuboid", "Cylinder"], answer: 0, explanation: "A square-based pyramid has a square base, four triangular faces, five vertices and eight edges." },
+                    { q: "Which solid can slide on a flat face and roll on its side?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cube", "Cuboid", "Pyramid"], answer: 0, explanation: "A cylinder can slide on a circular face and roll on its curved surface." },
+                    { q: "How many vertices do a cube, cone and cylinder have, in that order?", type: "objektif", shape: "kubus", options: ["8, 1, 0", "6, 1, 2", "8, 0, 1", "4, 2, 0"], answer: 0, explanation: "A cube has eight vertices, a cone has one and a cylinder has none." },
+                    { q: "Why does a ball roll easily?", type: "objektif", shape: "sfera", options: ["Because its surface is curved all the way around", "Because it has vertices", "Because it has flat faces", "Because it is light"], answer: 0, explanation: "A sphere has a curved surface all the way around, so it can roll in any direction." },
+                    { q: "Which solid has triangular side faces and a quadrilateral base?", type: "objektif", shape: "piramid", options: ["Pyramid", "Cuboid", "Cone", "Cylinder"], answer: 0, explanation: "A pyramid can have a quadrilateral base with triangular faces that meet at the top." },
+                    { q: "Which statement about a cone is correct?", type: "objektif", shape: "kon", options: ["It has 1 vertex and 1 curved surface", "It has 6 flat faces", "It has 8 vertices", "No curved surface"], answer: 0, explanation: "A cone has one vertex and one curved surface." },
+                    { q: "What do opposite faces of a cuboid have in common?", type: "objektif", shape: "kuboid", options: ["The same size", "Different sizes", "Curved", "Round"], answer: 0, explanation: "Opposite faces of a cuboid are the same size." },
+                    { q: "How do the faces of a cube differ from those of a cuboid with unequal dimensions?", type: "objektif", shape: "kubus", options: ["All cube faces are identical squares. Opposite faces of a cuboid are the same size.", "A cube has vertices and a cuboid has none", "A cube has a curved surface", "There is no difference"], answer: 0, explanation: "All six faces of a cube are identical squares. Opposite faces of a cuboid match." },
+                    { q: "Which solid has no flat faces, vertices or straight edges?", type: "objektif", shape: "sfera", options: ["Sphere", "Cube", "Pyramid", "Cone"], answer: 0, explanation: "A sphere has a curved surface and no vertices or straight edges." },
+                    { q: "How many flat faces does a cylinder have?", type: "objektif", shape: "silinder", options: ["2", "1", "3", "0"], answer: 0, explanation: "A cylinder has two flat faces, one at each end." },
+                    { q: "What shape is the cross-section of a cone cut parallel to its base?", type: "objektif", shape: "kon", options: ["Small circle", "Triangle", "Quadrilateral", "No shape"], answer: 0, explanation: "A cut parallel to the base of a cone gives a circular cross-section." },
+                    { q: "Which solid is most suitable for making a model wheel?", type: "objektif", shape: "silinder", options: ["Short cylinder", "Cube", "Pyramid", "Cuboid"], answer: 0, explanation: "A short cylinder resembles a wheel." },
+                    { q: "What shape is a standard die?", type: "objektif", shape: "kubus", options: ["Cube", "Cuboid", "Cylinder", "Sphere"], answer: 0, explanation: "A standard die is a cube." },
+                    { q: "How many vertices does a cuboid have?", type: "objektif", shape: "kuboid", options: ["8", "6", "12", "4"], answer: 0, explanation: "A cuboid has eight vertices." },
+                    { q: "Which of these solids has both a curved surface and a flat face?", type: "objektif", shape: "kon", options: ["Cone", "Cube", "Cuboid", "Pyramid"], answer: 0, explanation: "A cone has a curved surface and a flat circular base." },
+                    { q: "How many flat faces does a square-based pyramid have?", type: "objektif", shape: "piramid", options: ["5 (1 base and 4 triangles)", "6", "4", "8"], answer: 0, explanation: "There is one square base and four triangular faces, making five flat faces." },
+                    { q: "Which solid is paired with the wrong property?", type: "objektif", shape: "silinder", options: ["Cylinder \u2013 8 vertices", "Cube \u2013 6 flat faces", "Cone \u2013 1 vertex", "Sphere \u2013 no vertices"], answer: 0, explanation: "A cylinder has no vertices, so the statement about eight vertices is false." }
+                ],
+                sukar: [
+                    { q: "Aiman holds a solid with a curved surface, one flat circular base and one vertex. What is it?", type: "objektif", shape: "kon", options: ["Cone", "Cylinder", "Cube", "Cuboid"], answer: 0, explanation: "A cone has one curved surface, one flat circular base and one vertex." },
+                    { q: "Siti finds a solid with six rectangular faces, 12 straight edges and eight vertices. The edges are not all equal. What is it?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cube", "Pyramid", "Cylinder"], answer: 0, explanation: "These are the properties of a cuboid with unequal dimensions." },
+                    { q: "How many flat faces and curved surfaces does a cylinder have?", type: "objektif", shape: "silinder", options: ["2 flat faces and 1 curved surface", "1 flat face and 1 curved surface", "3 flat faces", "No curved surface"], answer: 0, explanation: "A cylinder has two flat circular faces and one curved surface." },
+                    { q: "How many flat faces do three separate cubes have altogether?", type: "objektif", shape: "kubus", options: ["18 flat faces", "6 faces", "12 faces", "24 faces"], answer: 0, explanation: "3 × 6 = 18 flat faces." },
+                    { q: "Which solid has five vertices and five flat faces?", type: "objektif", shape: "piramid", options: ["Square-based pyramid (5 vertices, 5 faces)", "Cube (8 vertices, 6 faces)", "Cuboid", "Cone"], answer: 0, explanation: "A square-based pyramid has five vertices and five flat faces." },
+                    { q: "Rizal holds a solid with no vertices or straight edges that rolls in any direction. What is it?", type: "objektif", shape: "sfera", options: ["Sphere", "Cylinder", "Cone", "Cuboid"], answer: 0, explanation: "A sphere has no vertices or straight edges and can roll in any direction." },
+                    { q: "Why are drink cans easier to stack than balls?", type: "objektif", shape: "silinder", options: ["Because cylinders have flat ends", "Because cylinders are light", "Because balls have no colour", "Because cylinders have sharp vertices"], answer: 0, explanation: "The flat ends of the cans sit securely on top of each other." },
+                    { q: "Which of these solids does not have eight vertices and 12 straight edges?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cube", "Cuboid", "All the solids listed"], answer: 0, explanation: "A cylinder has no vertices or straight edges." },
+                    { q: "Farah uses a rectangular shoebox to build a castle model. Which solid does the box represent?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cube", "Cone", "Sphere"], answer: 0, explanation: "A rectangular shoebox is a cuboid." },
+                    { q: "Which combination do you get by joining a cone to a cylinder at their circular bases?", type: "objektif", shape: "gabungan", options: ["Combined solid (cone and cylinder)", "Cube", "Pyramid", "Sphere"], answer: 0, explanation: "The new solid is a combination of a cone and a cylinder." },
+                    { q: "How many vertices do two separate cubes and a cone have altogether?", type: "objektif", shape: "gabungan", options: ["17 vertices (8 + 8 + 1)", "16 vertices", "10 vertices", "18 vertices"], answer: 0, explanation: "8 + 8 + 1 = 17 vertices." },
+                    { q: "Which of these solids have the most straight edges?", type: "objektif", shape: "kubus", options: ["Cube and cuboid (12 straight edges each)", "Square-based pyramid (8 straight edges)", "Cone (0 straight edges)", "Cylinder (0 straight edges)"], answer: 0, explanation: "A cube and a cuboid each have 12 straight edges." },
+                    { q: "Which statement about 3D shapes is false?", type: "objektif", shape: "kon", options: ["A cone has 2 vertices", "A cube has 8 vertices", "A cylinder has no vertices", "A sphere has no edges"], answer: 0, explanation: "A cone has one vertex." },
+                    { q: "If you turn a cone upside down, do its geometric properties change?", type: "objektif", shape: "kon", options: ["No, its shape and properties stay the same", "Yes, it gains vertices", "Yes, it loses its vertex", "It becomes a cylinder"], answer: 0, explanation: "Turning a cone changes its position. It still has the same faces, surface and vertex." },
+                    { q: "What happens when you push a cylinder along a smooth surface while it lies on its curved side?", type: "objektif", shape: "silinder", options: ["It rolls in a straight line", "It spins in place", "It only slides", "It flies"], answer: 0, explanation: "A cylinder can roll on its curved surface." },
+                    { q: "Which of the listed solids has the fewest flat faces?", type: "objektif", shape: "kon", options: ["Cone (1 flat face)", "Cube (6 faces)", "Cuboid (6 faces)", "Pyramid (5 faces)"], answer: 0, explanation: "A cone has one flat face, its circular base." },
+                    { q: "Amir rests a cube flat on a table. How many faces touch the table?", type: "objektif", shape: "kubus", options: ["1 face", "4 faces", "6 faces", "All faces"], answer: 0, explanation: "One flat face touches the table." },
+                    { q: "What shape is a basketball?", type: "objektif", shape: "sfera", options: ["Sphere", "Cylinder", "Cone", "Cube"], answer: 0, explanation: "A basketball is a sphere." },
+                    { q: "How can you tell a cone from a square-based pyramid?", type: "objektif", shape: "kon", options: ["A cone has a curved surface and a pyramid has flat triangular faces", "A cone has a vertex and a pyramid has none", "A pyramid can roll", "A cone has 6 faces"], answer: 0, explanation: "A cone has a curved surface. A square-based pyramid has flat triangular side faces." },
+                    { q: "How many vertices do four separate cuboids have altogether?", type: "objektif", shape: "kuboid", options: ["32 vertices", "24 vertices", "16 vertices", "40 vertices"], answer: 0, explanation: "4 × 8 = 32 vertices." }
+                ]
+            },
+            2: { // TOPIK 2: Base 2D Shapes of 3D Objects
+                senang: [
+                    { q: "Which 2D shape forms the base of a cube?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Circle", "Triangle", "Rectangle"], answer: 0, explanation: "Each face of a cube is a square." },
+                    { q: "What shape are the flat faces of a cylinder?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Square", "Hexagon"], answer: 0, explanation: "Both flat faces are circles." },
+                    { q: "What shape is the flat base of a cone?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Star"], answer: 0, explanation: "The base is a circle." },
+                    { q: "What shape is the base of a rectangular shoebox?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Pentagon"], answer: 0, explanation: "A rectangular shoebox has a rectangular base." },
+                    { q: "What shape are the side faces of a square-based pyramid?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Square", "Semicircle"], answer: 0, explanation: "The four side faces are triangles." },
+                    { q: "Does a cube have a circular face?", type: "objektif", shape: "kubus", options: ["No", "Yes", "Maybe", "Certainly"], answer: 0, explanation: "All six faces of a cube are squares." },
+                    { q: "Which 2D shape has no vertices?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Square", "Rectangle"], answer: 0, explanation: "A circle has a curved boundary and no vertices." },
+                    { q: "How many vertices does a square have?", type: "objektif", shape: "segi_empat_sama", options: ["4", "3", "5", "0"], answer: 0, explanation: "A square has four vertices." },
+                    { q: "Which 2D shape has three straight sides and three vertices?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Quadrilateral", "Cylinder"], answer: 0, explanation: "A triangle has three sides and three vertices." },
+                    { q: "What shape is the face of a round wall clock?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cube"], answer: 0, explanation: "The outline of its face is a circle." },
+                    { q: "What 2D shape is a sheet of A4 paper?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Sphere"], answer: 0,explanation: "A sheet of A4 paper is rectangular." },
+                    { q: "What shape is the flat face of a round coin?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cuboid"], answer: 0, explanation: "The face of a round coin is circular." },
+                    { q: "What shape is a typical classroom whiteboard?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Cone"], answer: 0, explanation: "Its outline is usually a rectangle." },
+                    { q: "Which shape has four sides of equal length and four right angles?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Rectangle", "Triangle", "Circle"], answer: 0, explanation: "A square has four equal sides and four right angles." },
+                    { q: "What shape is one face of a standard die?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Circle", "Triangle", "Rectangle"], answer: 0, explanation: "A die is a cube, so each face is a square." },
+                    { q: "Which of the options has opposite sides of equal length?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Triangle", "Circle", "Cone"], answer: 0, explanation: "Opposite sides of a rectangle are equal." },
+                    { q: "How many vertices does a triangle have?", type: "objektif", shape: "segi_tiga", options: ["3", "4", "0", "6"], answer: 0, explanation: "A triangle has three vertices." },
+                    { q: "Is a square a 2D shape?", type: "objektif", shape: "segi_empat_sama", options: ["Yes", "No", "Maybe", "Unsure"], answer: 0, explanation: "A square is a flat, two-dimensional shape." },
+                    { q: "Which shape can you draw by tracing a round coin?", type: "objektif", shape: "bulatan", options: ["Circle", "Square", "Triangle", "Rectangle"], answer: 0, explanation: "Tracing around a round coin produces a circle." },
+                    { q: "Which of the options is a 2D shape?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Cube", "Cylinder", "Cone"], answer: 0, explanation: "A circle is a flat shape." }
+                ],
+                sederhana: [
+                    { q: "What shapes can make up the faces of a cuboid?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangles, including squares where applicable", "Circles only", "Triangles only", "All circles"], answer: 0, explanation: "A cuboid has rectangular faces, and some of these rectangles can be squares." },
+                    { q: "How many circular faces does a closed cylinder have?", type: "objektif", shape: "bulatan", options: ["2 (top and bottom)", "Only 1", "3", "None"], answer: 0, explanation: "A cylinder has two circular faces, one at each end." },
+                    { q: "What shape do you get by tracing around the base of a cone?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Quadrilateral", "Sphere"], answer: 0, explanation: "The outline of its base is a circle." },
+                    { q: "What shapes are the side faces of a square-based pyramid?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Square", "Rectangle"], answer: 0, explanation: "The side faces are triangles." },
+                    { q: "Which of the listed shapes have as many straight sides as vertices?", type: "objektif", shape: "segi_empat_sama", options: ["Squares, rectangles and triangles", "Circle", "Cone", "Cylinder"], answer: 0, explanation: "A square has four straight sides and four vertices. A triangle has three straight sides and three vertices." },
+                    { q: "Which statement about the faces of a cube is true?", type: "objektif", shape: "kubus", options: ["All 6 faces are equal squares", "It has circular faces", "It has triangular faces", "All edges are different"], answer: 0, explanation: "A cube has six equal square faces." },
+                    { q: "Ali draws a net of a cube. How many squares does he need?", type: "objektif", shape: "kubus", options: ["6", "4", "5", "8"], answer: 0, explanation: "He needs one square for each of the six faces." },
+                    { q: "Which 2D shape has no straight sides?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Square", "Rectangle"], answer: 0, explanation: "A circle has a curved boundary." },
+                    { q: "Which property do a square and a rectangle share?", type: "objektif", shape: "segi_empat_sama", options: ["Neither has right angles", "Both always have four equal sides", "Both have curved sides", "Both have four straight sides and four vertices"], answer: 3, explanation: "Both have four straight sides, four vertices and four right angles." },
+                    { q: "What shape is the cross-section of a cylinder cut vertically through its centre?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Star"], answer: 0, explanation: "The cut produces a rectangular cross-section." },
+                    { q: "Which of these 2D shapes has three vertices?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Square", "Circle", "Rectangle"], answer: 0, explanation: "A triangle has three vertices." },
+                    { q: "How many straight sides does a rectangle have?", type: "objektif", shape: "segi_empat_tepat", options: ["4", "3", "5", "6"], answer: 0, explanation: "A rectangle has four straight sides." },
+                    { q: "Which 2D shape best represents the outline of a toy car wheel?", type: "objektif", shape: "bulatan", options: ["Circle", "Square", "Triangle", "Rectangle"], answer: 0, explanation: "The outline of a round wheel is a circle." },
+                    { q: "What is the shape of the base of a square-based pyramid?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Circle", "Triangle", "Sphere"], answer: 0, explanation: "Its base is a square." },
+                    { q: "A typical envelope has a triangular flap. What shape is the body of the envelope?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Equilateral triangle", "Cone"], answer: 0, explanation: "The body of the envelope is rectangular." },
+                    { q: "Which 2D shape has equal sides and four right angles?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Rectangle", "Triangle", "Circle"], answer: 0, explanation: "A square has equal sides and four right angles." },
+                    { q: "Join two equal equilateral triangles along one full side. What shape is their outside outline?", type: "objektif", shape: "segi_tiga", options: ["Rhombus", "Circle", "Cube", "Cylinder"], answer: 0, explanation: "The four remaining sides are equal, making a rhombus." },
+                    { q: "Which object has a flat face that is circular?", type: "objektif", shape: "segi_empat_tepat", options: ["Coin", "Textbook", "Blackboard", "Classroom door"], answer: 0, explanation: "A round coin has a circular face." },
+                    { q: "Two squares are separate. How many vertices do they have altogether?", type: "objektif", shape: "segi_empat_sama", options: ["8", "4", "10", "12"], answer: 0, explanation: "Each square has four vertices, so 4 + 4 = 8." },
+                    { q: "Which statement about 2D shapes is false?", type: "objektif", shape: "bulatan", options: ["A circle has 4 vertices", "A triangle has 3 vertices", "A quadrilateral has 4 sides", "A square has 4 equal sides"], answer: 0, explanation: "A circle has no vertices." }
+                ],
+                sukar: [
+                    { q: "Siti sketches a solid with six faces, all of them equal squares. What solid is it?", type: "objektif", shape: "kubus", options: ["Cube", "Cuboid", "Pyramid", "Cone"], answer: 0, explanation: "A cube has six faces that are equal squares." },
+                    { q: "A cone has a circular base and tapers to a point. What shape is a cross-section parallel to its base?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Quadrilateral", "No shape"], answer: 0, explanation: "A cross-section parallel to the base of a cone is a circle." },
+                    { q: "Amin has four triangular faces and one square base. Which solid can he make by folding a suitable net?", type: "objektif", shape: "piramid", options: ["Square-based pyramid", "Cube", "Cuboid", "Cone"], answer: 0, explanation: "A square-based pyramid has one square base and four triangular faces." },
+                    { q: "Which of these polygons has the fewest straight sides?", type: "objektif", shape: "segi_tiga", options: ["Triangle (3 sides)", "Square (4 sides)", "Circle", "Pentagon (5 sides)"], answer: 0, explanation: "A triangle has three straight sides, fewer than a square or a pentagon. A circle is not a polygon." },
+                    { q: "Fold a sheet of rectangular paper that is 12 cm long and 8 cm wide into two equal parts, halving its width. What shape is the outline after folding?", type: "objektif", shape: "segi_empat_tepat", options: ["Smaller rectangle", "Triangle", "Circle", "Sphere"], answer: 0, explanation: "The folded outline is a smaller rectangle, 12 cm by 4 cm." },
+                    { q: "How many vertices do three separate squares and two separate triangles have altogether?", type: "objektif", shape: "gabungan", options: ["18 vertices ((3\u00d74) + (2\u00d73))", "12 vertices", "15 vertices", "20 vertices"], answer: 0, explanation: "3 × 4 + 2 × 3 = 18 vertices." },
+                    { q: "Which of these shapes has the most lines of symmetry?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Rectangle", "Trapezium"], answer: 0, explanation: "A circle has infinitely many lines of symmetry through its centre." },
+                    { q: "What shape is the curved surface of a cylinder when it is cut lengthways and unrolled?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Sphere"], answer: 0, explanation: "The unrolled surface is a rectangle." },
+                    { q: "Ahmad cuts a square sandwich diagonally from corner to corner. What shape is each half?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Rectangle", "Circle", "Pentagon"], answer: 0, explanation: "Each half is a triangle." },
+                    { q: "Which shapes can form the six flat faces of a cuboid?", type: "objektif", shape: "segi_empat_tepat", options: ["6 rectangular faces, including any square faces", "4 circles and 2 triangles", "6 triangles", "10 circles"], answer: 0, explanation: "The six faces are rectangles. A square is a special type of rectangle, so some faces may be square." },
+                    { q: "Two identical equilateral triangles are joined along one whole side. How many sides does the outside outline have?", type: "objektif", shape: "segi_tiga", options: ["4 sides", "6 sides", "3 sides", "5 sides"], answer: 0, explanation: "The two triangles each contribute two sides to the outline, so the rhombus has four sides." },
+                    { q: "Which statement correctly compares a square and a circle?", type: "objektif", shape: "bulatan", options: ["A square has straight sides and vertices. A circle has a curved boundary and no vertices.", "Neither has vertices", "Both have 4 straight sides", "A circle has pointed vertices"], answer: 0, explanation: "A square has straight sides and vertices. A circle has a curved boundary and no vertices." },
+                    { q: "Can five squares form a closed cube?", type: "objektif", shape: "kubus", options: ["No, because a cube needs 6 faces", "Yes, they can", "Yes, if cut in half", "Yes, always"], answer: 0, explanation: "No. A closed cube needs six square faces." },
+                    { q: "When a cone is cut parallel to its base and its tip is removed, what are the new top and base shapes?", type: "objektif", shape: "bulatan", options: ["Two circles of different sizes", "Triangle", "Quadrilateral", "No shape"], answer: 0, explanation: "Both are circles. The top circle is smaller than the base circle." },
+                    { q: "Which shape has four right angles and adjacent sides of different lengths?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Square", "Triangle", "Circle"], answer: 0, explanation: "A non-square rectangle has unequal adjacent sides and four right angles." },
+                    { q: "How many vertices do four separate triangles have?", type: "objektif", shape: "segi_tiga", options: ["12 vertices (4 \u00d7 3)", "8 vertices", "16 vertices", "10 vertices"], answer: 0, explanation: "4 × 3 = 12 vertices." },
+                    { q: "Which classroom object has a triangular face?", type: "objektif", shape: "segi_tiga", options: ["Set square", "Door", "Table", "Window"], answer: 0, explanation: "A set square is a triangular drawing tool." },
+                    { q: "A cuboid has three different edge lengths. How many different sizes of rectangular face does it have?", type: "objektif", shape: "segi_empat_tepat", options: ["3 sizes, one for each pair of opposite faces", "Only 1 size", "10 sizes", "No sizes"], answer: 0, explanation: "It has three pairs of opposite faces. Each pair has a different size." },
+                    { q: "What shape is the shadow of a sphere cast onto a flat surface by parallel light from above?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Quadrilateral", "Straight line"], answer: 0, explanation: "The outline of the shadow is a circle." },
+                    { q: "Which shape listed here has no lines of symmetry?", type: "objektif", shape: "segi_tiga", options: ["Scalene triangle", "Square", "Circle", "Rectangle"], answer: 0, explanation: "A scalene triangle has no lines of symmetry." }
+                ]
+            },
+            3: { // TOPIK 3: Shape Nets (Bentangan)
+                senang: [
+                    { q: "Which solid can you make by folding the cube net shown?", type: "objektif", shape: "kubus", options: ["Cube", "Cone", "Cylinder", "Pyramid"], answer: 0, explanation: "The six square faces fold to form a cube." },
+                    { q: "How many circles are in a net of a closed cylinder?", type: "objektif", shape: "silinder", options: ["2 circles", "1 circle", "No circles", "4 circles"], answer: 0, explanation: "The two circles form its flat ends." },
+                    { q: "Which solid can you make from a net with a circular base and a circular sector?", type: "objektif", shape: "kon", options: ["Cone", "Cylinder", "Cube", "Cuboid"], answer: 0, explanation: "The sector rolls into the curved surface of a cone." },
+                    { q: "How many squares are in a complete cube net?", type: "objektif", shape: "kubus", options: ["6", "4", "5", "8"], answer: 0, explanation: "A cube has six square faces." },
+                    { q: "Which set of faces can make a cuboid net?", type: "objektif", shape: "kuboid", options: ["6 rectangles", "6 circles", "3 triangles", "2 cones"], answer: 0, explanation: "A cuboid net contains six rectangular faces. Some can be squares." },
+                    { q: "Does the net of a cylinder contain a rectangle?", type: "objektif", shape: "silinder", options: ["Yes, it makes the curved side", "No", "Maybe", "It only has circles"], answer: 0, explanation: "The rectangle wraps around to form the curved side." },
+                    { q: "How many triangular faces are in the net of a square-based pyramid?", type: "objektif", shape: "piramid", options: ["4 faces", "2 faces", "6 faces", "1 face"], answer: 0, explanation: "Four triangles join around the square base." },
+                    { q: "Which learning zone is about folding flat nets into solids?", type: "objektif", shape: "kilang", options: ["Shape Net Factory", "Ball Zone", "Flower Garden", "Toy Shop"], answer: 0, explanation: "Shape Net Factory is the zone about folding nets." },
+                    { q: "What accompanies the circular base in a cone net?", type: "objektif", shape: "kon", options: ["A circular sector", "Quadrilateral", "Triangle", "Cube"], answer: 0, explanation: "A circular sector forms the curved surface when rolled up." },
+                    { q: "Can five square faces from a cube net make a closed cube?", type: "objektif", shape: "kubus", options: ["No, one face will be open", "Yes, it can", "It becomes a cylinder", "It becomes a sphere"], answer: 0, explanation: "Five faces leave one side open." },
+                    { q: "What is the name of the flat pattern you get by opening out a rectangular shoebox?", type: "objektif", shape: "kuboid", options: ["Cuboid net", "Cone net", "Large circle", "Large triangle"], answer: 0, explanation: "The flat pattern is a cuboid net." },
+                    { q: "Which solid has a net made from a circle and a circular sector?", type: "objektif", shape: "kon", options: ["Cone", "Cube", "Cuboid", "Pyramid"], answer: 0, explanation: "The circle is the base of a cone and the sector forms its curved surface." },
+                    { q: "What does a flat net make when folded correctly?", type: "objektif", shape: "kubus", options: ["A three-dimensional object", "A flat, two-dimensional shape", "A line", "It disappears"], answer: 0, explanation: "A correctly folded net makes a three-dimensional object." },
+                    { q: "How many faces are in a complete cuboid net?", type: "objektif", shape: "kuboid", options: ["6 faces", "4 faces", "8 faces", "5 faces"], answer: 0, explanation: "A complete cuboid net has six faces." },
+                    { q: "Which solid comes from a net with a square base and four triangular faces around it?", type: "objektif", shape: "piramid", options: ["Pyramid", "Cone", "Cylinder", "Cube"], answer: 0, explanation: "The triangles fold up to meet above the square base of a square-based pyramid." },
+                    { q: "Can a closed cone have a net without a circular base?", type: "objektif", shape: "kon", options: ["No, a closed cone needs a circular base", "Yes, it can", "Maybe", "Yes, very easily"], answer: 0, explanation: "A closed cone needs a circle for its base." },
+                    { q: "Why do we draw nets of solids?", type: "objektif", shape: "kubus", options: ["To see how to make a solid from flat paper", "To draw a landscape", "To count money", "To count animals"], answer: 0, explanation: "A net helps you work out how to make a solid from flat material." },
+                    { q: "Which solid has a net of two circles and one rectangle?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cone", "Cube", "Pyramid"], answer: 0, explanation: "The circles make the ends of a cylinder and the rectangle makes its curved side." },
+                    { q: "Which of these solids cannot be made exactly by folding a flat paper net?", type: "objektif", shape: "sfera", options: ["Sphere", "Cube", "Cone", "Cuboid"], answer: 0, explanation: "A sphere curves in all directions and has no exact flat net." },
+                    { q: "Before making a gift box, Ali draws a flat pattern showing its connected faces. What is the pattern called?", type: "objektif", shape: "kubus", options: ["Net", "Abstract drawing", "Road map", "Pie chart"], answer: 0, explanation: "The pattern is called a net." }
+                ],
+                sederhana: [
+                    { q: "The rectangle in a cylinder net is 20 cm long and 10 cm wide. The 20 cm edge wraps around the base. What does the 10 cm measurement represent?", type: "objektif", shape: "silinder", options: ["The height of the cylinder", "The radius of a sphere", "The surface area", "It has no connection"], answer: 0, explanation: "The edge that does not wrap around the base is the height of the cylinder." },
+                    { q: "What is the greatest number of squares that can lie in a straight row in a valid cube net?", type: "objektif", shape: "kubus", options: ["4 squares", "1 face", "10 faces", "There is no limit"], answer: 0, explanation: "Up to four squares can wrap around the sides of a cube in one row." },
+                    { q: "What 2D shape forms the curved body of a cone when it is laid flat?", type: "objektif", shape: "kon", options: ["A circular sector", "Rectangle", "Equilateral triangle", "A full circle"], answer: 0, explanation: "The curved body opens out into a circular sector." },
+                    { q: "Why do some arrangements of six squares fail to fold into a cube?", type: "objektif", shape: "kubus", options: ["Faces can overlap or leave gaps when folded", "The colour is wrong", "The faces are too large", "The paper is too heavy"], answer: 0, explanation: "Their faces overlap or fail to cover all six sides when folded." },
+                    { q: "Which description fits the faces of a cuboid net?", type: "objektif", shape: "kuboid", options: ["Three pairs of equal opposite rectangular faces", "All faces have different shapes", "Only triangles", "Five circles"], answer: 0, explanation: "A cuboid has three pairs of matching opposite faces." },
+                    { q: "Where are the triangles in the common net of a square-based pyramid?", type: "objektif", shape: "piramid", options: ["One triangle attached to each side of the square", "At one corner", "At the top only", "Far away from the square"], answer: 0, explanation: "One triangle is attached to each side of the square base." },
+                    { q: "What kind of cylinder is formed when the circular ends are small compared with its height?", type: "objektif", shape: "silinder", options: ["A long, narrow cylinder", "Ball", "A large cone", "Cube"], answer: 0, explanation: "The cylinder is long and narrow, like a tube." },
+                    { q: "Which statement about a net is correct?", type: "objektif", shape: "kubus", options: ["A net is a 2D pattern that can form a 3D solid", "A net is only decorative", "A net must be made from metal", "A net is unrelated to 3D shapes"], answer: 0, explanation: "A net is a flat pattern that folds into a solid." },
+                    { q: "A cube has edges of 5 cm. What is the total area of all six faces in its net?", type: "objektif", shape: "kubus", options: ["150 cm² (6 × 5 × 5)", "25 cm²", "50 cm²", "100 cm²"], answer: 0, explanation: "Each square has area 25 cm². Six squares have area 150 cm²." },
+                    { q: "Which arrangement describes a valid cross-shaped cube net?", type: "objektif", shape: "kubus", options: ["Four squares in a row, with a square above and below the second square", "Six squares in a straight row", "A circular pattern", "A triangular pattern"], answer: 0, explanation: "Draw a row of four squares. Attach one square above and one below the second square." },
+                    { q: "What solid is formed if a cylinder net is missing one circular end?", type: "objektif", shape: "silinder", options: ["A cylinder with one open end", "A closed cylinder", "Cone", "Ball"], answer: 0, explanation: "The cylinder has one open end." },
+                    { q: "How do the faces in a cube net compare with those in a non-square cuboid net?", type: "objektif", shape: "kuboid", options: ["A cube has six equal squares. A non-square cuboid has rectangles that need not all match.", "The cube has circles", "The cuboid has triangles", "There is no difference"], answer: 0, explanation: "A cube net has six equal squares. A non-square cuboid net has rectangular faces that need not all match." },
+                    { q: "How can you check whether a paper pattern is a valid cube net?", type: "objektif", shape: "kubus", options: ["Cut out the net and fold along the lines", "Weigh the paper", "Count to a billion", "Soak it in water"], answer: 0, explanation: "Cut it out and fold along its lines. The six faces must form a cube without gaps or overlaps." },
+                    { q: "Which solid has one circle and one circular sector in its net?", type: "objektif", shape: "kon", options: ["Cone", "Cylinder", "Pyramid", "Cube"], answer: 0, explanation: "Those two parts form a closed cone." },
+                    { q: "Can a cuboid have more than one valid net?", type: "objektif", shape: "kuboid", options: ["Yes, several arrangements produce a cuboid", "No, never", "There is only one arrangement", "Every arrangement makes a cuboid"], answer: 0, explanation: "Yes. Its faces can be arranged in different ways that close without overlapping." },
+                    { q: "What 2D shape forms the side of a cylinder in its net?", type: "objektif", shape: "silinder", options: ["Rectangle", "Triangle", "Circle", "Sphere"], answer: 0, explanation: "The curved side becomes a rectangle when unrolled." },
+                    { q: "How many pairs of matching opposite faces does a cuboid have?", type: "objektif", shape: "kuboid", options: ["3 pairs (6 faces in total)", "Only 1 pair", "2 pairs", "No matching pairs"], answer: 0, explanation: "A cuboid has three pairs, or six faces in all." },
+                    { q: "Which statement about nets is false?", type: "objektif", shape: "kubus", options: ["A cone net has 3 circles", "A cube net has 6 squares", "A closed cylinder net has 2 circles", "A square-based pyramid net has 4 triangles"], answer: 0, explanation: "A closed cone has one circular base and one sector." },
+                    { q: "What is the process of bending a flat net along its lines to make a solid called?", type: "objektif", shape: "kubus", options: ["Folding", "Melting", "Dissolving", "Cutting"], answer: 0, explanation: "It is called folding." },
+                    { q: "Why are delivery boxes often stored flat before assembly?", type: "objektif", shape: "kuboid", options: ["To save space in storage and transport", "To make them look better", "To make them heavier", "To keep them wet"], answer: 0, explanation: "Flat boxes use less space when stored or transported." }
+                ],
+                sukar: [
+                    { q: "What must you check when designing a model made from a cone on top of a cube?", type: "objektif", shape: "gabungan", options: ["Check that the circular base of the cone fits on the top square", "Choose a colour", "Calculate a time", "Find a pencil"], answer: 0, explanation: "Check that the circular base of the cone fits on the top face of the cube." },
+                    { q: "What happens if one face of a cube net is attached to the wrong edge?", type: "objektif", shape: "kubus", options: ["A face may overlap another face or leave a gap", "The box becomes a sphere", "The box becomes stronger", "Nothing changes"], answer: 0, explanation: "It may leave a gap or overlap another face when folded." },
+                    { q: "The net of a square-based pyramid has total area 100 cm². The base is 40 cm². What is the combined area of the four triangular faces?", type: "objektif", shape: "piramid", options: ["60 cm² (100 - 40)", "140 cm²", "40 cm²", "100 cm²"], answer: 0, explanation: "100 − 40 = 60 cm²." },
+                    { q: "Why might a factory choose a compact layout when cutting box nets from cardboard?", type: "objektif", shape: "kuboid", options: ["To reduce unused cardboard", "To improve the colours", "To make the work slower", "To increase its weight"], answer: 0, explanation: "A compact layout can leave less unused cardboard." },
+                    { q: "Which arrangement can fold into a cube?", type: "objektif", shape: "kubus", options: ["Four squares in a row, one extra above the second and one below the third", "Six squares in one straight row", "Two rows of three squares", "Three squares joined to three circles"], answer: 0, explanation: "A row of four squares can form the sides. Put one additional square above the second square and one below the third." },
+                    { q: "A cylinder has diameter 7 cm and height 10 cm. About how long is the rectangle edge that wraps around its base? Use π ≈ 22/7.", type: "objektif", shape: "silinder", options: ["About 22 cm, the circumference of the base", "7 cm", "10 cm", "50 cm"], answer: 0, explanation: "The edge wraps around the circumference. Its length is approximately 22/7 × 7 = 22 cm." },
+                    { q: "A cone net has a curved piece with a radius of 10 cm. What is the 2D shape of that piece?", type: "objektif", shape: "kon", options: ["Circular sector", "Rectangle", "Isosceles triangle", "Pyramid"], answer: 0, explanation: "The curved body of the cone unrolls into a circular sector." },
+                    { q: "A cube has 11 different nets when rotations and reflections count as the same. What does the number 11 count?", type: "objektif", shape: "kubus", options: ["Distinct arrangements of 6 squares that fold into a cube", "Available colours", "Vertices of the cube", "Measurements of the squares"], answer: 0, explanation: "It counts the distinct arrangements of six joined squares that can be folded into a cube." },
+                    { q: "Can a straight row of six squares be folded into a closed cube?", type: "objektif", shape: "kubus", options: ["No, a straight row leaves the top and bottom open", "Yes, it folds into a closed cube", "It becomes a sphere", "It becomes a cone"], answer: 0, explanation: "No. Four squares can wrap around the sides, but a straight row cannot close the top and bottom." },
+                    { q: "How does a net help an engineer design a food carton?", type: "objektif", shape: "kuboid", options: ["Plan where to print, cut, fold and join the carton", "Decorate a room", "Test computer speed", "Count stars"], answer: 0, explanation: "It shows where to print, cut, fold and join the cardboard." },
+                    { q: "A square-based pyramid net has a 6 cm square base. Each triangular side face has height 8 cm. How are the shapes arranged in a standard net?", type: "objektif", shape: "piramid", options: ["1 central square with a triangle attached to each side", "4 quadrilaterals and 1 circle", "6 triangles", "No shape"], answer: 0, explanation: "There is one square in the centre, with one triangle attached to each of its four sides." },
+                    { q: "What solid do two identical cones make when joined base to base?", type: "objektif", shape: "gabungan", options: ["A double cone", "Cylinder", "Cube", "Sphere"], answer: 0, explanation: "They make a double cone with the circular bases meeting in the middle." },
+                    { q: "Which statement best describes the relationship between a 2D net and a 3D solid?", type: "objektif", shape: "kubus", options: ["A net lays out the pieces that join to form a solid", "Every 3D shape must have a circular face", "Nets cannot help us build solids", "Nets exist only on computers"], answer: 0, explanation: "A net shows how the surface pieces can be laid flat and joined to make the solid." },
+                    { q: "A cylinder net has two circles of area 22 cm² each and a rectangle of area 140 cm². What is its total area?", type: "objektif", shape: "silinder", options: ["184 cm² (22 + 22 + 140)", "162 cm²", "140 cm²", "200 cm²"], answer: 0, explanation: "22 + 22 + 140 = 184 cm²." },
+                    { q: "How could you adapt a cube net to make a cuboid with unequal length, width and height?", type: "objektif", shape: "kuboid", options: ["Use 3 pairs of matching rectangular faces", "Add circles", "Remove all the sides", "Change the colour"], answer: 0, explanation: "Use three pairs of matching rectangles instead of six equal squares." },
+                    { q: "Which description gives a valid T-shaped cube net?", type: "objektif", shape: "kubus", options: ["Four squares in a column, with one square on each side of the top square", "Six squares in one straight row", "Two rows of three squares", "Six separate squares"], answer: 0, explanation: "Draw four squares in a column, with one square attached to each side of the top square." },
+                    { q: "Why is it useful to read and draw nets?", type: "objektif", shape: "kuboid", options: ["They help us design boxes, packaging and craft models", "To cook food", "To run", "To sing"], answer: 0, explanation: "Nets help people design and build boxes, packaging and craft models." },
+                    { q: "A cone is made from a semicircular sector. What is the radius of the cone’s base compared with the radius of the sector?", type: "objektif", shape: "kon", options: ["Half the sector radius", "The same as the sector radius", "Twice the sector radius", "Four times the sector radius"], answer: 0, explanation: "The sector arc is half a full circumference, so the base radius is half the sector radius." },
+                    { q: "A box opens into a net of three rectangles and two triangles. What solid is it?", type: "objektif", shape: "gabungan", options: ["Triangular prism", "Pyramid", "Cuboid", "Cone"], answer: 0, explanation: "A triangular prism has two triangular ends and three rectangular side faces." },
+                    { q: "What do you need to check when deciding whether a net folds into a solid?", type: "objektif", shape: "kubus", options: ["Check where the faces will meet in three dimensions", "Copy any picture of a solid", "Any arrangement will fold correctly", "Guess without considering the faces"], answer: 0, explanation: "Think about where each face will sit and check that the faces meet without gaps or overlaps." }
+                ]
+            },
+            4: { // TOPIK 4: 2D Shapes (Bentuk 2 Dimensi)
+                senang: [
+                    { q: "What is the name of this shape with four equal sides and four right angles?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Rectangle", "Triangle", "Circle"], answer: 0, explanation: "A square has four equal sides and four right angles." },
+                    { q: "How many vertices does a triangle have?", type: "objektif", shape: "segi_tiga", options: ["3", "4", "0", "5"], answer: 0, explanation: "A triangle has three vertices." },
+                    { q: "Which shape has no vertices or straight sides?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Square", "Rectangle"], answer: 0, explanation: "A circle has a curved boundary and no vertices." },
+                    { q: "How many straight sides does a rectangle have?", type: "objektif", shape: "segi_empat_tepat", options: ["4", "3", "0", "5"], answer: 0, explanation: "A rectangle has four straight sides." },
+                    { q: "What shape is the outline of a bicycle wheel?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cone"], answer: 0, explanation: "The outline of a round wheel is a circle." },
+                    { q: "Which shape has three straight sides?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Square", "Cube"], answer: 0, explanation: "A triangle has three straight sides." },
+                    { q: "What shape is a three-sided warning sign?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Quadrilateral", "Cylinder"], answer: 0, explanation: "A three-sided warning sign is a triangle." },
+                    { q: "How many vertices does a square have?", type: "objektif", shape: "segi_empat_sama", options: ["4", "3", "2", "0"], answer: 0, explanation: "A square has four vertices." },
+                    { q: "Which of these shapes has two pairs of opposite sides of equal length?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Triangle", "Circle", "Sphere"], answer: 0, explanation: "Opposite sides of a rectangle are equal." },
+                    { q: "Is a circle a 2D shape?", type: "objektif", shape: "bulatan", options: ["Yes", "No", "Maybe", "Unsure"], answer: 0, explanation: "Yes. A circle is a flat, two-dimensional shape." },
+                    { q: "What shape is the face of a round wall clock?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cone"], answer: 0, explanation: "The face of a round wall clock is a circle." },
+                    { q: "Which shape has four equal sides and four right angles?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Rectangle", "Triangle", "Circle"], answer: 0, explanation: "A square has four equal sides and four right angles." },
+                    { q: "How many vertices does a circle have?", type: "objektif", shape: "bulatan", options: ["0", "1", "3", "4"], answer: 0, explanation: "A circle has no vertices." },
+                    { q: "How many vertices does a square biscuit have?", type: "objektif", shape: "segi_empat_sama", options: ["4", "3", "5", "6"], answer: 0, explanation: "A square has four vertices." },
+                    { q: "Which of these is a 2D shape?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Cube", "Cylinder", "Pyramid"], answer: 0, explanation: "A triangle is a two-dimensional shape." },
+                    { q: "What is the overall shape of the Malaysian flag, the Jalur Gemilang?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Cone"], answer: 0, explanation: "Its outline is a rectangle." },
+                    { q: "How many straight sides does a square have?", type: "objektif", shape: "segi_empat_sama", options: ["4", "3", "2", "0"], answer: 0, explanation: "A square has four straight sides." },
+                    { q: "Which shape has a curved boundary?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Square", "Rectangle"], answer: 0, explanation: "A circle has a curved boundary and no straight sides." },
+                    { q: "Does a triangle have a curved side?", type: "objektif", shape: "segi_tiga", options: ["No, all its sides are straight", "Yes", "Maybe", "Sometimes"], answer: 0, explanation: "No. All three sides of a triangle are straight." },
+                    { q: "What shape is the top of a classroom desk with four right angles and two longer sides?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Sphere"], answer: 0, explanation: "A shape with four right angles and two different side lengths is a rectangle." }
+                ],
+                sederhana: [
+                    { q: "I have three straight sides and three vertices. What am I?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Square", "Rectangle"], answer: 0, explanation: "A triangle has three straight sides and three vertices." },
+                    { q: "How does a square differ from a non-square rectangle?", type: "objektif", shape: "segi_empat_sama", options: ["All four sides of a square are equal. In a non-square rectangle, only opposite sides are equal.", "A square has vertices and a rectangle has none.", "A square has curved sides.", "There is no difference."], answer: 0, explanation: "A square has four equal sides. A non-square rectangle has two pairs of equal opposite sides." },
+                    { q: "How many vertices do two separate triangles and one square have altogether?", type: "objektif", shape: "gabungan", options: ["10 vertices ((2×3) + (1×4))", "8 vertices", "6 vertices", "12 vertices"], answer: 0, explanation: "3 + 3 + 4 = 10 vertices." },
+                    { q: "Which statement about a circle is correct?", type: "objektif", shape: "bulatan", options: ["A circle has a curved boundary and no vertices.", "A circle has four vertices.", "A circle has three straight sides.", "A circle is a quadrilateral."], answer: 0, explanation: "A circle has a curved boundary and no vertices." },
+                    { q: "Join two identical equilateral triangles along one full side. What shape is their outside outline?", type: "objektif", shape: "segi_tiga", options: ["Rhombus", "Circle", "Cone", "Sphere"], answer: 0, explanation: "The four remaining sides have equal length and form a rhombus." },
+                    { q: "How many straight sides do a separate square and triangle have altogether?", type: "objektif", shape: "segi_tiga", options: ["7 straight sides (4 + 3)", "6 sides", "5 sides", "8 sides"], answer: 0, explanation: "4 + 3 = 7 straight sides." },
+                    { q: "Which of these have the most vertices?", type: "objektif", shape: "segi_empat_sama", options: ["Square and rectangle (4 vertices)", "Triangle (3 vertices)", "Circle (0 vertices)", "All the same"], answer: 0, explanation: "Squares and rectangles each have four vertices, triangles have three and circles have none." },
+                    { q: "What shape is the face of a round alarm clock?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cube"], answer: 0, explanation: "Its outline is a circle." },
+                    { q: "Which property does a rectangle lack?", type: "objektif", shape: "segi_empat_tepat", options: ["Curved sides", "4 straight sides", "4 vertices", "Right angles"], answer: 0, explanation: "A rectangle has four straight sides and four right angles, so none of its sides are curved." },
+                    { q: "A 2D shape has four equal sides and four right angles. What is it?", type: "objektif", shape: "segi_empat_sama", options: ["Square", "Rectangle", "Triangle", "Circle"], answer: 0, explanation: "A quadrilateral with four equal sides and four right angles is a square." },
+                    { q: "How many vertices do five separate triangles have altogether?", type: "objektif", shape: "segi_tiga", options: ["15 vertices (5 × 3)", "12 vertices", "20 vertices", "10 vertices"], answer: 0, explanation: "5 × 3 = 15 vertices." },
+                    { q: "What do a circle and other 2D shapes have in common?", type: "objektif", shape: "bulatan", options: ["They are all flat, two-dimensional shapes.", "They all have vertices.", "They all have straight sides.", "They are all blue."], answer: 0, explanation: "They are flat and have two dimensions." },
+                    { q: "Which object has a square face?", type: "objektif", shape: "segi_empat_sama", options: ["Square bathroom floor tile", "Coin", "Stop sign", "Ball"], answer: 0, explanation: "A square floor tile has a square top face." },
+                    { q: "How many straight sides do three separate rectangles have altogether?", type: "objektif", shape: "segi_empat_tepat", options: ["12 sides (3 × 4)", "9 sides", "15 sides", "6 sides"], answer: 0, explanation: "3 × 4 = 12 straight sides." },
+                    { q: "Which statement about 2D shapes is false?", type: "objektif", shape: "bulatan", options: ["A triangle has four vertices.", "A circle has no vertices.", "A square has four equal sides.", "A rectangle has four vertices."], answer: 0, explanation: "A triangle has three vertices." },
+                    { q: "What is the outer shape of the shadow when you shine a light straight down onto a flat CD?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Straight line"], answer: 0, explanation: "The outer outline of the CD is a circle." },
+                    { q: "Cut off one corner of a square with a straight cut. How many vertices does the remaining shape have?", type: "objektif", shape: "segi_empat_sama", options: ["5 vertices (a pentagon)", "4 vertices", "3 vertices", "0 vertices"], answer: 0, explanation: "The cut replaces one vertex with two, giving five vertices." },
+                    { q: "Which shape looks the same when rotated by any angle about its centre?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Quadrilateral", "Trapezium"], answer: 0, explanation: "A circle looks the same after any rotation about its centre." },
+                    { q: "What is the shape of the top of a round table?", type: "objektif", shape: "bulatan", options: ["Circle", "Quadrilateral", "Triangle", "Cone"], answer: 0, explanation: "The tabletop is a circle." },
+                    { q: "How many vertices do four separate squares have altogether?", type: "objektif", shape: "segi_empat_sama", options: ["16 vertices (4 × 4)", "12 vertices", "8 vertices", "20 vertices"], answer: 0, explanation: "4 × 4 = 16 vertices." }
+                ],
+                sukar: [
+                    { q: "Ahmad joins three equal squares side by side in a straight row. How many straight sides are on the outside outline, counting each straight run as one side?", type: "objektif", shape: "segi_empat_sama", options: ["4 sides", "12 sides", "8 sides", "6 sides"], answer: 0, explanation: "The outside outline is a rectangle. Its long top and bottom edges and its two short ends make four sides." },
+                    { q: "A sheet of paper is 10 cm long and 5 cm wide. What is the diameter of the largest circle that fits on the sheet?", type: "objektif", shape: "bulatan", options: ["5 cm (the width of the paper)", "10 cm", "15 cm", "2 cm"], answer: 0, explanation: "The circle can be no wider than the shorter side of the paper, which is 5 cm." },
+                    { q: "Which shape has the most lines of symmetry?", type: "objektif", shape: "bulatan", options: ["Circle (infinitely many)", "Square (4)", "Rectangle (2)", "Equilateral triangle (3)"], answer: 0, explanation: "Every diameter divides a circle into two matching halves, so a circle has infinitely many lines of symmetry." },
+                    { q: "A rectangle has a perimeter of 20 cm and a length of 6 cm. What is its width?", type: "objektif", shape: "segi_empat_tepat", options: ["4 cm ((20 - 6 - 6) ÷ 2)", "5 cm", "3 cm", "8 cm"], answer: 0, explanation: "Take away the two lengths. Divide the remaining 8 cm by 2 to get 4 cm." },
+                    { q: "Cut a right circular cone vertically through its tip and the centre of its base. What shape is the cut face?", type: "objektif", shape: "segi_tiga", options: ["Isosceles triangle", "Circle", "Quadrilateral", "Sphere"], answer: 0, explanation: "The vertical cut gives an isosceles triangle." },
+                    { q: "How many vertices do four separate squares and three separate triangles have altogether?", type: "objektif", shape: "gabungan", options: ["25 vertices (16 + 9)", "24 vertices", "20 vertices", "30 vertices"], answer: 0, explanation: "4 × 4 + 3 × 3 = 25 vertices." },
+                    { q: "Ali draws a quadrilateral with opposite sides equal and parallel, with no right angles. What type of shape is it?", type: "objektif", shape: "segi_empat_tepat", options: ["Parallelogram", "Square", "Circle", "Triangle"], answer: 0, explanation: "A quadrilateral with both pairs of opposite sides parallel is a parallelogram." },
+                    { q: "Fold a square sheet of paper along one diagonal. What is the shape of the folded paper?", type: "objektif", shape: "segi_tiga", options: ["Right-angled isosceles triangle", "Rectangle", "Circle", "Cone"], answer: 0, explanation: "The diagonal divides the square into two matching right-angled isosceles triangles." },
+                    { q: "Which statement correctly compares squares and rectangles?", type: "objektif", shape: "segi_empat_sama", options: ["Every square is a rectangle. Some rectangles are squares.", "Every rectangle is a square.", "They are unrelated", "A square is a circle."], answer: 0, explanation: "A square is a rectangle with four equal sides. Rectangles can have different lengths and widths." },
+                    { q: "A rectangular playground is 8 m long and 4 m wide. How much fencing is needed to go all the way around it?", type: "objektif", shape: "segi_empat_tepat", options: ["24 metres ((8+4) × 2)", "12 metres", "32 metres", "16 metres"], answer: 0, explanation: "8 + 4 + 8 + 4 = 24 m." },
+                    { q: "Four identical equilateral triangles are joined, three around the sides of one central triangle. What shape is their outer outline?", type: "objektif", shape: "segi_tiga", options: ["A larger equilateral triangle", "Circle", "Cube", "Cylinder"], answer: 0, explanation: "The outside is a larger equilateral triangle. Each side is twice as long as the side of one small triangle." },
+                    { q: "What is the outline of a cylinder when viewed directly above its circular end?", type: "objektif", shape: "bulatan", options: ["Circle", "Rectangle", "Triangle", "Straight line"], answer: 0, explanation: "Viewed end-on, the circular face gives a circular outline." },
+                    { q: "Two equal squares share a complete side. How many vertices does the outside outline have?", type: "objektif", shape: "segi_empat_sama", options: ["4 vertices", "8 vertices", "6 vertices", "5 vertices"], answer: 0, explanation: "The outside outline is a rectangle with four vertices. The points where the squares join lie on straight edges." },
+                    { q: "Which shape is often used to make a rigid frame because its sides fix its shape?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Square", "Rectangle", "Circle"], answer: 0, explanation: "A triangular frame keeps its shape when its side lengths are fixed." },
+                    { q: "Cut a circular cake into four equal pieces through its centre. What shape is the top of each piece?", type: "objektif", shape: "segi_tiga", options: ["Quarter-circle sector", "Quadrilateral", "Full circle", "Sphere"], answer: 0, explanation: "Each piece has the shape of a quarter-circle sector with two straight radii and one curved edge." },
+                    { q: "Which of these have four straight sides and four vertices?", type: "objektif", shape: "segi_empat_sama", options: ["Square and rectangle (4 sides and 4 vertices)", "Triangle", "Circle", "Pyramid"], answer: 0, explanation: "A square and a rectangle each have four sides and four vertices." },
+                    { q: "A square has a perimeter of 36 cm. How long is each side?", type: "objektif", shape: "segi_empat_sama", options: ["9 cm (36 ÷ 4)", "6 cm", "12 cm", "18 cm"], answer: 0, explanation: "36 ÷ 4 = 9 cm." },
+                    { q: "What does the cross-section of a round pipe look like when cut across the pipe at a right angle?", type: "objektif", shape: "bulatan", options: ["A ring bounded by two concentric circles", "Quadrilateral", "Triangle", "Equilateral triangle"], answer: 0, explanation: "The pipe wall makes a ring between two circles with the same centre." },
+                    { q: "What are the interior angles of a square?", type: "objektif", shape: "segi_empat_sama", options: ["4 right angles (90 degrees each)", "Acute angles", "Obtuse angles", "No angles"], answer: 0, explanation: "A square has four right angles, each measuring 90 degrees." },
+                    { q: "Six equal equilateral triangles meet at a single point, with no gaps or overlaps. What is the outside shape?", type: "objektif", shape: "segi_tiga", options: ["Regular hexagon", "Pentagon", "Octagon", "Circle"], answer: 0, explanation: "Their outer edges form a regular hexagon." }
+                ]
+            },
+            5: { // TOPIK 5: Problem Solving / Misi Bentuk
+                senang: [
+                    { q: "Aiman has a rectangular toy box with six flat faces. Which solid describes it?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Circle", "Triangle", "Cone"], answer: 0, explanation: "A rectangular box is a cuboid." },
+                    { q: "Siti sees a round milk tin with two flat circular ends. What shape is it?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cube", "Cone", "Sphere"], answer: 0, explanation: "The tin resembles a cylinder." },
+                    { q: "A model tent has a square base and four triangular sides that meet at a point. What solid does it resemble?", type: "objektif", shape: "piramid", options: ["Pyramid", "Cylinder", "Cone", "Cube"], answer: 0, explanation: "The four triangular sides meet at the vertex of a square-based pyramid." },
+                    { q: "Mum buys a round football for Ali. What 3D shape is it?", type: "objektif", shape: "sfera", options: ["Sphere", "Cube", "Cylinder", "Cone"], answer: 0, explanation: "A round football is a sphere." },
+                    { q: "A pointed party hat has a circular base. What solid does it resemble?", type: "objektif", shape: "kon", options: ["Cone", "Cuboid", "Cylinder", "Cube"], answer: 0, explanation: "It has the shape of a cone." },
+                    { q: "What solid does a thick rectangular Year 2 maths textbook resemble?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cone", "Cylinder", "Sphere"], answer: 0, explanation: "A thick rectangular book is a cuboid." },
+                    { q: "A Snakes and Ladders die has six equal square faces. What shape is it?", type: "objektif", shape: "kubus", options: ["Cube", "Cuboid", "Cylinder", "Cone"], answer: 0, explanation: "A standard die is a cube." },
+                    { q: "What 3D shape resembles a smooth, round ring?", type: "objektif", shape: "silinder", options: ["Torus", "Cube", "Cone", "Pyramid"], answer: 0, explanation: "A ring with a rounded cross-section resembles a torus." },
+                    { q: "Which of these can roll smoothly on the floor?", type: "objektif", shape: "sfera", options: ["A ball and a cylinder lying on its side", "Cube", "Cuboid", "Pyramid"], answer: 0, explanation: "A sphere can roll in any direction. A cylinder can roll on its curved side." },
+                    { q: "Which shapes could make a pencil holder that stands upright on a flat base?", type: "objektif", shape: "kuboid", options: ["Cuboid or cylinder", "Ball", "Cone", "Pyramid"], answer: 0, explanation: "A cuboid or a cylinder can have a flat base and hold pencils upright." },
+                    { q: "Mum makes a kuih koci with a square base and triangular sides meeting at a point. What solid does it resemble?", type: "objektif", shape: "piramid", options: ["Pyramid", "Cube", "Cylinder", "Cone"], answer: 0, explanation: "That is the shape of a square-based pyramid." },
+                    { q: "A sauce bottle has straight sides and a circular base. What solid does it resemble?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cube", "Cone", "Sphere"], answer: 0, explanation: "It resembles a cylinder." },
+                    { q: "Dad buys a round watermelon. What solid does it resemble?", type: "objektif", shape: "sfera", options: ["Sphere", "Cuboid", "Cone", "Cylinder"], answer: 0, explanation: "A round watermelon resembles a sphere." },
+                    { q: "What 3D shape is a rectangular shoebox?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cube", "Cylinder", "Cone"], answer: 0, explanation: "A rectangular shoebox is a cuboid." },
+                    { q: "What shape is a thin, solid clock case with two flat circular faces?", type: "objektif", shape: "silinder", options: ["Short cylinder", "Cube", "Cone", "Pyramid"], answer: 0, explanation: "It is a short cylinder." },
+                    { q: "Mum makes round onde-onde. What solid do they resemble?", type: "objektif", shape: "sfera", options: ["Sphere", "Cuboid", "Cone", "Cylinder"], answer: 0, explanation: "Round onde-onde are shaped like spheres." },
+                    { q: "What is the usual purpose of a triangular road sign?", type: "objektif", shape: "segi_tiga", options: ["Warn drivers", "Advertise food", "Play music", "Provide water"], answer: 0, explanation: "A triangular road sign commonly warns drivers about a hazard." },
+                    { q: "A cheese slice has three straight sides on its top face. What 2D shape is that face?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Cube", "Cone"], answer: 0, explanation: "The top face is a triangle." },
+                    { q: "What 2D shape is the outline of a typical storybook page?", type: "objektif", shape: "segi_empat_tepat", options: ["Rectangle", "Circle", "Triangle", "Sphere"], answer: 0, explanation: "The page is rectangular." },
+                    { q: "Which 2D shape can form a rigid support under a model seesaw?", type: "objektif", shape: "segi_tiga", options: ["Triangle", "Circle", "Cube", "Cylinder"], answer: 0, explanation: "A triangle stays rigid when its three side lengths are fixed." }
+                ],
+                sederhana: [
+                    { q: "Faridah builds a model house. Which shape is most suitable for the box-shaped main body?", type: "objektif", shape: "kuboid", options: ["Large cuboid box", "Ball", "Cone", "Cylinder"], answer: 0, explanation: "A large cuboid box gives the house flat walls." },
+                    { q: "Why can cylindrical drink cans be stacked upright?", type: "objektif", shape: "silinder", options: ["Because the flat ends sit securely on top of one another", "Because cans can fly", "Because cans have sharp corners", "Because cans are very light"], answer: 0, explanation: "Each can has flat ends that can rest on the next can." },
+                    { q: "Which object can roll on its side and slide on its flat end?", type: "objektif", shape: "silinder", options: ["Cylindrical drink can", "Wooden cube", "Pencil box", "Textbook"], answer: 0, explanation: "A cylindrical drink can can roll on its curved side and slide on a flat end." },
+                    { q: "I have six equal square faces and I am used in board games. What am I?", type: "objektif", shape: "kubus", options: ["Die from a board game", "Football", "Round biscuit tin", "Party hat"], answer: 0, explanation: "A standard die is a cube." },
+                    { q: "Why is a football shaped like a sphere?", type: "objektif", shape: "sfera", options: ["So it can roll smoothly in any direction", "So it is easy to put into a pocket", "So it is heavy", "So it is sharp"], answer: 0, explanation: "Its curved surface lets it roll in any direction." },
+                    { q: "Amin compares a cuboid pencil box with a cube-shaped rubber. What properties do they share?", type: "objektif", shape: "kuboid", options: ["Both have 6 flat faces, 8 vertices and 12 edges", "Both are round", "Both can roll", "They have nothing in common"], answer: 0, explanation: "Both have six flat faces, eight vertices and 12 edges." },
+                    { q: "Which example uses an object shaped like a cone?", type: "objektif", shape: "kon", options: ["Serving ice cream in a cone or placing a traffic cone", "Arranging books on a shelf", "Wrapping a rectangular box", "Playing with a ball"], answer: 0, explanation: "An ice cream cone and a traffic cone both use the basic form of a cone." },
+                    { q: "Which container would fit a tennis ball and have flat sides for wrapping?", type: "objektif", shape: "kubus", options: ["A cube-shaped box of the right size", "Long cylinder", "Cone", "Pyramid"], answer: 0, explanation: "A cube-shaped box of the right size can hold the ball and has flat sides for wrapping." },
+                    { q: "Why do model car wheels have round outlines?", type: "objektif", shape: "silinder", options: ["So the vehicle can move smoothly", "So the wheels look sharp", "So it is heavy", "So the vehicle goes slowly"], answer: 0, explanation: "Round wheels roll smoothly." },
+                    { q: "Azman joins four cubes face to face in a straight row. How many unit square faces remain exposed?", type: "objektif", shape: "kubus", options: ["18 square faces", "6 square faces", "12 square faces", "24 square faces"], answer: 0, explanation: "Four separate cubes have 24 faces. At three joins, two faces are covered each time. 24 − 6 = 18." },
+                    { q: "Which structure is a real example of a pyramid form?", type: "objektif", shape: "piramid", options: ["An ancient Egyptian pyramid", "A straight road", "A round pond", "A cylindrical flagpole"], answer: 0, explanation: "An Egyptian pyramid has a base with triangular faces rising towards a point." },
+                    { q: "What solid does a rectangular drink carton resemble?", type: "objektif", shape: "kuboid", options: ["Cuboid", "Cone", "Cylinder", "Sphere"], answer: 0, explanation: "A rectangular drink carton is a cuboid." },
+                    { q: "Why is a cylinder a useful shape for a lamp post when it needs no sharp corners around its side?", type: "objektif", shape: "silinder", options: ["A circular side has no vertical corners", "The colour is cheaper", "So the post can jump", "So the post breaks easily"], answer: 0, explanation: "A cylinder has a curved side and no vertical corners like a rectangular post." },
+                    { q: "Siti sketches tall rectangular towers and round towers with straight sides. Which solid shapes could she use?", type: "objektif", shape: "kuboid", options: ["Cuboids and cylinders", "Circles only", "Triangles only", "Sphere"], answer: 0, explanation: "Use cuboids for rectangular towers and cylinders for round towers." },
+                    { q: "What shape is an upright money box with a circular top and a circular base of equal size?", type: "objektif", shape: "silinder", options: ["Cylinder", "Cone", "Cube", "Cuboid"], answer: 0, explanation: "Its two circular ends and straight sides make a cylinder." },
+                    { q: "Which statement about storing boxes is true?", type: "objektif", shape: "kuboid", options: ["Cuboid boxes can fit closely together in storage", "Round boxes always save more space", "Cones are always easier to stack", "No boxes are needed"], answer: 0, explanation: "Cuboids can fit closely together with little space between them." },
+                    { q: "Which of these objects rolls easily down a smooth slope?", type: "objektif", shape: "sfera", options: ["A ball (sphere)", "A book", "A table", "A cube-shaped box"], answer: 0, explanation: "A spherical ball rolls on its curved surface." },
+                    { q: "A model house has a gable roof with triangular ends and a constant cross-section. What solid shape does the roof resemble?", type: "objektif", shape: "segi_tiga", options: ["Triangular prism", "Full circle", "Sphere", "Cylinder"], answer: 0, explanation: "It resembles a triangular prism." },
+                    { q: "Amin cuts a round orange through its centre. What shape is the cut face?", type: "objektif", shape: "bulatan", options: ["Circle", "Triangle", "Quadrilateral", "Cone"], answer: 0, explanation: "A central cut through a sphere makes a circle." },
+                    { q: "Why is it useful to learn about 2D and 3D shapes?", type: "objektif", shape: "kubus", options: ["It helps us recognise shapes, design objects and solve problems about space", "Only to pass exams", "There is no use", "Only for wall decoration"], answer: 0, explanation: "Their properties help us recognise objects, design models and solve problems involving space." }
+                ],
+                sukar: [
+                    { q: "A toy robot uses a cuboid body, a cube head, cylindrical arms and a cone hat. How many different kinds of solid does it use?", type: "objektif", shape: "gabungan", options: ["4 kinds of solid (cuboid, cube, cylinder, cone)", "1 kind", "2 kinds", "6 kinds"], answer: 0, explanation: "It uses four kinds of solid: cuboid, cube, cylinder and cone." },
+                    { q: "Why might a wide cylinder work as the bottom piece of a model tower?", type: "objektif", shape: "silinder", options: ["The wide, flat face supports the tower", "So the tower can run", "So it looks shorter", "There is no reason"], answer: 0, explanation: "Its wide, flat face gives the tower a broad base." },
+                    { q: "A cube-shaped gift box has 10 cm edges. Does it fit inside a rectangular bag with inside dimensions of 15 cm × 12 cm × 11 cm?", type: "objektif", shape: "kubus", options: ["Yes, every inside dimension is greater than 10 cm", "No, it will not fit", "It will just touch all sides", "The cube will lose its shape"], answer: 0, explanation: "Each inside dimension is greater than 10 cm, so the box can fit." },
+                    { q: "A model rocket has a cone-shaped nose and a cylindrical body. What is one purpose of the pointed nose?", type: "objektif", shape: "kon", options: ["Reduce air resistance", "Increase the weight", "Make the rocket slower", "Decoration only"], answer: 0, explanation: "A tapered nose can help the rocket move through the air with less resistance." },
+                    { q: "Rizal has three balls, two standard dice and four cylindrical pens. How many vertices do the two dice have altogether?", type: "objektif", shape: "kubus", options: ["16 vertices (2 × 8)", "24 vertices", "10 vertices", "0 vertices"], answer: 0, explanation: "Each die has eight vertices, so two dice have 16." },
+                    { q: "Box A is a cube with inside edges of 20 cm. Box B has inside dimensions of 25 cm × 20 cm × 15 cm. Which has the greater volume?", type: "objektif", shape: "kuboid", options: ["Box A (8,000 cm³)", "Box B (7,500 cm³)", "Both have the same volume", "There is not enough information"], answer: 0, explanation: "Box A holds 8,000 cm³ and Box B holds 7,500 cm³. Box A is larger." },
+                    { q: "How can you pack a large number of oranges so they do not roll around in transit?", type: "objektif", shape: "sfera", options: ["Place the oranges in separate compartments inside a cuboid box", "Pile them up without a box", "Tie them together with string", "Leave them on the floor"], answer: 0, explanation: "Individual compartments keep round fruit from rolling against each other." },
+                    { q: "Farah has a cuboid tissue box, a cylindrical biscuit tin and a spherical ball. Which has the most flat faces?", type: "objektif", shape: "kuboid", options: ["Cuboid tissue box (6 flat faces)", "Spherical ball (0 flat faces)", "Cylindrical biscuit tin (2 flat faces)", "They have the same number"], answer: 0, explanation: "The cuboid has six flat faces, the cylinder has two and the sphere has none." },
+                    { q: "Which property of a round water tank means it has no sharp vertical corners?", type: "objektif", shape: "silinder", options: ["The curved wall is continuous all the way round", "So the tank tastes good", "So the tank can swim", "So the tank leaks faster"], answer: 0, explanation: "Its curved wall goes all the way round without vertical corners." },
+                    { q: "In a model bridge, cylindrical columns hold up a thin cuboid deck. What does each part do?", type: "objektif", shape: "silinder", options: ["The columns support the deck, and the deck spans the gap", "There is no advantage", "The bridge can fly away", "The bridge collapses easily"], answer: 0, explanation: "The columns support the deck from underneath. The flat deck spans the gap." },
+                    { q: "You have 10 square pieces of cardboard. How many separate closed cubes can you make?", type: "objektif", shape: "kubus", options: ["1 complete cube, with 4 squares left", "2 cubes", "3 cubes", "10 cubes"], answer: 0, explanation: "One cube needs six squares. The remaining four squares are not enough for a second cube." },
+                    { q: "A cone rolls on its curved side on a flat floor. What path can it follow?", type: "objektif", shape: "kon", options: ["It can roll in a circle", "It always rolls in a straight line", "It flies into the air", "It breaks"], answer: 0, explanation: "The pointed end stays closer to the centre of the turn, so the cone can roll in a circle." },
+                    { q: "Siti tries to wrap a cone in a flat square sheet without cutting the paper. What might happen near the point?", type: "objektif", shape: "kon", options: ["The paper bunches up near the point", "The paper changes colour", "The paper melts", "Nothing happens"], answer: 0, explanation: "Excess paper can bunch up as the cone narrows towards its point." },
+                    { q: "Which sand mould is designed to lift off more easily: a smooth tapered mould with a wider opening, or a sharp-cornered mould?", type: "objektif", shape: "silinder", options: ["A smooth tapered mould with a wider opening", "A sharp-cornered cube mould", "A crumpled mould", "No mould"], answer: 0, explanation: "A mould with a wide opening and gently sloping smooth sides can release the sand more easily." },
+                    { q: "Which solid has five flat faces and five vertices?", type: "objektif", shape: "piramid", options: ["Square-based pyramid", "Cube", "None of these", "All listed solids"], answer: 0, explanation: "A square-based pyramid has five flat faces, five vertices and eight edges." },
+                    { q: "Why do thin, rectangular books fit neatly side by side on a shelf?", type: "objektif", shape: "kuboid", options: ["Their flat faces let the books fit closely together", "So the books can fly", "So the books get wet", "So the books disappear"], answer: 0, explanation: "Their flat faces let them fit closely together." },
+                    { q: "Why should a toy for young children have rounded rather than very sharp corners?", type: "objektif", shape: "kubus", options: ["To reduce the risk of injury", "To make the toy cheaper", "To make the toy heavier", "To make it look frightening"], answer: 0, explanation: "Rounded corners can reduce the risk of injury if children bump into the toy." },
+                    { q: "Amin makes a label that wraps around a cylindrical tin with diameter 10 cm and height 14 cm. What shape is the flat label before it is wrapped?", type: "objektif", shape: "silinder", options: ["Rectangle, about 31.4 cm by 14 cm", "Triangle", "Circle", "Sphere"], answer: 0, explanation: "It is a rectangle about 31.4 cm long, the circumference, and 14 cm wide, the height of the tin." },
+                    { q: "What is the best reason to practise everyday problems involving shapes?", type: "objektif", shape: "kubus", options: ["It connects shape properties with how objects are used", "Only to memorise shape names", "It has no connection with everyday life", "Only to draw comics"], answer: 0, explanation: "You learn to connect shape properties with how objects are used." },
+                    { q: "A shop shelf is 24 cm long and 16 cm deep. Each box takes up a rectangular space 12 cm long and 8 cm deep. How many boxes can fit in one layer with their sides lined up with the shelf?", type: "objektif", shape: "kuboid", options: ["2", "3", "4", "6"], answer: 2, explanation: "Two boxes fit along the length because 24 ÷ 12 = 2. Two rows fit along the depth because 16 ÷ 8 = 2. That makes 2 × 2 = 4 boxes." }
+                ]
+            }
+        };
+
+        // Global Game State
+        let gameState = {
+            currentScreen: 'login', // login, register, menu, topic, gamemode, difficulty, timer, play, result, leaderboard, progress, account
+            currentUser: null,
+            users: JSON.parse(schoolStorage.getItem('math_kids_users') || '[]'),
+            selectedTopic: 1,
+            selectedGameMode: 'objektif',
+            selectedDifficulty: 'senang',
+            selectedTimeOption: 60, // 30, 60, 0 (infinity)
+            currentQuestionIndex: 0,
+            questions: [],
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            streak: 0,
+            timerInterval: null,
+            timeLeft: 60,
+            startTime: 0,
+            elapsedTime: 0,
+            audioEnabled: true
+        };
+
+        // Save users to localStorage
+        function saveUsers() {
+            schoolStorage.setItem('math_kids_users', JSON.stringify(gameState.users));
+        }
+
+        // Sound generator using Web Audio API (No external URLs needed)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!gameState.audioEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'win') {
+                let notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        let o = audioCtx.createOscillator();
+                        let g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                        g.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                        o.start();
+                        o.stop(audioCtx.currentTime + 0.2);
+                    }, idx * 100);
+                });
+            }
+        }
+
+        // Shape SVG / Illustration Generator helper for questions
+        function renderShapeIllustration(shapeName) {
+            let svg = '';
+            switch(shapeName) {
+                case 'kubus':
+                    svg = `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto animate-bounce-short">
+                        <polygon points="30,30 70,30 90,50 50,50" fill="#60A5FA" stroke="#1E40AF" stroke-width="2"/>
+                        <polygon points="30,30 50,50 50,90 30,70" fill="#3B82F6" stroke="#1E40AF" stroke-width="2"/>
+                        <polygon points="50,50 90,50 90,90 50,90" fill="#93C5FD" stroke="#1E40AF" stroke-width="2"/>
+                    </svg>`;
+                    break;
+                case 'kuboid':
+                    svg = `<svg viewBox="0 0 100 100" class="w-28 h-24 mx-auto animate-bounce-short">
+                        <polygon points="20,40 80,40 95,65 35,65" fill="#F472B6" stroke="#9D174D" stroke-width="2"/>
+                        <polygon points="20,40 35,65 35,90 20,65" fill="#EC4899" stroke="#9D174D" stroke-width="2"/>
+                        <polygon points="35,65 95,65 95,90 35,90" fill="#FBCFE8" stroke="#9D174D" stroke-width="2"/>
+                    </svg>`;
+                    break;
+                case 'silinder':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-24 mx-auto animate-bounce-short">
+                        <ellipse cx="50" cy="25" rx="25" ry="10" fill="#34D399" stroke="#065F46" stroke-width="2"/>
+                        <path d="M25,25 L25,75 A25,10 0 0,0 75,75 L75,25" fill="#10B981" stroke="#065F46" stroke-width="2"/>
+                        <ellipse cx="50" cy="75" rx="25" ry="10" fill="#059669" stroke="#065F46" stroke-width="2"/>
+                    </svg>`;
+                    break;
+                case 'kon':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-24 mx-auto animate-bounce-short">
+                        <polygon points="50,15 20,75 80,75" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+                        <ellipse cx="50" cy="75" rx="30" ry="10" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+                    </svg>`;
+                    break;
+                case 'piramid':
+                    svg = `<svg viewBox="0 0 100 100" class="w-24 h-24 mx-auto animate-bounce-short">
+                        <polygon points="50,15 20,80 80,80" fill="#A78BFA" stroke="#5B21B6" stroke-width="2"/>
+                        <polygon points="50,15 80,80 60,90 30,25" fill="#C4B5FD" stroke="#5B21B6" stroke-width="2" opacity="0.7"/>
+                    </svg>`;
+                    break;
+                case 'sfera':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto animate-bounce-short">
+                        <circle cx="50" cy="50" r="35" fill="url(#grad1)" stroke="#1E3A8A" stroke-width="2"/>
+                        <defs>
+                            <radialGradient id="grad1" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#93C5FD" />
+                                <stop offset="100%" stop-color="#1D4ED8" />
+                            </radialGradient>
+                        </defs>
+                    </svg>`;
+                    break;
+                case 'segi_empat_sama':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto animate-bounce-short">
+                        <rect x="20" y="20" width="60" height="60" fill="#EF4444" stroke="#991B1B" stroke-width="3" rx="4"/>
+                    </svg>`;
+                    break;
+                case 'segi_empat_tepat':
+                    svg = `<svg viewBox="0 0 100 100" class="w-24 h-20 mx-auto animate-bounce-short">
+                        <rect x="10" y="25" width="80" height="50" fill="#F59E0B" stroke="#B45309" stroke-width="3" rx="4"/>
+                    </svg>`;
+                    break;
+                case 'segi_tiga':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto animate-bounce-short">
+                        <polygon points="50,15 15,85 85,85" fill="#10B981" stroke="#065F46" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>`;
+                    break;
+                case 'bulatan':
+                    svg = `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto animate-bounce-short">
+                        <circle cx="50" cy="50" r="35" fill="#EC4899" stroke="#9D174D" stroke-width="3"/>
+                    </svg>`;
+                    break;
+                default:
+                    svg = `<div class="w-20 h-20 bg-blue-200 rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-inner">📦</div>`;
+            }
+            return svg;
+        }
+
+        // ==========================================
+        // RENDER ROUTER
+        // ==========================================
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+
+            switch(gameState.currentScreen) {
+                case 'login':
+                    app.innerHTML = renderLoginScreen();
+                    break;
+                case 'register':
+                    app.innerHTML = renderRegisterScreen();
+                    break;
+                case 'menu':
+                    app.innerHTML = renderMainMenu();
+                    break;
+                case 'topic':
+                    app.innerHTML = renderTopicMenu();
+                    break;
+                case 'gamemode':
+                    app.innerHTML = renderGameModeMenu();
+                    break;
+                case 'difficulty':
+                    app.innerHTML = renderDifficultyMenu();
+                    break;
+                case 'timer':
+                    app.innerHTML = renderTimerMenu();
+                    break;
+                case 'play':
+                    app.innerHTML = renderGamePlayScreen();
+                    break;
+                case 'result':
+                    app.innerHTML = renderResultScreen();
+                    break;
+                case 'leaderboard':
+                    app.innerHTML = renderLeaderboardScreen();
+                    break;
+                case 'progress':
+                    app.innerHTML = renderProgressScreen();
+                    break;
+                case 'account':
+                    app.innerHTML = renderAccountScreen();
+                    break;
+            }
+        }
+
+        // ==========================================
+        // SCREEN RENDERERS
+        // ==========================================
+        function renderLoginScreen() {
+            return `
+                <div class="game-card p-8 w-full max-w-md mx-auto text-center mt-6">
+                    <div class="mb-4">
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">KSSR Year 2 Syllabus</span>
+                        <h1 class="text-3xl font-bold text-blue-600 mt-2">MATH KIDS</h1>
+                        <h2 class="text-xl font-bold text-purple-600">EDU KIDZ: YEAR 2 SHAPES</h2>
+                    </div>
+                    <div class="my-4">
+                        <div class="text-5xl animate-bounce-short my-2">⭐🦸‍♂️📐</div>
+                        <p class="text-gray-600 text-sm">Welcome to the 3D and 2D Shapes Adventure!</p>
+                    </div>
+                    <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Username</label>
+                            <input type="text" id="loginUsername" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Cth: amin123">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                            <input type="password" id="loginPassword" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition transform active:scale-95">
+                            🚀 LOG IN
+                        </button>
+                    </form>
+                    <div class="mt-6 border-t pt-4">
+                        <p class="text-sm text-gray-600">Need an account?</p>
+                        <button onclick="switchScreen('register')" class="mt-2 text-blue-600 font-bold hover:underline">
+                            📝 Create an Account
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegisterScreen() {
+            return `
+                <div class="game-card p-8 w-full max-w-md mx-auto text-center mt-6">
+                    <h2 class="text-2xl font-bold text-indigo-600 mb-2">CREATE AN ACCOUNT</h2>
+                    <p class="text-sm text-gray-600 mb-4">Create your player profile.</p>
+                    <form onsubmit="handleRegister(event)" class="space-y-4 text-left">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Pupil’s Full Name</label>
+                            <input type="text" id="regName" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Aiman Hakim">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Username</label>
+                            <input type="text" id="regUsername" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: aiman2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                            <input type="password" id="regPassword" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition transform active:scale-95">
+                            ✨ REGISTER NOW
+                        </button>
+                    </form>
+                    <button onclick="switchScreen('login')" class="mt-4 text-gray-600 hover:text-gray-800 font-semibold text-sm">
+                        ⬅️ Back to Login
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderMainMenu() {
+            const user = gameState.currentUser;
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-2xl mx-auto text-center mt-4">
+                    <div class="flex justify-between items-center bg-blue-50 p-4 rounded-2xl mb-6 shadow-inner">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold shadow">
+                                👦
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-gray-800">${user.name}</h3>
+                                <p class="text-xs text-blue-600 font-semibold">Highest Score: ⭐ ${user.highScore || 0}</p>
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" class="bg-red-100 hover:bg-red-200 text-red-600 px-3 py-2 rounded-xl text-xs font-bold transition">
+                            🚪 Log Out
+                        </button>
+                    </div>
+
+                    <div class="mb-6">
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Main Mission</span>
+                        <h1 class="text-3xl font-extrabold text-indigo-600 mt-2">SHAPE ADVENTURE 🌟</h1>
+                        <p class="text-gray-600 text-sm mt-1">Explore Year 2 3D and 2D shapes with EDU KIDZ!</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+                        <button onclick="playSound('click'); switchScreen('topic')" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold p-4 rounded-2xl shadow-lg flex items-center justify-center space-x-3 transition transform hover:-translate-y-1">
+                            <i class="fa-solid fa-play text-2xl"></i>
+                            <span class="text-lg">▶ START PLAYING</span>
+                        </button>
+                        <button onclick="playSound('click'); switchScreen('account')" class="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold p-4 rounded-2xl shadow-lg flex items-center justify-center space-x-3 transition transform hover:-translate-y-1">
+                            <i class="fa-solid fa-user text-2xl"></i>
+                            <span class="text-lg">👤 MY ACCOUNT</span>
+                        </button>
+                        <button onclick="playSound('click'); switchScreen('leaderboard')" class="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white font-bold p-4 rounded-2xl shadow-lg flex items-center justify-center space-x-3 transition transform hover:-translate-y-1">
+                            <i class="fa-solid fa-trophy text-2xl"></i>
+                            <span class="text-lg">🏆 LEADERBOARD</span>
+                        </button>
+                        <button onclick="playSound('click'); switchScreen('progress')" class="bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white font-bold p-4 rounded-2xl shadow-lg flex items-center justify-center space-x-3 transition transform hover:-translate-y-1">
+                            <i class="fa-solid fa-chart-column text-2xl"></i>
+                            <span class="text-lg">📊 PROGRESS</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 bg-gray-50 p-4 rounded-2xl flex justify-between items-center text-sm text-gray-600">
+                        <span>🎵 Background Music</span>
+                        <button onclick="toggleAudio()" id="audioToggleBtn" class="bg-green-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs">
+                            🔊 ON
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTopicMenu() {
+            const topics = [
+                { id: 1, title: "Zone 1 – 3D Shape Detectives", desc: "Identify 3D shapes and their properties", icon: "📦", color: "from-blue-500 to-cyan-500" },
+                { id: 2, title: "Zone 2 – Faces of 3D Shapes", desc: "Identify the 2D faces of 3D shapes", icon: "🔶", color: "from-green-500 to-emerald-500" },
+                { id: 3, title: "Zone 3 – Shape Net Factory", desc: "Recognise the nets of 3D shapes", icon: "📐", color: "from-purple-500 to-indigo-500" },
+                { id: 4, title: "Zone 4 – 2D Shapes", desc: "Identify 2D shapes and their properties", icon: "🔴", color: "from-pink-500 to-rose-500" },
+                { id: 5, title: "Zone 5 – Shape Missions", desc: "Solve everyday problems involving shapes", icon: "🚀", color: "from-amber-500 to-orange-500" }
+            ];
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-2xl mx-auto mt-4">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="playSound('click'); switchScreen('menu')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm">
+                            ⬅️ Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-blue-600">CHOOSE A LEARNING ZONE</h2>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${topics.map(t => `
+                            <div onclick="selectTopic(${t.id})" class="bg-gradient-to-r ${t.color} text-white p-4 rounded-2xl shadow-lg cursor-pointer transform hover:scale-[1.02] transition flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-4xl bg-white/20 p-2.5 rounded-2xl">${t.icon}</span>
+                                    <div>
+                                        <h3 class="font-bold text-lg">${t.title}</h3>
+                                        <p class="text-xs text-white/90">${t.desc}</p>
+                                    </div>
+                                </div>
+                                <span class="bg-white/30 px-3 py-1 rounded-xl text-xs font-bold">OPEN ▶</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGameModeMenu() {
+            const modes = [
+                { id: 'objektif', title: '🎯 MULTIPLE CHOICE', desc: 'Choose the correct answer from four options' },
+                { id: 'padanan', title: '🧩 MATCHING', desc: 'Match each shape to its name or property' },
+                { id: 'dragdrop', title: '🖐️ DRAG & DROP', desc: 'Place the object in the correct category' },
+                { id: 'isikosong', title: '✏️ FILL IN THE BLANK', desc: 'Enter a number or a shape name' },
+                { id: 'campuran', title: '🔀 MIXED GAME MODES', desc: 'Play a mix of game formats' }
+            ];
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-xl mx-auto mt-4 text-center">
+                    <button onclick="playSound('click'); switchScreen('topic')" class="float-left bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Choose a Zone
+                    </button>
+                    <div class="clear-both"></div>
+                    <h2 class="text-2xl font-bold text-indigo-600 mb-2">CHOOSE A GAME FORMAT</h2>
+                    <p class="text-sm text-gray-600 mb-6">Choose how you want to play.</p>
+
+                    <div class="space-y-3">
+                        ${modes.map(m => `
+                            <div onclick="selectGameMode('${m.id}')" class="bg-white hover:bg-blue-50 border-2 border-indigo-100 p-4 rounded-2xl shadow cursor-pointer transition text-left flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-indigo-700 text-base">${m.title}</h3>
+                                    <p class="text-xs text-gray-500">${m.desc}</p>
+                                </div>
+                                <span class="bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">CHOOSE</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDifficultyMenu() {
+            const diffs = [
+                { id: 'senang', title: '🟢 EASY (Recall)', desc: 'Recognise shapes and recall their basic properties', color: 'border-green-500 bg-green-50 text-green-700' },
+                { id: 'sederhana', title: '🟡 MEDIUM (Understanding)', desc: 'Compare properties and recognise nets', color: 'border-yellow-500 bg-yellow-50 text-yellow-800' },
+                { id: 'sukar', title: '🔴 HARD (Application)', desc: 'Solve everyday problems and explain your reasoning', color: 'border-red-500 bg-red-50 text-red-700' }
+            ];
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-xl mx-auto mt-4 text-center">
+                    <button onclick="playSound('click'); switchScreen('gamemode')" class="float-left bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Jenis Game
+                    </button>
+                    <div class="clear-both"></div>
+                    <h2 class="text-2xl font-bold text-purple-600 mb-2">CHOOSE A DIFFICULTY LEVEL</h2>
+                    <p class="text-sm text-gray-600 mb-6">Choose your difficulty level.</p>
+
+                    <div class="space-y-4">
+                        ${diffs.map(d => `
+                            <div onclick="selectDifficulty('${d.id}')" class="border-2 ${d.color} p-4 rounded-2xl shadow cursor-pointer transition text-left hover:scale-[1.01] flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-lg">${d.title}</h3>
+                                    <p class="text-xs opacity-90">${d.desc}</p>
+                                </div>
+                                <span class="bg-white px-3 py-1.5 rounded-xl text-xs font-bold shadow">PLAY ▶</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTimerMenu() {
+            const times = [
+                { val: 30, title: '⏱️ 30 SECONDS', desc: 'Quick challenge' },
+                { val: 60, title: '⏱️ 1 MINUTE', desc: 'Standard time limit' },
+                { val: 0, title: '♾️ NO TIME LIMIT', desc: 'Take as much time as you need' }
+            ];
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-xl mx-auto mt-4 text-center">
+                    <button onclick="playSound('click'); switchScreen('difficulty')" class="float-left bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Difficulty Level
+                    </button>
+                    <div class="clear-both"></div>
+                    <h2 class="text-2xl font-bold text-blue-600 mb-2">CHOOSE A TIME LIMIT</h2>
+                    <p class="text-sm text-gray-600 mb-6">Choose a time limit for this session.</p>
+
+                    <div class="space-y-4">
+                        ${times.map(t => `
+                            <div onclick="startGameSession(${t.val})" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white p-5 rounded-2xl shadow-lg cursor-pointer transition transform hover:scale-[1.02] flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-xl">${t.title}</h3>
+                                    <p class="text-xs text-white/90">${t.desc}</p>
+                                </div>
+                                <span class="bg-white/20 px-4 py-2 rounded-xl text-sm font-bold">START GAME 🚀</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGamePlayScreen() {
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            const progressPercent = ((gameState.currentQuestionIndex) / gameState.questions.length) * 100;
+
+            return `
+                <div class="game-card p-5 sm:p-8 w-full max-w-2xl mx-auto mt-2">
+                    <!-- Top Game HUD -->
+                    <div class="flex justify-between items-center mb-4 text-sm font-bold">
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-xl">Question: ${gameState.currentQuestionIndex + 1}/${gameState.questions.length}</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-xl">⭐ Score: ${gameState.score}/${gameState.questions.length * 5}</span>
+                        <span class="bg-red-100 text-red-700 px-3 py-1 rounded-xl" id="timerDisplay">⏱️ ${gameState.timeLeft === 0 ? '♾️' : gameState.timeLeft + 's'}</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-gray-200 h-3 rounded-full mb-6 overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-500 to-green-500 h-3 rounded-full transition-all duration-300" style="width: ${progressPercent}%"></div>
+                    </div>
+
+                    <!-- Streak Display -->
+                    ${gameState.streak >= 3 ? `<div class="text-center mb-3"><span class="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full animate-bounce">🔥 Streak: ${gameState.streak} in a row!</span></div>` : ''}
+
+                    <!-- Question Box & Illustration -->
+                    <div class="bg-blue-50/70 p-5 rounded-2xl mb-6 text-center border border-blue-100">
+                        ${renderShapeIllustration(q.shape)}
+                        <h3 class="text-lg sm:text-xl font-bold text-gray-800 mt-4">${q.q}</h3>
+                    </div>
+
+                    <!-- Options / Answer Area -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="optionsContainer">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="checkAnswer(${idx})" class="option-btn bg-white hover:bg-blue-50 border-2 border-indigo-100 hover:border-blue-400 p-4 rounded-2xl shadow font-semibold text-gray-700 text-base transition transform active:scale-95 text-left flex items-center justify-between">
+                                <span>${String.fromCharCode(65 + idx)}. ${opt}</span>
+                                <span class="w-7 h-7 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Feedback Modal Overlay (Hidden by default) -->
+                    <div id="feedbackModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                        <div class="bg-white p-6 rounded-3xl max-w-md w-full text-center shadow-2xl animate-bounce-short" id="feedbackContent">
+                            <!-- Dynamic Feedback content -->
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResultScreen() {
+            const user = gameState.currentUser;
+            const accuracy = Math.round((gameState.correctCount / gameState.questions.length) * 100);
+            
+            // Check & award badges
+            if (!user.badges) user.badges = [];
+            if (accuracy >= 80 && !user.badges.includes('Shape Champion')) user.badges.push('Shape Champion');
+            if (gameState.selectedTopic === 1 && !user.badges.includes('3D Master')) user.badges.push('3D Master');
+            if (gameState.selectedTopic === 4 && !user.badges.includes('2D Detective')) user.badges.push('2D Detective');
+            if (gameState.selectedTopic === 3 && !user.badges.includes('Net Builder')) user.badges.push('Net Builder');
+            if (gameState.selectedTopic === 5 && !user.badges.includes('Shape Problem Solver')) user.badges.push('Shape Problem Solver');
+
+            if (gameState.score > (user.highScore || 0)) {
+                user.highScore = gameState.score;
+            }
+            user.totalPlayed = (user.totalPlayed || 0) + 1;
+            user.totalCorrect = (user.totalCorrect || 0) + gameState.correctCount;
+            user.totalWrong = (user.totalWrong || 0) + gameState.wrongCount;
+            saveUsers();
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-lg mx-auto text-center mt-4">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <h2 class="text-2xl font-extrabold text-indigo-600 mb-1">GAME COMPLETE!</h2>
+                    <p class="text-sm text-gray-600 mb-6">Great work, ${user.name}!</p>
+
+                    <div class="bg-blue-50 p-5 rounded-2xl mb-6 space-y-3 text-left border border-blue-100">
+                        <div class="flex justify-between font-bold">
+                            <span>⭐ Final Score:</span>
+                            <span class="text-indigo-600 text-lg">${gameState.score} / ${gameState.questions.length * 5}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>✅ Correct Answers:</span>
+                            <span class="text-green-600 font-bold">${gameState.correctCount} / ${gameState.questions.length}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>❌ Incorrect Answers:</span>
+                            <span class="text-red-600 font-bold">${gameState.wrongCount} / ${gameState.questions.length}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>🎯 Accuracy:</span>
+                            <span class="text-blue-600 font-bold">${accuracy}%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button onclick="playSound('click'); switchScreen('timer')" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold py-3 px-4 rounded-xl shadow hover:opacity-95 transition">
+                            🔄 PLAY AGAIN
+                        </button>
+                        <button onclick="playSound('click'); switchScreen('menu')" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold py-3 px-4 rounded-xl shadow hover:opacity-95 transition">
+                            🏠 HOME
+                        </button>
+                        <button onclick="playSound('click'); switchScreen('progress')" class="bg-gradient-to-r from-purple-500 to-violet-600 text-white font-bold py-3 px-4 rounded-xl shadow hover:opacity-95 transition col-span-2">
+                            📊 VIEW PROGRESS AND BADGES
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLeaderboardScreen() {
+            const sortedUsers = [...gameState.users].sort((a, b) => (b.highScore || 0) - (a.highScore || 0));
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-xl mx-auto mt-4">
+                    <button onclick="playSound('click'); switchScreen('menu')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Main Menu
+                    </button>
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-amber-600">🏆 PLAYER LEADERBOARD</h2>
+                        <p class="text-xs text-gray-600 mt-1">Top player scores</p>
+                    </div>
+
+                    <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                        ${sortedUsers.length === 0 ? '<p class="text-center text-gray-500 py-4">No player scores yet.</p>' : ''}
+                        ${sortedUsers.map((u, idx) => `
+                            <div class="flex items-center justify-between p-4 rounded-2xl ${idx === 0 ? 'bg-yellow-100 border-2 border-yellow-400' : idx === 1 ? 'bg-gray-100 border-2 border-gray-300' : idx === 2 ? 'bg-amber-50 border-2 border-amber-300' : 'bg-white border'} shadow-sm">
+                                <div class="flex items-center space-x-3">
+                                    <span class="font-extrabold text-lg w-8 h-8 rounded-full bg-white flex items-center justify-center shadow">
+                                        ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
+                                    </span>
+                                    <div>
+                                        <h4 class="font-bold text-gray-800">${u.name}</h4>
+                                        <p class="text-xs text-gray-500">@${u.username}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-extrabold text-indigo-600 text-lg">⭐ ${u.highScore || 0}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgressScreen() {
+            const user = gameState.currentUser;
+            const totalQ = (user.totalCorrect || 0) + (user.totalWrong || 0);
+            const acc = totalQ > 0 ? Math.round(((user.totalCorrect || 0) / totalQ) * 100) : 0;
+            const badges = user.badges || [];
+
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-xl mx-auto mt-4">
+                    <button onclick="playSound('click'); switchScreen('menu')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Main Menu
+                    </button>
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-purple-600">📊 PROGRESS AND BADGES</h2>
+                        <p class="text-xs text-gray-600 mt-1">Learning progress for ${user.name}</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-2xl text-center border border-blue-100">
+                            <p class="text-xs text-gray-500">Games Played</p>
+                            <p class="text-2xl font-bold text-blue-600 mt-1">${user.totalPlayed || 0}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-2xl text-center border border-green-100">
+                            <p class="text-xs text-gray-500">Average Accuracy</p>
+                            <p class="text-2xl font-bold text-green-600 mt-1">${acc}%</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 p-5 rounded-2xl mb-4 border border-indigo-100">
+                        <h3 class="font-bold text-indigo-700 mb-3 text-sm">🏅 Achievement Badges</h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${badges.length === 0 ? '<span class="text-xs text-gray-500">Complete missions to earn badges.</span>' : ''}
+                            ${badges.map(b => `
+                                <span class="bg-white text-indigo-800 font-bold px-3 py-1.5 rounded-xl text-xs shadow-sm flex items-center space-x-1">
+                                    <span>🏅</span><span>${b}</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountScreen() {
+            const user = gameState.currentUser;
+            return `
+                <div class="game-card p-6 sm:p-8 w-full max-w-md mx-auto mt-4 text-center">
+                    <button onclick="playSound('click'); switchScreen('menu')" class="float-left bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4">
+                        ⬅️ Main Menu
+                    </button>
+                    <div class="clear-both"></div>
+                    <div class="w-20 h-20 bg-blue-500 text-white rounded-full flex items-center justify-center text-4xl mx-auto shadow mb-3">
+                        👦
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">${user.name}</h2>
+                    <p class="text-sm text-blue-600 mb-6">@${user.username}</p>
+
+                    <div class="bg-gray-50 p-4 rounded-2xl text-left space-y-2 mb-6 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Highest Score:</span>
+                            <span class="font-bold text-indigo-600">⭐ ${user.highScore || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Games Played:</span>
+                            <span class="font-bold text-gray-800">${user.totalPlayed || 0}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Correct Answers:</span>
+                            <span class="font-bold text-green-600">${user.totalCorrect || 0}</span>
+                        </div>
+                    </div>
+
+                    <button onclick="handleLogout()" class="w-full bg-red-100 hover:bg-red-200 text-red-600 font-bold py-3 rounded-xl transition">
+                        🚪 Log Out
+                    </button>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // GAME CONTROLLER ACTIONS
+        // ==========================================
+        function switchScreen(screen) {
+            gameState.currentScreen = screen;
+            render();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+
+            const found = gameState.users.find(u => u.username === username && u.password === pass);
+            if (found) {
+                gameState.currentUser = found;
+                playSound('win');
+                switchScreen('menu');
+            } else {
+                alert('Incorrect username or password. Try again or create an account.');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const pass = document.getElementById('regPassword').value.trim();
+
+            if (gameState.users.some(u => u.username === username)) {
+                alert('That username is taken. Please choose another.');
+                return;
+            }
+
+            const newUser = {
+                name,
+                username,
+                password: pass,
+                highScore: 0,
+                totalPlayed: 0,
+                totalCorrect: 0,
+                totalWrong: 0,
+                badges: ['Shape Explorer']
+            };
+
+            gameState.users.push(newUser);
+            saveUsers();
+            gameState.currentUser = newUser;
+            playSound('win');
+            switchScreen('menu');
+        }
+
+        function handleLogout() {
+            gameState.currentUser = null;
+            switchScreen('login');
+        }
+
+        function selectTopic(topicId) {
+            gameState.selectedTopic = topicId;
+            switchScreen('gamemode');
+        }
+
+        function selectGameMode(modeId) {
+            gameState.selectedGameMode = modeId;
+            switchScreen('difficulty');
+        }
+
+        function selectDifficulty(diffId) {
+            gameState.selectedDifficulty = diffId;
+            switchScreen('timer');
+        }
+
+        function toggleAudio() {
+            gameState.audioEnabled = !gameState.audioEnabled;
+            const btn = document.getElementById('audioToggleBtn');
+            if (btn) {
+                btn.innerText = gameState.audioEnabled ? '🔊 ON' : '🔇 OFF';
+                btn.className = gameState.audioEnabled ? 'bg-green-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs' : 'bg-gray-400 text-white px-3 py-1.5 rounded-xl font-bold text-xs';
+            }
+        }
+
+        function startGameSession(timeLimit) {
+            gameState.selectedTimeOption = timeLimit;
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.wrongCount = 0;
+            gameState.streak = 0;
+            gameState.timeLeft = timeLimit;
+
+            // Generate 20 unique random questions from bank
+            const bank = questionBank[gameState.selectedTopic][gameState.selectedDifficulty];
+            // Shuffle and pick 20
+            const shuffled = [...bank].sort(() => 0.5 - Math.random());
+            gameState.questions = shuffled.slice(0, 20);
+
+            switchScreen('play');
+            startTimer();
+        }
+
+        function startTimer() {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            if (gameState.selectedTimeOption === 0) return; // Infinity
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                const timerEl = document.getElementById('timerDisplay');
+                if (timerEl) timerEl.innerText = `⏱️ ${gameState.timeLeft}s`;
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            playSound('wrong');
+            gameState.wrongCount++;
+            gameState.streak = 0;
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            showFeedbackModal(false, `Masa habis! The correct answer is: ${q.options[q.answer]}. ${q.explanation}`);
+        }
+
+        function checkAnswer(selectedIdx) {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            const q = gameState.questions[gameState.currentQuestionIndex];
+            const isCorrect = (selectedIdx === q.answer);
+
+            const modal = document.getElementById('feedbackModal');
+            const content = document.getElementById('feedbackContent');
+
+            if (isCorrect) {
+                playSound('correct');
+                gameState.correctCount++;
+                gameState.score += 5; // 5 marks per question -> max 100
+                gameState.streak++;
+                if (gameState.streak % 3 === 0) playSound('win');
+
+                content.innerHTML = `
+                    <div class="text-5xl mb-2">🎉🎆⭐</div>
+                    <h3 class="text-2xl font-bold text-green-600 mb-1">WELL DONE! CORRECT ANSWER!</h3>
+                    <p class="text-sm text-indigo-600 font-bold mb-3">+5 POINTS</p>
+                    <p class="text-xs text-gray-600 mb-4">${q.explanation}</p>
+                    <button onclick="nextQuestion()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow">
+                        NEXT QUESTION ▶
+                    </button>
+                `;
+            } else {
+                playSound('wrong');
+                gameState.wrongCount++;
+                gameState.streak = 0;
+
+                content.innerHTML = `
+                    <div class="text-5xl mb-2">❌</div>
+                    <h3 class="text-2xl font-bold text-red-600 mb-1">TRY AGAIN!</h3>
+                    <p class="text-sm font-semibold text-gray-700 mb-2">The correct answer is: <span class="text-green-600">${q.options[q.answer]}</span></p>
+                    <p class="text-xs text-gray-600 mb-4">${q.explanation}</p>
+                    <button onclick="nextQuestion()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow">
+                        NEXT QUESTION ▶
+                    </button>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function showFeedbackModal(isCorrect, text) {
+            const modal = document.getElementById('feedbackModal');
+            const content = document.getElementById('feedbackContent');
+            content.innerHTML = `
+                <div class="text-5xl mb-2">⏰❌</div>
+                <h3 class="text-2xl font-bold text-red-600 mb-1">TIME’S UP!</h3>
+                <p class="text-xs text-gray-600 mb-4">${text}</p>
+                <button onclick="nextQuestion()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow">
+                    NEXT QUESTION ▶
+                </button>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            const modal = document.getElementById('feedbackModal');
+            modal.classList.add('hidden');
+
+            gameState.currentQuestionIndex++;
+            if (gameState.currentQuestionIndex < gameState.questions.length) {
+                gameState.timeLeft = gameState.selectedTimeOption;
+                render();
+                if (gameState.selectedTimeOption > 0) startTimer();
+            } else {
+                playSound('win');
+                switchScreen('result');
+            }
+        }
+
+        // Initialize app on window load
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>

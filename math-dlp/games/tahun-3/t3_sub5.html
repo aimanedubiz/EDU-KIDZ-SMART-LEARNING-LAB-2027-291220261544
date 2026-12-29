@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH KIDS – BERNAMA EDU KIDZ | Year 3 Time</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka for kids -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for celebratory animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        fun: ['Fredoka', 'cursive', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 505, #bae6fd 100%);
+            min-height: 100vh;
+        }
+        .bouncy-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bouncy-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .bouncy-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 4px solid #bae6fd;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        .pulse-badge {
+            animation: pulse-slow 2s infinite;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <!-- Top Bar -->
+    <header class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showScreen('home')">
+                <div class="bg-amber-400 text-indigo-900 p-2 rounded-2xl shadow-inner font-bold text-xl flex items-center justify-center w-10 h-10">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <h1 class="font-fun font-bold text-lg md:text-xl tracking-wide text-amber-300">MATH KIDS</h1>
+                    <p class="text-xs text-indigo-200 tracking-wider font-semibold">BERNAMA EDU KIDZ • YEAR 3</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <div id="userBadgeDisplay" class="hidden md:flex items-center space-x-2 bg-indigo-700/80 px-3 py-1.5 rounded-full border border-indigo-400">
+                    <i class="fa-solid fa-user-graduate text-amber-300"></i>
+                    <span id="headerUserName" class="text-sm font-semibold">Guest</span>
+                </div>
+                <button onclick="app.showScreen('profile')" class="bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-1.5 rounded-xl text-sm font-semibold transition flex items-center space-x-1 shadow">
+                    <i class="fa-solid fa-id-badge"></i> <span class="hidden sm:inline">Profile</span>
+                </button>
+                <button onclick="app.showScreen('leaderboard')" class="bg-amber-500 hover:bg-amber-400 text-indigo-950 px-3 py-1.5 rounded-xl text-sm font-bold transition flex items-center space-x-1 shadow">
+                    <i class="fa-solid fa-trophy"></i> <span class="hidden sm:inline">Ranking</span>
+                </button>
+                <button onclick="app.showScreen('settings')" class="bg-indigo-700 hover:bg-indigo-800 text-white p-2 rounded-xl text-sm transition shadow">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center items-center">
+
+        <!-- 1. HOME SCREEN -->
+        <div id="screen-home" class="screen w-full max-w-4xl text-center flex flex-col items-center space-y-6">
+            <div class="space-y-2 animate-bounce">
+                <span class="bg-amber-400 text-indigo-950 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full shadow inline-block uppercase tracking-wider">
+                    🌟 Malaysian Primary School Standard Curriculum (Revised KSSR) 🌟
+                </span>
+                <h2 class="text-4xl md:text-6xl font-fun font-bold text-indigo-900 drop-shadow-md">
+                    Year 3 Time
+                </h2>
+                <p class="text-slate-600 text-base md:text-lg max-w-xl mx-auto">
+                    Practise telling the time, reading calendars and solving problems involving durations.
+                </p>
+            </div>
+
+            <!-- Mascot Banner -->
+            <div class="relative bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl p-6 md:p-8 text-white shadow-xl w-full max-w-2xl flex items-center justify-between border-4 border-white">
+                <div class="text-left space-y-2">
+                    <h3 class="text-2xl md:text-3xl font-fun font-bold text-amber-300">Ready for the Time Challenge?</h3>
+                    <p class="text-indigo-100 text-sm md:text-base">Practise with 540 questions and earn badges as you go.</p>
+                    <div class="pt-2">
+                        <button onclick="app.showScreen('topics')" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-fun font-bold text-lg px-6 py-3 rounded-2xl shadow-lg bouncy-btn">
+                            <i class="fa-solid fa-play mr-2"></i> PLAY NOW
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden sm:flex text-6xl md:text-8xl bg-white/20 p-4 rounded-2xl backdrop-blur-sm">
+                    ⏰
+                </div>
+            </div>
+
+            <!-- Menu Grid Buttons -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-3xl pt-4">
+                <button onclick="app.showScreen('topics')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🚀</span>
+                    <span class="font-fun font-bold text-base md:text-lg">CHOOSE A TOPIC</span>
+                    <span class="text-xs text-slate-500">9 Topics</span>
+                </button>
+                <button onclick="app.showScreen('profile')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">👤</span>
+                    <span class="font-fun font-bold text-base md:text-lg">MY PROFILE</span>
+                    <span class="text-xs text-slate-500">Accounts and Statistics</span>
+                </button>
+                <button onclick="app.showScreen('progress')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">📊</span>
+                    <span class="font-fun font-bold text-base md:text-lg">PROGRESS</span>
+                    <span class="text-xs text-slate-500">Topic Progress</span>
+                </button>
+                <button onclick="app.showScreen('leaderboard')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🏆</span>
+                    <span class="font-fun font-bold text-base md:text-lg">LEADERBOARD</span>
+                    <span class="text-xs text-slate-500">Top Players</span>
+                </button>
+                <button onclick="app.showScreen('settings')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">⚙️</span>
+                    <span class="font-fun font-bold text-base md:text-lg">SETTINGS</span>
+                    <span class="text-xs text-slate-500">Sound and Time</span>
+                </button>
+                <button onclick="app.showScreen('auth')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🔑</span>
+                    <span class="font-fun font-bold text-base md:text-lg">LOG IN</span>
+                    <span class="text-xs text-slate-500">Switch Pupil Account</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. TOPICS SELECTION SCREEN -->
+        <div id="screen-topics" class="screen hidden w-full max-w-5xl space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="app.showScreen('home')" class="bg-white hover:bg-slate-100 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                </button>
+                <h2 class="text-2xl md:text-3xl font-fun font-bold text-indigo-900">Choose a Topic</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topicListContainer">
+                <!-- Topics injected dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- 3. DIFFICULTY & TIMER SELECTION MODAL / SCREEN -->
+        <div id="screen-config" class="screen hidden w-full max-w-2xl game-card p-6 md:p-8 rounded-3xl space-y-6 text-center">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('topics')" class="text-indigo-900 font-bold"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 id="configTopicTitle" class="text-2xl font-fun font-bold text-indigo-900">Telling the Time</h3>
+                <div class="w-6"></div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <label class="font-bold text-slate-700 block">Choose a Difficulty Level:</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="app.selectDifficulty('Mudah')" id="btn-diff-Mudah" class="diff-btn p-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-800 font-bold transition">🟢 Easy</button>
+                    <button onclick="app.selectDifficulty('Sederhana')" id="btn-diff-Sederhana" class="diff-btn p-3 rounded-2xl border-2 border-amber-300 bg-amber-50 text-amber-800 font-bold transition">🟡 Medium</button>
+                    <button onclick="app.selectDifficulty('Sukar')" id="btn-diff-Sukar" class="diff-btn p-3 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-800 font-bold transition">🔴 Hard</button>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <label class="font-bold text-slate-700 block">Choose a Time Limit:</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="app.selectTimer(30)" id="btn-timer-30" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">⏱️ 30 Seconds</button>
+                    <button onclick="app.selectTimer(60)" id="btn-timer-60" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">⏱️ 1 Minute</button>
+                    <button onclick="app.selectTimer(0)" id="btn-timer-0" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">♾️ No Time Limit</button>
+                </div>
+            </div>
+
+            <button onclick="app.startGameSession()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-fun font-bold text-xl py-4 rounded-2xl shadow-lg bouncy-btn">
+                <i class="fa-solid fa-gamepad mr-2"></i> START QUIZ
+            </button>
+        </div>
+
+        <!-- 4. ACTIVE GAME SCREEN -->
+        <div id="screen-game" class="screen hidden w-full max-w-3xl game-card p-4 md:p-8 rounded-3xl space-y-6">
+            <!-- HUD Bar -->
+            <div class="flex justify-between items-center bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                <div>
+                    <span id="gameHudTopic" class="text-xs font-bold text-indigo-600 uppercase tracking-wider block">Telling the Time</span>
+                    <span id="gameHudProgress" class="font-fun font-bold text-lg text-indigo-900">Question 1 / 20</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-xs font-bold text-slate-500 uppercase block">Marks</span>
+                    <span id="gameHudScore" class="font-fun font-bold text-xl text-emerald-600">0 / 100</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-bold text-slate-500 uppercase block">Time</span>
+                    <span id="gameHudTimer" class="font-fun font-bold text-xl text-rose-600"><i class="fa-solid fa-stopwatch"></i> --:--</span>
+                </div>
+            </div>
+
+            <!-- Question & Visual Container -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span id="gameHudCognitive" class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full">Cognitive level: Understanding</span>
+                    <span id="gameHudType" class="text-xs font-semibold text-slate-500">Mode: Multiple Choice</span>
+                </div>
+                
+                <div id="questionContainer" class="bg-white p-5 rounded-2xl border-2 border-indigo-100 shadow-sm text-lg md:text-xl font-medium text-slate-800 leading-relaxed">
+                    <!-- Dynamic Question Text -->
+                </div>
+
+                <!-- Visual / Diagram Container -->
+                <div id="visualContainer" class="flex justify-center items-center py-2">
+                    <!-- Dynamic Clock / Calendar / Table Visuals -->
+                </div>
+            </div>
+
+            <!-- Options / Interaction Container -->
+            <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                <!-- Dynamic Options -->
+            </div>
+
+            <!-- Feedback Modal Banner (Inline inside game) -->
+            <div id="feedbackBanner" class="hidden p-4 rounded-2xl text-center space-y-2 animate-fadeIn">
+                <!-- Injected Feedback -->
+            </div>
+        </div>
+
+        <!-- 5. GAME OVER / RESULT SCREEN -->
+        <div id="screen-result" class="screen hidden w-full max-w-xl game-card p-8 rounded-3xl text-center space-y-6">
+            <div class="text-6xl animate-bounce">🏆</div>
+            <h2 class="text-3xl font-fun font-bold text-indigo-900">Well Done! Quiz Complete</h2>
+            
+            <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 space-y-2">
+                <p class="text-slate-600">Marks Earned:</p>
+                <div id="finalScoreText" class="font-fun font-bold text-4xl text-indigo-900">100 / 100</div>
+                <p id="finalBadgeUnlocked" class="text-sm font-semibold text-amber-600 pt-2">🏅 New Badge Earned: TIME MASTER!</p>
+            </div>
+
+            <div class="flex space-x-3">
+                <button onclick="app.showScreen('topics')" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                    Choose Another Topic
+                </button>
+                <button onclick="app.restartTopic()" class="flex-1 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                    Try Again
+                </button>
+            </div>
+        </div>
+
+        <!-- 6. PROFILE SCREEN -->
+        <div id="screen-profile" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Pupil Profile</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="bg-gradient-to-r from-indigo-500 to-blue-600 p-6 rounded-2xl text-white flex items-center space-x-4 shadow">
+                <div class="text-5xl bg-white/20 p-4 rounded-2xl">👦</div>
+                <div>
+                    <h4 id="profileName" class="text-2xl font-fun font-bold">Ahmad Fikri</h4>
+                    <p class="text-indigo-200 text-sm">Year 3 Bestari Pupil • SK Seri Mutiara</p>
+                    <p class="text-xs text-amber-300 font-semibold mt-1">Total Marks: <span id="profileTotalScore">0</span></p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h5 class="font-fun font-bold text-lg text-indigo-900">My Badges and Achievements</h5>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="badgesContainer">
+                    <!-- Badges injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. PROGRESS SCREEN -->
+        <div id="screen-progress" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Learning Progress</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-4" id="progressBarsContainer">
+                <!-- Progress bars generated dynamically -->
+            </div>
+        </div>
+
+        <!-- 8. LEADERBOARD SCREEN -->
+        <div id="screen-leaderboard" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">🏆 Time Challenge Leaderboard</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-3" id="leaderboardList">
+                <!-- Leaderboard items -->
+            </div>
+        </div>
+
+        <!-- 9. SETTINGS SCREEN -->
+        <div id="screen-settings" class="screen hidden w-full max-w-xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Back</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Game Settings</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <div class="flex justify-between items-center bg-white p-4 rounded-xl border">
+                    <span class="font-semibold text-slate-700">Sound Effects</span>
+                    <input type="checkbox" id="settingSound" checked class="w-6 h-6 accent-indigo-600 rounded">
+                </div>
+                <div class="flex justify-between items-center bg-white p-4 rounded-xl border">
+                    <span class="font-semibold text-slate-700">Confetti Effects</span>
+                    <input type="checkbox" id="settingConfetti" checked class="w-6 h-6 accent-indigo-600 rounded">
+                </div>
+            </div>
+
+            <button onclick="app.saveSettings()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                Save Settings
+            </button>
+        </div>
+
+        <!-- 10. AUTH / MULTI-USER LOGIN SCREEN -->
+        <div id="screen-auth" class="screen hidden w-full max-w-xl game-card p-6 md:p-8 rounded-3xl space-y-6 text-center">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="text-indigo-900 font-bold"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Log In or Register</h3>
+                <div class="w-6"></div>
+            </div>
+
+            <p class="text-slate-600 text-sm">Select an existing pupil account or register to save your progress.</p>
+
+            <div class="space-y-3 text-left">
+                <label class="font-bold text-slate-700 block text-sm">Pupil’s Name:</label>
+                <input type="text" id="authUserNameInput" placeholder="e.g. Siti Aminah" class="w-full p-4 rounded-xl border-2 border-indigo-200 focus:outline-none focus:border-indigo-600 font-medium">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="app.loginUser()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-xl shadow bouncy-btn">
+                    Log In and Start
+                </button>
+                <button onclick="app.switchUserList()" class="bg-slate-200 hover:bg-slate-300 text-indigo-900 font-fun font-bold py-3 rounded-xl shadow bouncy-btn">
+                    Choose Another Account
+                </button>
+            </div>
+
+            <div id="userListContainer" class="space-y-2 pt-2 border-t text-left">
+                <!-- Existing users list -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const TOPICS_DATA = [
+            { id: 'rekod_waktu', name: 'Telling the Time', icon: '🕐', desc: 'Read analogue clocks, digital clocks and timetables.' },
+            { id: 'kenal_kalendar', name: 'Reading Calendars', icon: '📅', desc: 'Read days, dates and months in the calendar.' },
+            { id: 'perkaitan_masa', name: 'Units of Time', icon: '⏱️', desc: 'Convert between units of time.' },
+            { id: 'tambah_masa', name: 'Adding Time', icon: '➕', desc: 'Add durations and regroup where needed.' },
+            { id: 'tolak_masa', name: 'Subtracting Time', icon: '➖', desc: 'Subtract durations and regroup where needed.' },
+            { id: 'tambah_tolak', name: 'Adding and Subtracting Time', icon: '➕➖', desc: 'Solve problems that involve adding and subtracting durations.' },
+            { id: 'darab_masa', name: 'Multiplying Time', icon: '✖️', desc: 'Multiply durations by a one-digit number.' },
+            { id: 'bahagi_masa', name: 'Dividing Time', icon: '➗', desc: 'Divide durations by a one-digit number.' },
+            { id: 'penyelesaian_masalah', name: 'Problem Solving', icon: '🧠', desc: 'Solve everyday problems involving time.' }
+        ];
+
+        const BADGES_DATA = [
+            { id: 'MASTER_MASA', name: 'TIME MASTER', icon: '⏰', desc: 'Complete Telling the Time' },
+            { id: 'HERO_KALENDAR', name: 'CALENDAR HERO', icon: '📅', desc: 'Complete Reading Calendars' },
+            { id: 'PAKAR_JAM', name: 'TIME EXPERT', icon: '⏱️', desc: 'Complete Units of Time' },
+            { id: 'JUARA_DARAB', name: 'MULTIPLICATION CHAMPION', icon: '✖️', desc: 'Complete Multiplying Time' },
+            { id: 'JUARA_BAHAGI', name: 'DIVISION CHAMPION', icon: '➗', desc: 'Complete Dividing Time' },
+            { id: 'MATH_STAR', name: 'MATH STAR', icon: '🌟', desc: 'Earn 500 marks in total' },
+            { id: 'TIME_CHAMPION', name: 'TIME CHAMPION', icon: '🏆', desc: 'Answer 20 questions correctly in a row' }
+        ];
+
+        // Comprehensive Question Bank Generator (Generating authentic structured questions for all 9 topics x 3 difficulties x 20 questions = 540 questions)
+        class QuestionBank {
+            static generateAll() {
+                const bank = {};
+                TOPICS_DATA.forEach(topic => {
+                    bank[topic.id] = { Mudah: [], Sederhana: [], Sukar: [] };
+                    ['Mudah', 'Sederhana', 'Sukar'].forEach(diff => {
+                        for (let i = 1; i <= 20; i++) {
+                            const q = this.createQuestion(topic.id, diff, i);
+                        for (let j = q.options.length - 1; j > 0; j--) {
+                            const k = Math.floor(Math.random() * (j + 1));
+                            [q.options[j], q.options[k]] = [q.options[k], q.options[j]];
+                        }
+                        const singularise = text => text.replace(/\b1 (seconds|minutes|hours|days|weeks|months|years)\b/g, (_, unit) => '1 ' + unit.slice(0, -1));
+                        q.options = q.options.map(singularise);
+                        q.correctAnswer = singularise(q.correctAnswer);
+                        q.question = singularise(q.question);
+                        q.explanation = singularise(q.explanation);
+                        bank[topic.id][diff].push(q);
+                        }
+                    });
+                });
+                return bank;
+            }
+
+            static createQuestion(topicId, diff, index) {
+                const difficultyCode = { Mudah: "E", Sederhana: "M", Sukar: "H" };
+                const idStr = `${topicId.toUpperCase()}-${difficultyCode[diff]}-${String(index).padStart(3, '0')}`;
+                
+                // Context variations to avoid duplicates
+                const contexts = ['studying', 'playing', 'running', 'reading', 'painting', 'cooking', 'cycling', 'drawing', 'writing', 'gardening', 'dancing', 'baking', 'tidying up', 'practising piano', 'swimming', 'training', 'rehearsing', 'sewing', 'shopping', 'walking'];
+                const ctx = contexts[(index - 1) % contexts.length];
+
+                switch(topicId) {
+                    case 'rekod_waktu':
+                        return this.getRekodWaktuQuestion(diff, index, idStr, ctx);
+                    case 'kenal_kalendar':
+                        return this.getKenalKalendarQuestion(diff, index, idStr, ctx);
+                    case 'perkaitan_masa':
+                        return this.getPerkaitanMasaRefined(diff, index, idStr, ctx);
+                    case 'tambah_masa':
+                        return this.ambahMasaQuestion(diff, index, idStr, ctx);
+                    case 'tolak_masa':
+                        return this.tolakMasaQuestion(diff, index, idStr, ctx);
+                    case 'tambah_tolak':
+                        return this.getTambahTolakMasaRefined(diff, index, idStr, ctx);
+                    case 'darab_masa':
+                        return this.darabMasaQuestion(diff, index, idStr, ctx);
+                    case 'bahagi_masa':
+                        return this.bahagiMasaQuestion(diff, index, idStr, ctx);
+                    case 'penyelesaian_masalah':
+                        return this.getPenyelesaianMasalahRefined(diff, index, idStr, ctx);
+                    default:
+                        return this.getRekodWaktuQuestion(diff, index, idStr, ctx);
+                }
+            }
+
+            static getRekodWaktuQuestion(diff, index, idStr, ctx) {
+                if (diff === 'Mudah') {
+                    const hours = (index % 11) + 1;
+                    return {
+                        id: idStr, topic: 'Telling the Time', difficulty: 'Mudah', cognitiveLevel: 'Remembering', gameType: 'Multiple Choice',
+                        question: `In the morning, a clock’s hour hand is on ${hours} and its minute hand is on 12. What time does it show?`,
+                        visual: `<div class="bg-indigo-900 text-white p-4 rounded-2xl text-center font-bold text-2xl shadow"><svg class="mx-auto" width="90" height="90" viewBox="0 0 100 100" aria-hidden="true">
+                                  <circle cx="50" cy="50" r="47" fill="#fff"/>
+                                  ${Array.from({ length: 12 }, (_, i) => {
+                                      const angle = i * Math.PI / 6;
+                                      return `<text x="${50 + 37 * Math.sin(angle)}" y="${54 - 37 * Math.cos(angle)}" text-anchor="middle" font-size="11" fill="#312e81">${i || 12}</text>`;
+                                  }).join('')}
+                                  <line x1="50" y1="50" x2="50" y2="29" transform="rotate(${hours * 30} 50 50)" stroke="#312e81" stroke-width="5" stroke-linecap="round"/>
+                                  <line x1="50" y1="50" x2="50" y2="20" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+                                  <circle cx="50" cy="50" r="4" fill="#312e81"/>
+                                </svg></div>`,
+                        options: [`${hours}:00 am`, `${hours}:30 am`, `${(hours % 11) + 1}:00 am`, `${hours}:15 am`],
+                        correctAnswer: `${hours}:00 am`,
+                        explanation: `When the minute hand points to 12, the time is exactly ${hours} o’clock.`,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    const duration = 10 + index * 2;
+                    const time = minute => `3:${String(minute).padStart(2, '0')} pm`;
+                    return {
+                        id: idStr, topic: 'Telling the Time', difficulty: diff, cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                        question: `Ahmad starts ${ctx} at 3:00 pm and finishes ${duration} minutes later. What time does he finish?`,
+                        visual: `<div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-indigo-900 font-semibold">Start: 3:00 pm | Duration: ${duration} minutes</div>`,
+                        options: [time(duration), time(duration - 5), time(duration + 5), time(duration + 8)],
+                        correctAnswer: time(duration),
+                        explanation: `3:00 pm plus ${duration} minutes is ${time(duration)}.`,
+                        marks: 5
+                    };
+                } else {
+                    const duration = 45 + index;
+                    const time = minute => `9:${String(minute).padStart(2, '0')} am`;
+                    return {
+                        id: idStr, topic: 'Telling the Time', difficulty: diff, cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                        question: `A bus sets off at 8:15 am. The journey takes ${duration} minutes. What time does it arrive?`,
+                        visual: `<div class="bg-slate-900 text-cyan-400 p-4 rounded-xl font-mono text-xl">Bus Timetable</div>`,
+                        options: [time(index), time(index + 1), time(index + 10), '8:55 am'],
+                        correctAnswer: time(index),
+                        explanation: `It takes 45 minutes to reach 9:00 am. Add the remaining ${index} minutes to get ${time(index)}.`,
+                        marks: 5
+                    };
+                }
+            }
+
+            static getKenalKalendarQuestion(diff, index, idStr, ctx) {
+                // Refined, diverse, highly accurate Masihi Calendar questions for Tahun 3 KSSR
+                const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                const monthsOfYear = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                
+                if (diff === 'Mudah') {
+                    const dayIndex = index % 7;
+                    const currentDay = daysOfWeek[dayIndex];
+                    const nextDay = daysOfWeek[(dayIndex + 1) % 7];
+                    const prevDay = daysOfWeek[(dayIndex + 6) % 7];
+                    
+                    const questionTypes = [
+                        {
+                            q: `Today is ${currentDay}. What day is tomorrow?`,
+                            ans: nextDay,
+                            opts: [nextDay, prevDay, daysOfWeek[(dayIndex + 2) % 7], currentDay],
+                            exp: `${nextDay} comes after ${currentDay}.`
+                        },
+                        {
+                            q: `Yesterday was ${prevDay}. What day is it today?`,
+                            ans: currentDay,
+                            opts: [currentDay, prevDay, nextDay, daysOfWeek[(dayIndex + 3) % 7]],
+                            exp: `${currentDay} comes after ${prevDay}.`
+                        },
+                        {
+                            q: `Which of these is part of the Saturday–Sunday weekend?`,
+                            ans: index % 2 === 0 ? 'Saturday' : 'Sunday',
+                            opts: [index % 2 === 0 ? 'Saturday' : 'Sunday', 'Monday', 'Wednesday', 'Thursday'],
+                            exp: `Saturday and Sunday are both part of a Saturday–Sunday weekend.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Reading Calendars', difficulty: 'Mudah', cognitiveLevel: 'Remembering', gameType: 'Multiple Choice',
+                        question: qt.q,
+                        visual: `<div class="bg-amber-100 text-amber-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-days text-2xl"></i><span>Days of the Week</span></div>`,
+                        options: qt.opts,
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    const monthIdx = index % 12;
+                    const currentMonth = monthsOfYear[monthIdx];
+                    const nextMonth = monthsOfYear[(monthIdx + 1) % 12];
+                    const prevMonth = monthsOfYear[(monthIdx + 11) % 12];
+
+                    const questionTypes = [
+                        {
+                            q: `Which month comes after ${currentMonth}?`,
+                            ans: nextMonth,
+                            opts: [nextMonth, prevMonth, monthsOfYear[(monthIdx + 2) % 12], currentMonth],
+                            exp: `${nextMonth} comes after ${currentMonth}.`
+                        },
+                        {
+                            q: `Which month comes before ${currentMonth}?`,
+                            ans: prevMonth,
+                            opts: [prevMonth, nextMonth, monthsOfYear[(monthIdx + 3) % 12], currentMonth],
+                            exp: `${prevMonth} comes before ${currentMonth}.`
+                        },
+                        {
+                            q: `How many days are there in February in a common year?`,
+                            ans: '28 days',
+                            opts: ['28 days', '29 days', '30 days', '31 days'],
+                            exp: `February has 28 days in a common year and 29 days in a leap year.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Reading Calendars', difficulty: 'Sederhana', cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                        question: qt.q,
+                        visual: `<div class="bg-blue-100 text-blue-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar text-2xl"></i><span>Months of the Year</span></div>`,
+                        options: qt.opts,
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                } else {
+                    const baseDate = (index % 20) + 1;
+                    const dayName = daysOfWeek[index % 7];
+                    const longMonths = ["January", "March", "May", "July", "August", "October", "December"];
+                    const longMonth = longMonths[index % longMonths.length];
+                    const futureDate = baseDate + 7;
+                    
+
+                    const questionTypes = [
+                        {
+                            q: `In ${monthsOfYear[index % 12]}, day ${baseDate} is a ${dayName}. What day of the week is day ${futureDate} of the same month?`,
+                            ans: dayName,
+                            opts: [dayName, daysOfWeek[(index + 1) % 7], daysOfWeek[(index + 2) % 7], daysOfWeek[(index + 5) % 7]],
+                            exp: `Seven days make one week, so both dates fall on a ${dayName}.`
+                        },
+                        {
+                            q: `How many days are there in ${longMonth}?`,
+                            ans: '31 days',
+                            opts: ['31 days', '30 days', '28 days', '29 days'],
+                            exp: `January, March, May, July, August, October and December each have 31 days.`
+                        },
+                        {
+                            q: `Ahmad starts camp on 4 ${monthsOfYear[index % 12]}. Which day of the month is two weeks after the start of camp?`,
+                            ans: `${4 + 14}`,
+                            opts: [`${4 + 14}`, `${4 + 7}`, `${4 + 10}`, `${4 + 21}`],
+                            exp: `Two weeks is 14 days. Counting 14 days after the 4th gives the 18th.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Reading Calendars', difficulty: 'Sukar', cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                        question: qt.q,
+                        visual: `<div class="bg-emerald-100 text-emerald-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-check text-2xl"></i><span>Reading a Monthly Calendar</span></div>`,
+                        options: qt.opts,
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static getPerkaitanMasaRefined(diff, index, idStr, ctx) {
+                // Fully refined, distinct, highly rigorous Topic 3 (Units of Time) questions
+                if (diff === 'Mudah') {
+                    // Week & Day combinations and alternate unit relations
+                    const weekMultipliers = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+                    const w = weekMultipliers[index % weekMultipliers.length];
+                    const daysTotal = w * 7;
+                    const extraDays = 1 + (index % 4);
+                    const totalDaysWithExtra = daysTotal + extraDays;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `Siti attends a camp for ${w} weeks. How many days does the camp last?`,
+                            ans: `${daysTotal} days`,
+                            opts: [`${daysTotal} days`, `${daysTotal + 7} days`, `${daysTotal - 7 > 0 ? daysTotal - 7 : daysTotal + 5} days`, `${daysTotal + 3} days`],
+                            exp: `One week is 7 days. ${w} × 7 = ${daysTotal} days.`
+                        },
+                        {
+                            q: `A school project lasts ${daysTotal} days. How many weeks is that?`,
+                            ans: `${w} weeks`,
+                            opts: [`${w} weeks`, `${w + 1} weeks`, `${w > 1 ? w - 1 : 2} weeks`, `${w + 2} weeks`],
+                            exp: `Divide ${daysTotal} by 7 to get ${w} weeks.`
+                        },
+                        {
+                            q: `A child visits their grandfather for ${w} weeks and ${extraDays} days. How many days is that altogether?`,
+                            ans: `${totalDaysWithExtra} days`,
+                            opts: [`${totalDaysWithExtra} days`, `${daysTotal} days`, `${totalDaysWithExtra + 3} days`, `${totalDaysWithExtra + 2} days`],
+                            exp: `${w} weeks is ${daysTotal} days. Add ${extraDays} to get ${totalDaysWithExtra} days.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Units of Time', difficulty: 'Mudah', cognitiveLevel: 'Remembering', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-indigo-100 text-indigo-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-week text-2xl"></i><span>Weeks and Days</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    // Minute & Second conversions
+                    const minValues = [2, 3, 4, 5, 6, 8, 10, 12, 15];
+                    const m = minValues[(index * 2) % minValues.length];
+                    const secondsTotal = m * 60;
+                    const extraSecs = 5 + (index * 10) % 50;
+                    const totalSecsWithExtra = secondsTotal + extraSecs;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `A science activity lasts ${m} minutes. How many seconds is that?`,
+                            ans: `${secondsTotal} seconds`,
+                            opts: [`${secondsTotal} seconds`, `${secondsTotal + 60} seconds`, `${secondsTotal - 30 > 0 ? secondsTotal - 30 : secondsTotal + 30} seconds`, `${secondsTotal + 120} seconds`],
+                            exp: `One minute is 60 seconds. ${m} × 60 = ${secondsTotal} seconds.`
+                        },
+                        {
+                            q: `A running event takes ${secondsTotal} seconds. How many minutes is that?`,
+                            ans: `${m} minutes`,
+                            opts: [`${m} minutes`, `${m + 1} minutes`, `${m > 1 ? m - 1 : m + 2} minutes`, `${m + 2} minutes`],
+                            exp: `Divide ${secondsTotal} by 60 to get ${m} minutes.`
+                        },
+                        {
+                            q: `A choir sings for ${m} minutes and ${extraSecs} seconds. How many seconds is that altogether?`,
+                            ans: `${totalSecsWithExtra} seconds`,
+                            opts: [`${totalSecsWithExtra} seconds`, `${secondsTotal} seconds`, `${totalSecsWithExtra + 15} seconds`, `${totalSecsWithExtra + 10} seconds`],
+                            exp: `${m} minutes is ${secondsTotal} seconds. Add ${extraSecs} to get ${totalSecsWithExtra} seconds.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Units of Time', difficulty: 'Sederhana', cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-blue-100 text-blue-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-stopwatch text-2xl"></i><span>Minutes and Seconds</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else {
+                    // Complex conversions (Hours & Minutes, Years & Months)
+                    const hourValues = [2, 3, 4, 5];
+                    const h = hourValues[index % hourValues.length];
+                    const minsInHours = h * 60;
+                    const extraMins = 15 + (index % 35);
+                    const totalMinsCombined = minsInHours + extraMins;
+                    
+                    const yearsVal = 2 + (index % 3);
+                    const monthsExtra = 3 + (index % 8);
+                    const totalMonthsCombined = (yearsVal * 12) + monthsExtra;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `A team trains for ${h} hours and ${extraMins} minutes. How many minutes is that altogether?`,
+                            ans: `${totalMinsCombined} minutes`,
+                            opts: [`${totalMinsCombined} minutes`, `${minsInHours} minutes`, `${totalMinsCombined + 15} minutes`, `${totalMinsCombined + 20} minutes`],
+                            exp: `${h} hours is ${minsInHours} minutes. Add ${extraMins} to get ${totalMinsCombined} minutes.`
+                        },
+                        {
+                            q: `Building a model takes ${totalMinsCombined} minutes. Express this duration in hours and minutes.`,
+                            ans: `${h} hours ${extraMins} minutes`,
+                            opts: [`${h} hours ${extraMins} minutes`, `${h + 1} hours ${extraMins} minutes`, `${h} hours ${extraMins + 10} minutes`, `${h - 1 > 0 ? h - 1 : 1} hours ${extraMins} minutes`],
+                            exp: `${totalMinsCombined} minutes contains ${h} full hours with ${extraMins} minutes left.`
+                        },
+                        {
+                            q: `A programme runs for ${yearsVal} years and ${monthsExtra} months. How many months is that altogether?`,
+                            ans: `${totalMonthsCombined} months`,
+                            opts: [`${totalMonthsCombined} months`, `${yearsVal * 12} months`, `${totalMonthsCombined + 3} months`, `${totalMonthsCombined + 2} months`],
+                            exp: `${yearsVal} years is ${yearsVal * 12} months. Add ${monthsExtra} to get ${totalMonthsCombined} months.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Units of Time', difficulty: 'Sukar', cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-emerald-100 text-emerald-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-2xl"></i><span>Converting Units of Time</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static ambahMasaQuestion(diff, index, idStr, ctx) {
+                const m1 = 20 + (index % 30);
+                const m2 = 15 + (index % 25);
+                const total = m1 + m2;
+                const h = Math.floor(total / 60);
+                const m = total % 60;
+                const ansStr = h > 0 ? `${h} hours ${m} minutes` : `${total} minutes`;
+                return {
+                    id: idStr, topic: 'Adding Time', difficulty: diff, cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                    question: `Find the total time: ${m1} minutes + ${m2} minutes.`,
+                    visual: `<div class="bg-amber-50 border p-4 rounded-xl font-mono text-lg">${m1} minutes + ${m2} minutes</div>`,
+                    options: [ansStr, `${total + 10} minutes`, `${total - 5} minutes`, `${total + 15} minutes`],
+                    correctAnswer: ansStr,
+                    explanation: `${m1} + ${m2} = ${total} minutes.`,
+                    marks: 5
+                };
+            }
+
+            static tolakMasaQuestion(diff, index, idStr, ctx) {
+                const m1 = 50 + (index % 20);
+                const m2 = 10 + (index % 15);
+                const total = m1 - m2;
+                return {
+                    id: idStr, topic: 'Subtracting Time', difficulty: diff, cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                    question: `A session lasts ${m1} minutes. It is shortened by ${m2} minutes. How long is the session now?`,
+                    visual: `<div class="bg-rose-50 border p-4 rounded-xl font-mono text-lg">${m1} minutes - ${m2} minutes</div>`,
+                    options: [`${total} minutes`, `${total + 5} minutes`, `${total - 10} minutes`, `${total + 10} minutes`],
+                    correctAnswer: `${total} minutes`,
+                    explanation: `${m1} − ${m2} = ${total} minutes.`,
+                    marks: 5
+                };
+            }
+
+            static getTambahTolakMasaRefined(diff, index, idStr, ctx) {
+                // Completely refined Topic 6 (Adding and Subtracting Time) with strictly realistic numbers & logical real-life Year 3 KSSR contexts
+                if (diff === 'Mudah') {
+                    // Single unit mixed operations (Hours or Minutes or Seconds) with strictly logical time values
+                    const val1 = 20 + (index * 2); // 20, 22, 24, 26, 28... minutes
+                    const val2 = 10 + (index % 5);  // 10, 11, 12, 13, 14... minutes
+                    const val3 = 5 + (index % 4);   // 5, 6, 7, 8... minutes
+
+                    const questionVariants = [
+                        {
+                            q: `Siti plans to read for ${val1} minutes in the morning and ${val2} minutes in the afternoon. She stops ${val3} minutes early in the afternoon. How long does she read altogether?`,
+                            ans: `${val1 + val2 - val3} minutes`,
+                            opts: [`${val1 + val2 - val3} minutes`, `${val1 + val2 + val3} minutes`, `${val1 + val2} minutes`, `${val1 - val3} minutes`],
+                            exp: `Add ${val1} and ${val2}, then subtract ${val3} to get ${val1 + val2 - val3} minutes.`
+                        },
+                        {
+                            q: `A video clip of a race lasts ${val1 + val3} seconds. An editor cuts ${val3} seconds and adds ${val2} seconds of new footage. How long is the edited clip?`,
+                            ans: `${val1 + val2} seconds`,
+                            opts: [`${val1 + val2} seconds`, `${val1 + val2 + val3} seconds`, `${val1 + val3} seconds`, `${val1 + val2 - val3} seconds`],
+                            exp: `Subtract ${val3} from ${val1 + val3}, then add ${val2} to get ${val1 + val2} seconds.`
+                        },
+                        {
+                            q: `A bus journey is scheduled for two stages of ${val1} minutes and ${val2} minutes. It finishes ${val3} minutes early. What is the actual journey time?`,
+                            ans: `${val1 + val2 - val3} minutes`,
+                            opts: [`${val1 + val2 - val3} minutes`, `${val1 + val2 + val3} minutes`, `${val1 + val2} minutes`, `${val1 - val3} minutes`],
+                            exp: `Add ${val1} and ${val2}, then subtract ${val3} to get ${val1 + val2 - val3} minutes.`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Adding and Subtracting Time', difficulty: 'Mudah', cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-blue-50 border border-blue-200 p-4 rounded-xl text-blue-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-calculator text-xl text-blue-600"></i><span>Adding and Subtracting Durations</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    // Logically grouped values with smooth regrouping into hours and minutes
+                    const minsInitial = 25 + (index % 15); // 25 to 39 mins
+                    const minsAdded = 35 + (index % 15);   // 35 to 49 mins
+                    const minsSubtracted = 10 + (index % 10); // 10 to 19 mins
+
+                    const totalMins = (minsInitial + minsAdded) - minsSubtracted;
+                    const resultHours = Math.floor(totalMins / 60);
+                    const resultMins = totalMins % 60;
+                    const formattedAns = resultHours > 0 ? `${resultHours} hours ${resultMins} minutes` : `${totalMins} minutes`;
+
+                    const questionVariants = [
+                        {
+                            q: `A school sports session has two scheduled parts of ${minsInitial} minutes and ${minsAdded} minutes, including a break of ${minsSubtracted} minutes. How long do pupils spend doing sport?`,
+                            ans: formattedAns,
+                            opts: [formattedAns, `${resultHours + 1} hours ${resultMins} minutes`, `${resultHours} hours ${resultMins + 10} minutes`, `${totalMins + 15} minutes`],
+                            exp: `Add ${minsInitial} and ${minsAdded}, then subtract ${minsSubtracted} to get ${totalMins} minutes (${formattedAns}).`
+                        },
+                        {
+                            q: `A main course and dessert take ${minsInitial} minutes and ${minsAdded} minutes to make, respectively. Using an appliance saves ${minsSubtracted} minutes in total. What is the new total preparation time?`,
+                            ans: formattedAns,
+                            opts: [formattedAns, `${resultHours} hours ${resultMins + 5} minutes`, `${totalMins + 10} minutes`, `${resultHours > 0 ? resultHours - 1 : 0} hours ${resultMins + 15} minutes`],
+                            exp: `Add ${minsInitial} and ${minsAdded}, then subtract ${minsSubtracted} to get ${totalMins} minutes (${formattedAns}).`
+                        },
+                        {
+                            q: `The first scene lasts ${minsInitial} seconds and the second lasts ${minsAdded} seconds. An editor cuts ${minsSubtracted} seconds. What is the new video length in minutes and seconds?`,
+                            ans: `${Math.floor(totalMins/60)} minutes ${totalMins % 60} seconds`,
+                            opts: [`${Math.floor(totalMins/60)} minutes ${totalMins % 60} seconds`, `${totalMins} minutes`, `${Math.floor(totalMins/60) + 1} minutes ${totalMins % 60} seconds`, `${totalMins - 5} seconds`],
+                            exp: `Add ${minsInitial} and ${minsAdded}, then subtract ${minsSubtracted} to get ${totalMins} seconds. This is ${Math.floor(totalMins/60)} minutes and ${totalMins % 60} seconds.`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Adding and Subtracting Time', difficulty: 'Sederhana', cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-indigo-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-xl text-indigo-600"></i><span>Regrouping Units of Time</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else {
+                    // Realistic multi-unit hour & minute story problems
+                    const h1 = 1; 
+                    const m1 = 15 + (index % 15); // 15 to 29 mins
+                    const h2 = 1; 
+                    const m2 = 20 + (index % 20); // 20 to 39 mins
+                    const m3 = 10 + (index % 15); // 10 to 24 mins to subtract
+
+                    const totalMinsStep1 = (h1 * 60 + m1) + (h2 * 60 + m2);
+                    const finalMins = totalMinsStep1 - m3;
+                    const finalH = Math.floor(finalMins / 60);
+                    const finalM = finalMins % 60;
+                    const correctAnsStr = `${finalH} hours ${finalM} minutes`;
+
+                    const questionVariants = [
+                        {
+                            q: `A class visit is planned for ${h1} hours ${m1} minutes at a museum and ${h2} hours ${m2} minutes at a science park. The museum visit is shortened by ${m3} minutes. What is the new total duration?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH + 1} hours ${finalM} minutes`, `${finalH} hours ${finalM + 10} minutes`, `${finalH - 1 > 0 ? finalH - 1 : 1} hours ${finalM + 5} minutes`],
+                            exp: `Add the two planned durations and subtract ${m3} minutes to get ${correctAnsStr}.`
+                        },
+                        {
+                            q: `Faizal plans to study mathematics for ${h1} hours ${m1} minutes and science for ${h2} hours ${m2} minutes. He cuts ${m3} minutes from his total study time. How long does he study?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH} hours ${finalM + 15} minutes`, `${finalH + 1} hours ${finalM} minutes`, `${finalH} hours ${finalM - 5 > 0 ? finalM - 5 : finalM + 5} minutes`],
+                            exp: `Add the planned study times and subtract ${m3} minutes to get ${correctAnsStr}.`
+                        },
+                        {
+                            q: `Two flights are scheduled for ${h1} hours ${m1} minutes and ${h2} hours ${m2} minutes. Their combined flying time is ${m3} minutes shorter than scheduled. What is the actual total flying time?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH + 1} hours ${finalM + 5} minutes`, `${finalH} hours ${finalM + 20} minutes`, `${finalH + 2} hours ${finalM} minutes`],
+                            exp: `Add both scheduled flying times and subtract ${m3} minutes to get ${correctAnsStr}.`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Adding and Subtracting Time', difficulty: 'Sukar', cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                        question: selected.q,
+                        visual: `<div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-layer-group text-xl text-emerald-600"></i><span>Adding and Subtracting Hours and Minutes</span></div>`,
+                        options: selected.opts,
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static darabMasaQuestion(diff, index, idStr, ctx) {
+                const baseMins = 10 + (index % 15);
+                const factor = 2 + (index % 4); // 2 to 5
+                const totalMins = baseMins * factor;
+                const h = Math.floor(totalMins / 60);
+                const m = totalMins % 60;
+                const ansStr = h > 0 ? `${h} hours ${m} minutes` : `${totalMins} minutes`;
+
+                return {
+                    id: idStr, topic: 'Multiplying Time', difficulty: diff, cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                    question: `One practice session lasts ${baseMins} minutes. How long do ${factor} sessions of the same length take altogether?`,
+                    visual: `<div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-indigo-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-xmark text-xl text-indigo-600"></i><span>${baseMins} minutes × ${factor}</span></div>`,
+                    options: [ansStr, `${totalMins + 10} minutes`, `${totalMins - 5} minutes`, `${totalMins + 15} minutes`].sort(() => Math.random() - 0.5),
+                    correctAnswer: ansStr,
+                    explanation: `${baseMins} × ${factor} = ${totalMins} minutes.`,
+                    marks: 5
+                };
+            }
+
+            static bahagiMasaQuestion(diff, index, idStr, ctx) {
+                const divisor = 2 + (index % 4); // 2 to 5
+                const quotient = 10 + (index % 12);
+                const totalMins = quotient * divisor;
+
+                return {
+                    id: idStr, topic: 'Dividing Time', difficulty: diff, cognitiveLevel: 'Understanding', gameType: 'Multiple Choice',
+                    question: `A total of ${totalMins} minutes is divided equally among ${divisor} sessions. How long is each session?`,
+                    visual: `<div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-divide text-xl text-amber-600"></i><span>${totalMins} minutes ÷ ${divisor}</span></div>`,
+                    options: [`${quotient} minutes`, `${quotient + 2} minutes`, `${quotient - 2} minutes`, `${quotient + 5} minutes`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `${quotient} minutes`,
+                    explanation: `${totalMins} ÷ ${divisor} = ${quotient} minutes.`,
+                    marks: 5
+                };
+            }
+
+            static getPenyelesaianMasalahRefined(diff, index, idStr, ctx) {
+                const levelOffset = diff === "Mudah" ? 0 : diff === "Sederhana" ? 20 : 40;
+                const duration = 15 + levelOffset + index;
+                const startHour = 8 + (index % 4);
+                const endHour = startHour + Math.floor((30 + duration) / 60);
+                const endMin = (30 + duration) % 60;
+                const formatTime = (hour, minute) => `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`;
+                const wrongHour = endHour === startHour ? endHour - 1 : startHour;
+
+                return {
+                    id: idStr, topic: 'Problem Solving', difficulty: diff, cognitiveLevel: 'Applying', gameType: 'Multiple Choice',
+                    question: `Pupils start an activity at ${startHour}:30 am. It lasts ${duration} minutes. What time does it finish?`,
+                    visual: `<div class="bg-purple-50 border border-purple-200 p-4 rounded-xl text-purple-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-brain text-xl text-purple-600"></i><span>Start: ${startHour}:30 am | Duration: ${duration} minutes</span></div>`,
+                    options: [formatTime(endHour, endMin), formatTime(endHour, (endMin + 15) % 60), formatTime(wrongHour, endMin), formatTime(endHour + 1, endMin)].sort(() => Math.random() - 0.5),
+                    correctAnswer: formatTime(endHour, endMin),
+                    explanation: `Add ${duration} minutes to ${startHour}:30 am to get ${formatTime(endHour, endMin)}.`,
+                    marks: 5
+                };
+            }
+        }
+
+        // Main Application Controller
+        class MathKidsApp {
+            constructor() {
+                this.currentUser = 'Ahmad Fikri';
+                this.users = JSON.parse(schoolStorage.getItem('mk_users')) || {
+                    'Ahmad Fikri': { totalScore: 0, progress: {}, badges: ['MATH_STAR'] }
+                };
+                this.questionBank = QuestionBank.generateAll();
+                this.selectedTopic = 'rekod_waktu';
+                this.selectedDifficulty = 'Mudah';
+                this.selectedTimer = 30; // seconds
+                
+                this.activeSession = {
+                    questions: [],
+                    currentIndex: 0,
+                    score: 0,
+                    timer: null,
+                    timeLeft: 0
+                };
+
+                this.settings = {
+                    sound: true,
+                    confetti: true
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.renderTopicCards();
+                this.renderUserBadges();
+                this.renderProgressBars();
+                this.renderLeaderboard();
+                this.renderUserList();
+                this.updateHeaderUser();
+            }
+
+            updateHeaderUser() {
+                document.getElementById('headerUserName').innerText = this.currentUser;
+                document.getElementById('profileName').innerText = this.currentUser;
+                const userObj = this.users[this.currentUser] || { totalScore: 0 };
+                document.getElementById('profileTotalScore').innerText = userObj.totalScore || 0;
+            }
+
+            showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+                const target = document.getElementById(`screen-${screenId}`);
+                if (target) {
+                    target.classList.remove('hidden');
+                }
+            }
+
+            renderTopicCards() {
+                const container = document.getElementById('topicListContainer');
+                container.innerHTML = TOPICS_DATA.map(t => `
+                    <div onclick="app.openTopicConfig('${t.id}')" class="game-card p-5 rounded-2xl flex flex-col justify-between cursor-pointer bouncy-btn group">
+                        <div>
+                            <div class="text-4xl mb-2 group-hover:scale-110 transition">${t.icon}</div>
+                            <h4 class="font-fun font-bold text-lg text-indigo-900">${t.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${t.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t flex justify-between items-center">
+                            <span class="text-xs font-bold text-indigo-600">20 Questions × 3 Levels</span>
+                            <span class="bg-amber-400 text-indigo-950 px-3 py-1 rounded-full text-xs font-bold">Main Now</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            openTopicConfig(topicId) {
+                this.selectedTopic = topicId;
+                const tObj = TOPICS_DATA.find(t => t.id === topicId);
+                document.getElementById('configTopicTitle').innerText = `${tObj.icon} ${tObj.name}`;
+                this.selectDifficulty('Mudah');
+                this.selectTimer(30);
+                this.showScreen('config');
+            }
+
+            selectDifficulty(diff) {
+                this.selectedDifficulty = diff;
+                document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-400'));
+                const target = document.getElementById(`btn-diff-${diff}`);
+                if (target) target.classList.add('ring-4', 'ring-indigo-400');
+            }
+
+            selectTimer(seconds) {
+                this.selectedTimer = seconds;
+                document.querySelectorAll('.timer-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-400'));
+                const target = document.getElementById(`btn-timer-${seconds}`);
+                if (target) target.classList.add('ring-4', 'ring-indigo-400');
+            }
+
+            startGameSession() {
+                const list = this.questionBank[this.selectedTopic][this.selectedDifficulty] || [];
+                // Shuffle questions for randomized experience
+                const shuffled = [...list].sort(() => Math.random() - 0.5);
+
+                this.activeSession = {
+                    questions: shuffled,
+                    currentIndex: 0,
+                    score: 0,
+                    timer: null,
+                    timeLeft: this.selectedTimer
+                };
+
+                const tObj = TOPICS_DATA.find(t => t.id === this.selectedTopic);
+                document.getElementById('gameHudTopic').innerText = tObj.name;
+                this.showScreen('game');
+                this.loadCurrentQuestion();
+            }
+
+            loadCurrentQuestion() {
+                if (this.activeSession.timer) clearInterval(this.activeSession.timer);
+
+                const currentQ = this.activeSession.questions[this.activeSession.currentIndex];
+                if (!currentQ) {
+                    this.finishGameSession();
+                    return;
+                }
+
+                // Update HUD
+                document.getElementById('gameHudProgress').innerText = `Question ${this.activeSession.currentIndex + 1} / ${this.activeSession.questions.length}`;
+                document.getElementById('gameHudScore').innerText = `${this.activeSession.score} / 100`;
+                document.getElementById('gameHudCognitive').innerText = `Cognitive level: ${currentQ.cognitiveLevel}`;
+                document.getElementById('gameHudType').innerText = `Mode: ${currentQ.gameType}`;
+                document.getElementById('feedbackBanner').classList.add('hidden');
+
+                // Set question & visual
+                document.getElementById('questionContainer').innerHTML = currentQ.question;
+                document.getElementById('visualContainer').innerHTML = currentQ.visual || '';
+
+                // Render Options
+                const optsContainer = document.getElementById('optionsContainer');
+                optsContainer.innerHTML = currentQ.options.map((opt, idx) => `
+                    <button onclick="app.submitAnswer('${opt.replace(/'/g, "\\'")}')" class="bg-white hover:bg-indigo-50 border-2 border-indigo-100 hover:border-indigo-400 p-4 rounded-2xl text-indigo-950 font-bold text-left transition shadow-sm flex items-center space-x-3 bouncy-btn">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-xl w-8 h-8 flex items-center justify-center text-sm font-extrabold">${String.fromCharCode(65 + idx)}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                // Start timer if applicable
+                if (this.selectedTimer > 0) {
+                    this.activeSession.timeLeft = this.selectedTimer;
+                    this.updateTimerDisplay();
+                    this.activeSession.timer = setInterval(() => {
+                        this.activeSession.timeLeft--;
+                        this.updateTimerDisplay();
+                        if (this.activeSession.timeLeft <= 0) {
+                            clearInterval(this.activeSession.timer);
+                            this.handleTimeout();
+                        }
+                    }, 1000);
+                } else {
+                    document.getElementById('gameHudTimer').innerText = `♾️ No Time Limit`;
+                }
+            }
+
+            updateTimerDisplay() {
+                const sec = this.activeSession.timeLeft;
+                document.getElementById('gameHudTimer').innerText = `⏱️ ${sec}s`;
+            }
+
+            handleTimeout() {
+                const question = this.activeSession.questions[this.activeSession.currentIndex];
+                this.showFeedback(false, "Time is up for this question. " + question.explanation, question.correctAnswer);
+            }
+
+            submitAnswer(userAns) {
+                if (!document.getElementById("feedbackBanner").classList.contains("hidden")) return;
+                if (this.activeSession.timer) clearInterval(this.activeSession.timer);
+
+                const currentQ = this.activeSession.questions[this.activeSession.currentIndex];
+                const isCorrect = userAns === currentQ.correctAnswer;
+
+                if (isCorrect) {
+                    this.activeSession.score += 5;
+                    if (this.settings.confetti && typeof confetti === 'function') {
+                        confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+                    }
+                }
+
+                this.showFeedback(isCorrect, currentQ.explanation, currentQ.correctAnswer);
+            }
+
+            showFeedback(isCorrect, explanation, correctAns = '') {
+                const banner = document.getElementById('feedbackBanner');
+                banner.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+                if (isCorrect) {
+                    banner.classList.add('bg-emerald-100', 'text-emerald-900');
+                    banner.innerHTML = `
+                        <h4 class="font-fun font-bold text-xl">🎉 CORRECT! ⭐ +5 MARKS</h4>
+                        <p class="text-sm font-medium">${explanation}</p>
+                        <button onclick="app.nextQuestion()" class="mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-fun font-bold px-6 py-2 rounded-xl text-sm">Continue <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    `;
+                } else {
+                    banner.classList.add('bg-rose-100', 'text-rose-900');
+                    banner.innerHTML = `
+                        <h4 class="font-fun font-bold text-xl">❌ INCORRECT</h4>
+                        <p class="text-sm font-semibold">Correct answer: <span class="underline">${correctAns}</span></p>
+                        <p class="text-xs mt-1">${explanation}</p>
+                        <button onclick="app.nextQuestion()" class="mt-2 bg-rose-600 hover:bg-rose-500 text-white font-fun font-bold px-6 py-2 rounded-xl text-sm">Next Question <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    `;
+                }
+            }
+
+            nextQuestion() {
+                this.activeSession.currentIndex++;
+                this.loadCurrentQuestion();
+            }
+
+            finishGameSession() {
+                const finalScore = this.activeSession.score;
+                document.getElementById('finalScoreText').innerText = `${finalScore} / 100`;
+
+                // Save score to user profile
+                if (!this.users[this.currentUser]) {
+                    this.users[this.currentUser] = { totalScore: 0, progress: {}, badges: [] };
+                }
+
+                const userObj = this.users[this.currentUser];
+                userObj.totalScore = (userObj.totalScore || 0) + finalScore;
+
+                if (!userObj.progress[this.selectedTopic]) {
+                    userObj.progress[this.selectedTopic] = 0;
+                }
+                userObj.progress[this.selectedTopic] = Math.max(userObj.progress[this.selectedTopic], Math.round((finalScore / 100) * 100));
+
+                schoolStorage.setItem('mk_users', JSON.stringify(this.users));
+                this.updateHeaderUser();
+                this.renderProgressBars();
+
+                this.showScreen('result');
+            }
+
+            restartTopic() {
+                this.startGameSession();
+            }
+
+            renderUserBadges() {
+                const container = document.getElementById('badgesContainer');
+                container.innerHTML = BADGES_DATA.map(b => `
+                    <div class="bg-white p-4 rounded-2xl border text-center space-y-1 shadow-sm">
+                        <div class="text-3xl">${b.icon}</div>
+                        <h6 class="font-fun font-bold text-xs text-indigo-900">${b.name}</h6>
+                        <p class="text-[10px] text-slate-500 leading-tight">${b.desc}</p>
+                    </div>
+                `).join('');
+            }
+
+            renderProgressBars() {
+                const container = document.getElementById('progressBarsContainer');
+                const userObj = this.users[this.currentUser] || { progress: {} };
+
+                container.innerHTML = TOPICS_DATA.map(t => {
+                    const pct = userObj.progress[t.id] || 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>${t.icon} ${t.name}</span>
+                                <span>${pct}%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full transition-all duration-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderLeaderboard() {
+                const container = document.getElementById('leaderboardList');
+                const mockList = [
+                    { name: 'Siti Aminah', score: 980 },
+                    { name: 'Ahmad Fikri', score: 940 },
+                    { name: 'Adam Harith', score: 910 },
+                    { name: 'Nur Zara', score: 875 },
+                    { name: 'Muhammad Rayyan', score: 850 }
+                ];
+
+                container.innerHTML = mockList.map((item, index) => `
+                    <div class="flex justify-between items-center bg-white p-4 rounded-2xl border shadow-sm">
+                        <div class="flex items-center space-x-3">
+                            <span class="font-fun font-bold text-lg w-6 text-center ${index === 0 ? 'text-amber-500' : 'text-slate-400'}">#${index + 1}</span>
+                            <span class="font-fun font-bold text-slate-800">${item.name}</span>
+                        </div>
+                        <span class="font-fun font-bold text-indigo-600 text-lg">${item.score} pts</span>
+                    </div>
+                `).join('');
+            }
+
+            renderUserList() {
+                const container = document.getElementById('userListContainer');
+                const userKeys = Object.keys(this.users);
+
+                container.innerHTML = userKeys.map(u => `
+                    <div onclick="app.selectUser('${u}')" class="p-3 bg-white hover:bg-indigo-50 border rounded-xl flex justify-between items-center cursor-pointer">
+                        <span class="font-bold text-slate-800">${u}</span>
+                        <span class="text-xs text-indigo-600 font-semibold">${this.users[u].totalScore || 0} pts</span>
+                    </div>
+                `).join('');
+            }
+
+            selectUser(username) {
+                this.currentUser = username;
+                this.updateHeaderUser();
+                this.renderProgressBars();
+                this.showScreen('home');
+            }
+
+            loginUser() {
+                const val = document.getElementById('authUserNameInput').value.trim();
+                if (val) {
+                    if (!this.users[val]) {
+                        this.users[val] = { totalScore: 0, progress: {}, badges: ['MATH_STAR'] };
+                        schoolStorage.setItem('mk_users', JSON.stringify(this.users));
+                    }
+                    this.selectUser(val);
+                }
+            }
+
+            switchUserList() {
+                document.getElementById('userListContainer').classList.toggle('hidden');
+            }
+
+            saveSettings() {
+                this.settings.sound = document.getElementById('settingSound').checked;
+                this.settings.confetti = document.getElementById('settingConfetti').checked;
+                this.showScreen('home');
+            }
+        }
+
+        // Initialize application when DOM is ready
+        let app;
+        window.onload = function() {
+            app = new MathKidsApp();
+        };
+    </script>
+</body>
+</html>

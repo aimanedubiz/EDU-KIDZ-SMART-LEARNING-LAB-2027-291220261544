@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH KIDS – EDU KIDZ YEAR 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            color: #1f2937;
+            min-height: 100vh;
+            user-select: none;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        .game-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .game-btn:active {
+            transform: translateY(1px);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s infinite ease-in-out;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2 sm:p-6">
+
+    <div id="app" class="w-full max-w-5xl mx-auto flex flex-col min-h-[92vh]">
+        
+        <!-- Header / Banner -->
+        <header class="w-full text-center py-4 px-6 mb-4 glass-panel rounded-2xl flex flex-col sm:flex-row items-center justify-between">
+            <div class="flex items-center space-x-3 mb-2 sm:mb-0">
+                <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-2xl shadow-lg animate-float">
+                    📐
+                </div>
+                <div class="text-left">
+                    <h1 class="text-xl sm:text-2xl font-bold text-indigo-900 tracking-wide">MATH KIDS <span class="text-amber-500 font-extrabold">EDU KIDZ</span></h1>
+                    <p class="text-xs text-indigo-600 font-semibold tracking-wider">YEAR 6 KSSR / DSKP</p>
+                </div>
+            </div>
+            <div class="hidden md:block">
+                <p class="text-sm italic font-medium text-indigo-700 bg-indigo-50 px-4 py-2 rounded-full border border-indigo-200">
+                    "Belajar Matematik, Main dan Jadi Juara!"
+                </p>
+            </div>
+            <div id="user-header-info" class="hidden flex items-center space-x-3 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
+                <span id="header-avatar" class="text-2xl">👦</span>
+                <div class="text-left">
+                    <p id="header-name" class="text-xs font-bold text-indigo-900">Player</p>
+                    <p class="text-[10px] text-indigo-600 font-semibold">Score: <span id="header-score">0</span></p>
+                </div>
+                <button onclick="app.logout()" class="ml-2 text-xs bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg font-medium transition">Log Out</button>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Screen Container -->
+        <main id="main-content" class="flex-grow flex flex-col items-center justify-center">
+            <!-- Injected dynamically by JavaScript -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="w-full text-center py-3 mt-4 text-xs text-indigo-200 font-medium">
+            MATH KIDS – EDU KIDZ YEAR 6 &copy; 2026 | KSSR & DSKP Year 6 Mathematics
+        </footer>
+    </div>
+
+    <!-- Message Modal for Notifications -->
+    <div id="modal-container" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel max-w-md w-full p-6 rounded-2xl text-center transform transition-all shadow-2xl border-2 border-indigo-200">
+            <div id="modal-icon" class="text-4xl mb-3">🎉</div>
+            <h3 id="modal-title" class="text-xl font-bold text-indigo-900 mb-2">Message</h3>
+            <p id="modal-message" class="text-gray-600 text-sm mb-6 leading-relaxed">Your message will appear here.</p>
+            <div id="modal-actions" class="flex justify-center space-x-3">
+                <button onclick="app.closeModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-lg transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA BANK GENERATOR & APP CONTROLLER ---
+        
+        class MathKidsApp {
+            constructor() {
+                this.currentUser = null;
+                this.currentScreen = 'login'; // login, register, menu, topics, difficulties, timer_select, quiz, results, leaderboard, progress, profile, settings
+                this.selectedTopic = null;
+                this.selectedDifficulty = null;
+                this.selectedTimerMode = null; // 30, 60, 0 (infinite)
+                
+                // Quiz Session State
+                this.activeQuestions = [];
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.wrongCount = 0;
+                this.startTime = null;
+                this.timerInterval = null;
+                this.timeRemaining = 0;
+                this.isAnswered = false;
+                
+                // Load database from localStorage
+                this.loadDatabase();
+                this.initQuestionBank();
+            }
+
+            loadDatabase() {
+                const storedUsers = schoolStorage.getItem('math_kids_users');
+                this.users = storedUsers ? JSON.parse(storedUsers) : {};
+                
+                const activeSession = schoolStorage.getItem('math_kids_active_user');
+                if (activeSession && this.users[activeSession]) {
+                    this.currentUser = activeSession;
+                    this.currentScreen = 'menu';
+                }
+            }
+
+            saveDatabase() {
+                schoolStorage.setItem('math_kids_users', JSON.stringify(this.users));
+                if (this.currentUser) {
+                    schoolStorage.setItem('math_kids_active_user', this.currentUser);
+                } else {
+                    schoolStorage.removeItem('math_kids_active_user');
+                }
+            }
+
+            // --- QUESTION BANK GENERATOR (240 UNIQUE QUESTIONS) ---
+            initQuestionBank() {
+                if (this.questionBank && this.questionBank.length === 240) return;
+                
+                this.questionBank = [];
+                
+                // TOPIC 1: JARAK DI ANTARA DUA KOORDINAT (60 Questions: 20 Mudah, 20 Sederhana, 20 Susah)
+                // --- TOPIC 1 MUDAH (20) ---
+                for (let i = 1; i <= 20; i++) {
+                    const x1 = (i % 4);
+                    const y1 = 2;
+                    const x2 = x1 + (i % 5) + 1;
+                    const y2 = 2;
+                    const dist = x2 - x1;
+                    this.questionBank.push({
+                        id: `K1-M-${String(i).padStart(3, '0')}`,
+                        topic: 'Distance Between Two Coordinates',
+                        difficulty: 'Mudah',
+                        cognitive: i % 2 === 0 ? 'Mengingat' : 'Memahami',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `Points A and B are at (${x1}, ${y1}) and (${x2}, ${y2}) on a grid. What is the horizontal distance in kilometres if one grid unit represents 1 km?`,
+                        options: [`${dist + 3} km`, `${dist + 2} km`, `${dist} km`, `${dist + 1} km`],
+                        correct: `${dist} km`,
+                        explanation: `Subtract the x-coordinates: ${x2} − ${x1} = ${dist} units. One unit represents 1 km, so the distance is ${dist} km.`,
+                        diagram: { type: 'coordinate', points: [{name:'A', x:x1, y:y1}, {name:'B', x:x2, y:y2}], scale: '1 unit = 1 km' }
+                    });
+                }
+
+                // --- TOPIC 1 SEDERHANA (20) ---
+                for (let i = 1; i <= 20; i++) {
+                    const x1 = Math.floor((i - 1) / 6) + 1, y1 = 1;
+                    const x2 = x1, y2 = 1 + (i % 6) + 2;
+                    const dist = y2 - y1;
+                    const scaleVal = (i % 2 === 0) ? 2 : 5;
+                    const totalDist = dist * scaleVal;
+                    this.questionBank.push({
+                        id: `K1-S-${String(i).padStart(3, '0')}`,
+                        topic: 'Distance Between Two Coordinates',
+                        difficulty: 'Sederhana',
+                        cognitive: 'Memahami',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `A school is at (${x1}, ${y1}) and Ali’s home is at (${x2}, ${y2}) on a map. One grid unit represents ${scaleVal} km. What is the actual vertical distance from the school to Ali’s home?`,
+                        options: [`${totalDist + scaleVal} km`, `${totalDist} km`, `${totalDist - scaleVal} km`, `${totalDist + (scaleVal*2)} km`],
+                        correct: `${totalDist} km`,
+                        explanation: `Subtract the y-coordinates: ${y2} − ${y1} = ${dist} units. The actual distance is ${dist} × ${scaleVal} = ${totalDist} km.`,
+                        diagram: { type: 'coordinate', points: [{name:'School', x:x1, y:y1}, {name:'Home', x:x2, y:y2}], scale: `1 unit = ${scaleVal} km` }
+                    });
+                }
+
+                // --- TOPIC 1 SUSAH (20) ---
+                for (let i = 1; i <= 20; i++) {
+                    const xA = 2, yA = 2;
+                    const xB = 2 + (i % 4) + 2; // mengufuk
+                    const yB = yA;
+                    const xC = xB;
+                    const yC = yB + (i % 3) + 3; // mencancang
+                    const distAB = xB - xA;
+                    const distBC = yC - yB;
+                    const totalDistGrid = distAB + distBC;
+                    const scale = i <= 12 ? 2 : 3;
+                    const totalKm = totalDistGrid * scale;
+                    this.questionDialog = '';
+                    this.questionBank.push({
+                        id: `K1-H-${String(i).padStart(3, '0')}`,
+                        topic: 'Distance Between Two Coordinates',
+                        difficulty: 'Susah',
+                        cognitive: 'Mengaplikasi',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `Amir travels from Station A (${xA}, ${yA}) to Station B (${xB}, ${yB}), then to Station C (${xC}, ${yC}). One grid unit represents ${scale} km. How far does he travel altogether?`,
+                        options: [`${totalKm + 4} km`, `${totalKm} km`, `${totalKm - 2} km`, `${totalKm + 2} km`],
+                        correct: `${totalKm} km`,
+                        explanation: `A to B is ${distAB} units horizontally. B to C is ${distBC} units vertically. The total distance is ${totalDistGrid} × ${scale} = ${totalKm} km.`,
+                        diagram: { type: 'coordinate', points: [{name:'A', x:xA, y:yA}, {name:'B', x:xB, y:yB}, {name:'C', x:xC, y:yC}], scale: `1 unit = ${scale} km` }
+                    });
+                }
+
+                // TOPIC 2: RATIO OF TWO QUANTITIES (60 Questions: 20 Mudah, 20 Sederhana, 20 Susah)
+                const t2Objects = [
+                    { a: 'storybooks', b: 'reference books' },
+                    { a: 'red pens', b: 'blue pens' },
+                    { a: 'strawberry-flavoured sweets', b: 'orange-flavoured sweets' },
+                    { a: 'male cats', b: 'female cats' },
+                    { a: 'boys', b: 'girls' },
+                    { a: 'red coloured pencils', b: 'blue coloured pencils' },
+                    { a: 'sheets of drawing paper', b: 'sheets of coloured paper' },
+                    { a: 'red marbles', b: 'green marbles' },
+                    { a: 'local stamps', b: 'foreign stamps' },
+                    { a: 'glass bottles', b: 'plastic bottles' },
+                    { a: 'red roses', b: 'white roses' },
+                    { a: 'yellow shirts', b: 'blue shirts' }
+                ];
+                
+                // --- TOPIC 2 MUDAH (20 Unique Ratios & Quantities) ---
+                const t2EasyPairs = [
+                    {aVal: 4, bVal: 8}, {aVal: 6, bVal: 9}, {aVal: 10, bVal: 15}, {aVal: 12, bVal: 18},
+                    {aVal: 5, bVal: 10}, {aVal: 8, bVal: 12}, {aVal: 14, bVal: 21}, {aVal: 16, bVal: 20},
+                    {aVal: 9, bVal: 12}, {aVal: 15, bVal: 25}, {aVal: 18, bVal: 24}, {aVal: 20, bVal: 30},
+                    {aVal: 7, bVal: 14}, {aVal: 11, bVal: 22}, {aVal: 13, bVal: 26}, {aVal: 22, bVal: 33},
+                    {aVal: 24, bVal: 36}, {aVal: 25, bVal: 35}, {aVal: 27, bVal: 36}, {aVal: 30, bVal: 45}
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const pair = t2EasyPairs[i - 1];
+                    const objPair = t2Objects[(i - 1) % t2Objects.length];
+                    const a = pair.aVal;
+                    const b = pair.bVal;
+                    const gcd = (x, y) => y === 0 ? x : gcd(y, x % y);
+                    const g = gcd(a, b);
+                    const simpA = a / g;
+                    const simpB = b / g;
+                    this.questionBank.push({
+                        id: `K2-M-${String(i).padStart(3, '0')}`,
+                        topic: 'Ratio of Two Quantities',
+                        difficulty: 'Mudah',
+                        cognitive: 'Mengingat',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `A collection contains ${a} ${objPair.a} and ${b} ${objPair.b}. What is the ratio of the number of ${objPair.a} to the number of ${objPair.b} in its simplest form?`,
+                        options: [`${simpB} : ${simpA}`, `${simpA + 1} : ${simpB}`, `${simpA} : ${simpB}`, `${simpA} : ${simpB + 1}`],
+                        correct: `${simpA} : ${simpB}`,
+                        explanation: `Divide both quantities by their highest common factor, ${g}: ${a} ÷ ${g} = ${simpA} and ${b} ÷ ${g} = ${simpB}. The simplest form is ${simpA} : ${simpB}.`,
+                        diagram: { type: 'ratio_objects', items: [{name: objPair.a, count: a, color: '#ef4444'}, {name: objPair.b, count: b, color: '#3b82f6'}] }
+                    });
+                }
+
+                // --- TOPIC 2 SEDERHANA (20 Unique Ratio Comparisons to Total) ---
+                const t2MedPairs = [
+                    {ba: 2, bb: 3}, {ba: 3, bb: 5}, {ba: 4, bb: 7}, {ba: 1, bb: 4},
+                    {ba: 2, bb: 5}, {ba: 3, bb: 4}, {ba: 5, bb: 6}, {ba: 1, bb: 3},
+                    {ba: 3, bb: 8}, {ba: 2, bb: 7}, {ba: 4, bb: 5}, {ba: 5, bb: 8},
+                    {ba: 3, bb: 7}, {ba: 2, bb: 9}, {ba: 4, bb: 9}, {ba: 1, bb: 5},
+                    {ba: 3, bb: 10}, {ba: 7, bb: 10}, {ba: 5, bb: 9}, {ba: 2, bb: 3}
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const bp = t2MedPairs[i - 1];
+                    const objPair = t2Objects[(i + 3) % t2Objects.length];
+                    const mult = (i % 4) + 2;
+                    const a = bp.ba * mult;
+                    const b = bp.bb * mult;
+                    this.questionBank.push({
+                        id: `K2-S-${String(i).padStart(3, '0')}`,
+                        topic: 'Ratio of Two Quantities',
+                        difficulty: 'Sederhana',
+                        cognitive: 'Memahami',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `A box contains ${a} ${objPair.a} and ${b} ${objPair.b}. Give the ratio of the number of ${objPair.b} to the total number of items in its simplest form.`,
+                        options: [`${bp.bb} : ${bp.ba + bp.bb}`, `${bp.ba} : ${bp.bb}`, `${bp.bb} : ${bp.ba}`, `${bp.ba} : ${bp.ba + bp.bb}`],
+                        correct: `${bp.bb} : ${bp.ba + bp.bb}`,
+                        explanation: `The total is ${a} + ${b} = ${a + b}. The ratio ${b} : ${a + b} simplifies to ${bp.bb} : ${bp.ba + bp.bb}.`,
+                        diagram: { type: 'ratio_objects', items: [{name: objPair.a, count: a, color: '#6366f1'}, {name: objPair.b, count: b, color: '#ec4899'}] }
+                    });
+                }
+
+                // --- TOPIC 2 SUSAH (20 Unique Advanced Proportional Share Ratios) ---
+                const t2HardPairs = [
+                    {rx: 1, ry: 3, mult: 5}, {rx: 2, ry: 3, mult: 4}, {rx: 3, ry: 4, mult: 3}, {rx: 1, ry: 4, mult: 6},
+                    {rx: 2, ry: 5, mult: 4}, {rx: 3, ry: 5, mult: 3}, {rx: 4, ry: 5, mult: 2}, {rx: 1, ry: 2, mult: 8},
+                    {rx: 3, ry: 7, mult: 3}, {rx: 2, ry: 7, mult: 4}, {rx: 5, ry: 7, mult: 2}, {rx: 3, ry: 8, mult: 4},
+                    {rx: 1, ry: 5, mult: 7}, {rx: 4, ry: 7, mult: 3}, {rx: 2, ry: 9, mult: 5}, {rx: 3, ry: 10, mult: 4},
+                    {rx: 5, ry: 6, mult: 3}, {rx: 1, ry: 6, mult: 8}, {rx: 3, ry: 5, mult: 5}, {rx: 2, ry: 3, mult: 6}
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const hp = t2HardPairs[i - 1];
+                    const objPair = t2Objects[(i + 7) % t2Objects.length];
+                    const x = hp.rx, y = hp.ry, factor = hp.mult;
+                    const totalItems = (x + y) * factor;
+                    const countX = x * factor;
+                    const countY = y * factor;
+                    this.questionBank.push({
+                        id: `K2-H-${String(i).padStart(3, '0')}`,
+                        topic: 'Ratio of Two Quantities',
+                        difficulty: 'Susah',
+                        cognitive: 'Mengaplikasi',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `A container has ${totalItems} items altogether. The ratio of ${objPair.a} to ${objPair.b} is ${x} : ${y}. How many ${objPair.b} are there?`,
+                        options: [`${countY + factor} items`, `${countY + (factor * 2)} items`, `${countY} items`, `${Math.max(0, countY - factor)} items`],
+                        correct: `${countY} items`,
+                        explanation: `There are ${x} + ${y} = ${x + y} parts. One part is ${totalItems} ÷ ${x + y} = ${factor} items. The number of ${objPair.b} is ${y} × ${factor} = ${countY}.`,
+                        diagram: { type: 'ratio_objects', items: [{name: objPair.a, count: countX, color: '#f59e0b'}, {name: objPair.b, count: null, color: '#f97316'}] }
+                    });
+                }
+
+                // TOPIC 3: MENENTUKAN KUANTITI YANG BERKADARAN (60 Questions: 20 Mudah, 20 Sederhana, 20 Susah)
+                // --- TOPIC 3 MUDAH (20 Unique Proportion & Ratio Value Questions) ---
+                const t3EasyItems = [
+                    { item: 'pencil cases', unit: 'kotak', a: 2, valA: 16, targetA: 5 },
+                    { item: 'exercise books', unit: 'buah', a: 3, valA: 12, targetA: 7 },
+                    { item: 'ice lollies', unit: 'batang', a: 4, valA: 8, targetA: 10 },
+                    { item: 'sheets of A4 paper', unit: 'helai', a: 5, valA: 25, targetA: 8 },
+                    { item: 'oranges', unit: 'biji', a: 2, valA: 10, targetA: 9 },
+                    { item: 'cards', unit: 'keping', a: 3, valA: 15, targetA: 6 },
+                    { item: 'marbles', unit: 'biji', a: 4, valA: 20, targetA: 11 },
+                    { item: 'packets of biscuits', unit: 'paket', a: 2, valA: 14, targetA: 8 },
+                    { item: 'apples', unit: 'biji', a: 5, valA: 30, targetA: 4 },
+                    { item: 'coloured pencils', unit: 'batang', a: 3, valA: 18, targetA: 9 },
+                    { item: 'cartons of milk', unit: 'kotak', a: 4, valA: 24, targetA: 5 },
+                    { item: 'storybooks', unit: 'buah', a: 2, valA: 18, targetA: 6 },
+                    { item: 'doughnuts', unit: 'biji', a: 5, valA: 35, targetA: 3 },
+                    { item: 'pens', unit: 'batang', a: 3, valA: 21, targetA: 8 },
+                    { item: 'stamps', unit: 'keping', a: 4, valA: 32, targetA: 5 },
+                    { item: 'pairs of socks', unit: 'pasang', a: 2, valA: 12, targetA: 7 },
+                    { item: 'mangoes', unit: 'biji', a: 3, valA: 24, targetA: 5 },
+                    { item: 'boxes of coloured pencils', unit: 'kotak', a: 5, valA: 40, targetA: 4 },
+                    { item: 'notebooks', unit: 'buah', a: 4, valA: 36, targetA: 3 },
+                    { item: 'table tennis balls', unit: 'biji', a: 2, valA: 22, targetA: 7 }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const info = t3EasyItems[i - 1];
+                    const unitVal = info.valA / info.a;
+                    const targetVal = unitVal * info.targetA;
+                    this.questionBank.push({
+                        id: `K3-M-${String(i).padStart(3, '0')}`,
+                        topic: 'Determining Proportional Quantities',
+                        difficulty: 'Mudah',
+                        cognitive: 'Mengingat',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `${info.a} ${info.item} cost RM${info.valA}. How much do ${info.targetA} cost at the same price per item?`,
+                        options: [`RM${targetVal - 2}`, `RM${targetVal + 4}`, `RM${targetVal}`, `RM${targetVal + 3}`],
+                        correct: `RM${targetVal}`,
+                        explanation: `One item costs RM${info.valA} ÷ ${info.a} = RM${unitVal}. The total cost is ${info.targetA} × RM${unitVal} = RM${targetVal}.`,
+                        diagram: { type: 'proportion', text: `${info.a} ${info.item} = RM${info.valA} | ${info.targetA} ${info.item} = ?` }
+                    });
+                }
+
+                // --- TOPIC 3 SEDERHANA (20 Unique Proportional Ingredient/Mass Questions) ---
+                const t3MedItems = [
+                    { food: 'flour', baseQty: 400, baseUnit: 'g', baseItems: 2, targetItems: 5 },
+                    { food: 'sugar', baseQty: 300, baseUnit: 'g', baseItems: 3, targetItems: 7 },
+                    { food: 'butter', baseQty: 250, baseUnit: 'g', baseItems: 2, targetItems: 6 },
+                    { food: 'cocoa powder', baseQty: 150, baseUnit: 'g', baseItems: 3, targetItems: 8 },
+                    { food: 'evaporated milk', baseQty: 500, baseUnit: 'ml', baseItems: 4, targetItems: 6 },
+                    { food: 'orange juice', baseQty: 600, baseUnit: 'ml', baseItems: 3, targetItems: 5 },
+                    { food: 'rice', baseQty: 1200, baseUnit: 'g', baseItems: 4, targetItems: 10 },
+                    { food: 'meat', baseQty: 800, baseUnit: 'g', baseItems: 2, targetItems: 5 },
+                    { food: 'chicken', baseQty: 1500, baseUnit: 'g', baseItems: 3, targetItems: 4 },
+                    { food: 'cooking oil', baseQty: 400, baseUnit: 'ml', baseItems: 2, targetItems: 7 },
+                    { food: 'tomato sauce', baseQty: 350, baseUnit: 'ml', baseItems: 5, targetItems: 10 },
+                    { food: 'peanuts', baseQty: 600, baseUnit: 'g', baseItems: 3, targetItems: 4 },
+                    { food: 'cornflour', baseQty: 200, baseUnit: 'g', baseItems: 4, targetItems: 9 },
+                    { food: 'coconut water', baseQty: 900, baseUnit: 'ml', baseItems: 3, targetItems: 7 },
+                    { food: 'grated coconut', baseQty: 450, baseUnit: 'g', baseItems: 3, targetItems: 5 },
+                    { food: 'honey', baseQty: 240, baseUnit: 'ml', baseItems: 2, targetItems: 5 },
+                    { food: 'grated cheese', baseQty: 300, baseUnit: 'g', baseItems: 4, targetItems: 6 },
+                    { food: 'whipped cream', baseQty: 500, baseUnit: 'ml', baseItems: 2, targetItems: 3 },
+                    { food: 'tamarind paste', baseQty: 180, baseUnit: 'g', baseItems: 3, targetItems: 8 },
+                    { food: 'curry powder', baseQty: 250, baseUnit: 'g', baseItems: 5, targetItems: 7 }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const item = t3MedItems[i - 1];
+                    const perUnit = item.baseQty / item.baseItems;
+                    const finalAns = perUnit * item.targetItems;
+                    this.questionBank.push({
+                        id: `K3-S-${String(i).padStart(3, '0')}`,
+                        topic: 'Determining Proportional Quantities',
+                        difficulty: 'Sederhana',
+                        cognitive: 'Memahami',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `Mrs Zaleha uses ${item.baseQty} ${item.baseUnit} of ${item.food} to make ${item.baseItems} portions. How much does she need for ${item.targetItems} identical portions? Give your answer in ${item.baseUnit}.`,
+                        options: [`${finalAns + 50} ${item.baseUnit}`, `${finalAns} ${item.baseUnit}`, `${finalAns - 100} ${item.baseUnit}`, `${finalAns + 150} ${item.baseUnit}`],
+                        correct: `${finalAns} ${item.baseUnit}`,
+                        explanation: `One portion needs ${item.baseQty} ÷ ${item.baseItems} = ${perUnit} ${item.baseUnit}. The total is ${item.targetItems} × ${perUnit} = ${finalAns} ${item.baseUnit}.`,
+                        diagram: { type: 'proportion', text: `${item.baseItems} portions = ${item.baseQty}${item.baseUnit} | ${item.targetItems} portions = ?` }
+                    });
+                }
+
+                // --- TOPIC 3 SUSAH (20 Unique Advanced Proportional Word Problems) ---
+                const t3HardItems = [
+                    { context: 'making shirts', workerA: 3, daysA: 6, targetWorker: 9, calc: 2 },
+                    { context: 'painting a wall', workerA: 4, daysA: 8, targetWorker: 2, calc: 16 },
+                    { context: 'laying tiles', workerA: 2, daysA: 10, targetWorker: 5, calc: 4 },
+                    { context: 'collecting boxes', workerA: 5, daysA: 12, targetWorker: 15, calc: 4 },
+                    { context: 'wrapping presents', workerA: 3, daysA: 9, targetWorker: 9, calc: 3 },
+                    { context: 'arranging books', workerA: 4, daysA: 6, targetWorker: 8, calc: 3 },
+                    { context: 'picking mangoes', workerA: 2, daysA: 15, targetWorker: 6, calc: 5 },
+                    { context: 'cleaning an area', workerA: 5, daysA: 8, targetWorker: 10, calc: 4 },
+                    { context: 'planting saplings', workerA: 3, daysA: 14, targetWorker: 7, calc: 6 },
+                    { context: 'sewing cloth bags', workerA: 4, daysA: 10, targetWorker: 8, calc: 5 },
+                    { context: 'preparing food packs', workerA: 6, daysA: 5, targetWorker: 15, calc: 2 },
+                    { context: 'digging a small ditch', workerA: 2, daysA: 12, targetWorker: 4, calc: 6 },
+                    { context: 'making clay pots', workerA: 3, daysA: 16, targetWorker: 12, calc: 4 },
+                    { context: 'printing leaflets', workerA: 5, daysA: 6, targetWorker: 15, calc: 2 },
+                    { context: 'putting up tents', workerA: 4, daysA: 9, targetWorker: 12, calc: 3 },
+                    { context: 'tying bundles of wood', workerA: 3, daysA: 10, targetWorker: 5, calc: 6 },
+                    { context: 'making festive biscuits', workerA: 2, daysA: 14, targetWorker: 7, calc: 4 },
+                    { context: 'arranging hall chairs', workerA: 5, daysA: 4, targetWorker: 10, calc: 2 },
+                    { context: 'decorating a noticeboard', workerA: 3, daysA: 8, targetWorker: 6, calc: 4 },
+                    { context: 'collecting bottles for recycling', workerA: 4, daysA: 15, targetWorker: 10, calc: 6 }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const item = t3HardItems[i - 1];
+                    // Using direct proportion ratio scaling appropriate for standard Year 6 syllabus proportion problem solving
+                    const totalWorkUnits = item.workerA * item.daysA;
+                    const ansVal = totalWorkUnits / item.targetWorker;
+                    this.questionBank.push({
+                        id: `K3-H-${String(i).padStart(3, '0')}`,
+                        topic: 'Determining Proportional Quantities',
+                        difficulty: 'Susah',
+                        cognitive: 'Mengaplikasi',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `${item.workerA} pupils take ${item.daysA} hours to finish a task that involves ${item.context}. How many hours would ${item.targetWorker} pupils take if each pupil worked at the same rate?`,
+                        options: [`${ansVal + 2} hours`, `${ansVal} hours`, `${ansVal - 1 > 0 ? ansVal - 1 : 1} hours`, `${ansVal + 3} hours`],
+                        correct: `${ansVal} hours`,
+                        explanation: `The task requires ${item.workerA} × ${item.daysA} = ${totalWorkUnits} pupil-hours. With ${item.targetWorker} pupils, it takes ${totalWorkUnits} ÷ ${item.targetWorker} = ${ansVal} hours.`,
+                        diagram: { type: 'proportion', text: `${item.workerA} pupils = ${item.daysA} hours | ${item.targetWorker} pupils = ?` }
+                    });
+                }
+
+                // TOPIC 4: PROBLEM SOLVING (60 Brand New Unique Questions: 20 Mudah, 20 Sederhana, 20 Susah)
+                // --- TOPIC 4 MUDAH (20 Unique Questions) ---
+                const t4EasyScenarios = [
+                    { item: 'exercise books', unit: 'buah', count: 4, price: 12, target: 7, ans: 21 },
+                    { item: 'pencils', unit: 'batang', count: 3, price: 9, target: 8, ans: 24 },
+                    { item: 'boxes of coloured pencils', unit: 'kotak', count: 2, price: 16, target: 5, ans: 40 },
+                    { item: 'packets of biscuits', unit: 'paket', count: 5, price: 15, target: 9, ans: 27 },
+                    { item: 'apples', unit: 'biji', count: 4, price: 8, target: 10, ans: 20 },
+                    { item: 'bottles of mineral water', unit: 'botol', count: 3, price: 6, target: 7, ans: 14 },
+                    { item: 'sheets of drawing paper', unit: 'helai', count: 6, price: 18, target: 11, ans: 33 },
+                    { item: 'rulers', unit: 'batang', count: 2, price: 4, target: 12, ans: 24 },
+                    { item: 'oranges', unit: 'biji', count: 5, price: 20, target: 8, ans: 32 },
+                    { item: 'sheets of manila card', unit: 'keping', count: 4, price: 12, target: 10, ans: 30 },
+                    { item: 'packs of marbles', unit: 'pek', count: 3, price: 15, target: 6, ans: 30 },
+                    { item: 'storybooks', unit: 'naskhah', count: 2, price: 22, target: 5, ans: 55 },
+                    { item: 'envelopes', unit: 'helai', count: 5, price: 10, target: 12, ans: 24 },
+                    { item: 'blue pens', unit: 'batang', count: 4, price: 16, target: 9, ans: 36 },
+                    { item: 'doughnuts', unit: 'biji', count: 3, price: 9, target: 7, ans: 21 },
+                    { item: 'cartons of fresh milk', unit: 'kotak', count: 2, price: 14, target: 6, ans: 42 },
+                    { item: 'red bean buns', unit: 'biji', count: 4, price: 12, target: 8, ans: 24 },
+                    { item: 'small towels', unit: 'helai', count: 3, price: 21, target: 5, ans: 35 },
+                    { item: 'mangoes', unit: 'biji', count: 5, price: 25, target: 7, ans: 35 },
+                    { item: 'postage stamps', unit: 'keping', count: 4, price: 8, target: 9, ans: 18 }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const s = t4EasyScenarios[i - 1];
+                    this.questionBank.push({
+                        id: `K4-M-${String(i).padStart(3, '0')}`,
+                        topic: 'Problem Solving',
+                        difficulty: 'Mudah',
+                        cognitive: 'Memahami',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: `${s.count} ${s.item} cost RM${s.price}. How much do ${s.target} cost at the same price per item?`,
+                        options: [`RM${s.ans - 3}`, `RM${s.ans + 4}`, `RM${s.ans}`, `RM${s.ans + 6}`],
+                        correct: `RM${s.ans}`,
+                        explanation: `One item costs RM${s.price} ÷ ${s.count} = RM${s.price / s.count}. The total cost is ${s.target} × RM${s.price / s.count} = RM${s.ans}.`,
+                        diagram: { type: 'proportion', text: `${s.count} ${s.item} = RM${s.price} | ${s.target} ${s.item} = ?` }
+                    });
+                }
+
+                // --- TOPIC 4 SEDERHANA (20 Unique Questions) ---
+                const t4MedScenarios = [
+                    { context: 'Three identical bags of flour have a total mass of 1.5 kg. What is the mass of eight such bags in grams?', ans: '4000 g', opts: ['3500 g', '4000 g', '4500 g', '3000 g'], exp: '1.5 kg = 1500 g. 1500 ÷ 3 × 8 = 4000 g.' },
+                    { context: 'Four identical bottles contain 2 litres of orange juice in total. How many millilitres do seven such bottles contain?', ans: '3500 ml', opts: ['3000 ml', '3500 ml', '4000 ml', '2800 ml'], exp: '2000 ÷ 4 × 7 = 3500 ml.' },
+                    { context: 'Siti arranges 120 chairs in five equal rows. How many chairs are needed for eight such rows?', ans: '192 chairs', opts: ['180 chairs', '192 chairs', '204 chairs', '168 chairs'], exp: '120 ÷ 5 × 8 = 192 chairs.' },
+                    { context: 'Towns A and B are 6 cm apart on a map. Each centimetre represents 15 km. What is the actual distance for a return trip?', ans: '180 km', opts: ['90 km', '150 km', '180 km', '210 km'], exp: '6 × 15 × 2 = 180 km.' },
+                    { context: 'A factory makes 450 shirts in three hours. How many does it make in eight hours at the same rate?', ans: '1200 shirts', opts: ['1000 shirts', '1100 shirts', '1200 shirts', '1350 shirts'], exp: '450 ÷ 3 × 8 = 1200 shirts.' },
+                    { context: 'The ratio of boys to girls in a class is 3 : 5. There are 24 boys. How many pupils are there altogether?', ans: '64 pupils', opts: ['56 pupils', '60 pupils', '64 pupils', '72 pupils'], exp: '24 ÷ 3 × (3 + 5) = 64 pupils.' },
+                    { context: 'Mum uses 600 g of butter for three cakes. How many grams does she need for five identical cakes?', ans: '1000 g', opts: ['800 g', '900 g', '1000 g', '1200 g'], exp: '600 ÷ 3 × 5 = 1000 g.' },
+                    { context: 'Four pens and two books cost RM24. One book costs RM4. How much does one pen cost?', ans: 'RM4.00', opts: ['RM3.00', 'RM3.50', 'RM4.00', 'RM4.50'], exp: '(RM24 − 2 × RM4) ÷ 4 = RM4.00.' },
+                    { context: 'Zaki reads 45 pages in three days. How many pages does he read in 12 days at the same rate?', ans: '180 pages', opts: ['150 pages', '180 pages', '210 pages', '240 pages'], exp: '45 ÷ 3 × 12 = 180 pages.' },
+                    { context: 'A car uses 8 litres of petrol to travel 96 km. How far can it travel on 13 litres at the same rate?', ans: '156 km', opts: ['144 km', '150 km', '156 km', '168 km'], exp: '96 ÷ 8 × 13 = 156 km.' },
+                    { context: 'Mr Rahman paints 40 square metres of wall in five hours. What area can he paint in eight hours at the same rate?', ans: '64 m²', opts: ['56 m²', '60 m²', '64 m²', '72 m²'], exp: '40 ÷ 5 × 8 = 64 m².' },
+                    { context: 'The ratio of red to green marbles is 4 : 7. There are 15 more green marbles than red ones. How many green marbles are there?', ans: '35 marbles', opts: ['28 marbles', '35 marbles', '42 marbles', '49 marbles'], exp: '15 ÷ (7 − 4) × 7 = 35 marbles.' },
+                    { context: 'Mrs Lina packs 120 curry puffs equally into six containers. How many curry puffs fit into nine such containers?', ans: '180 curry puffs', opts: ['150 curry puffs', '160 curry puffs', '180 curry puffs', '200 curry puffs'], exp: '120 ÷ 6 × 9 = 180 curry puffs.' },
+                    { context: 'Five kilograms of rice cost RM25. How many kilograms can you buy for RM65?', ans: '13 kg', opts: ['11 kg', '12 kg', '13 kg', '14 kg'], exp: 'RM65 ÷ (RM25 ÷ 5) = 13 kg.' },
+                    { context: 'A bus travels 210 km in three hours. How far does it travel in five hours at the same average speed?', ans: '350 km', opts: ['300 km', '320 km', '350 km', '400 km'], exp: '210 ÷ 3 × 5 = 350 km.' },
+                    { context: 'Four workers assemble 24 bookcases in one day. How many can seven workers assemble in one day at the same rate per worker?', ans: '42 bookcases', opts: ['35 bookcases', '38 bookcases', '42 bookcases', '45 bookcases'], exp: '24 ÷ 4 × 7 = 42 bookcases.' },
+                    { context: 'In a Year 6 class of 36 pupils, the ratio of pupils who wear glasses to those who do not is 2 : 7. How many wear glasses?', ans: '8 pupils', opts: ['6 pupils', '8 pupils', '10 pupils', '12 pupils'], exp: '36 ÷ (2 + 7) × 2 = 8 pupils.' },
+                    { context: 'A tap adds 450 litres of water to a tank in five hours. How much water does it add in 12 hours at the same rate?', ans: '1080 litres', opts: ['960 litres', '1020 litres', '1080 litres', '1140 litres'], exp: '450 ÷ 5 × 12 = 1080 litres.' },
+                    { context: 'Three notebooks and one pen cost RM19. One pen costs RM4. How much does one notebook cost?', ans: 'RM5.00', opts: ['RM4.50', 'RM5.00', 'RM5.50', 'RM6.00'], exp: '(RM19 − RM4) ÷ 3 = RM5.00.' },
+                    { context: 'Amir pays RM64 for 4 kg of prawns. How much would 3 kg cost?', ans: 'RM48', opts: ['RM40', 'RM44', 'RM48', 'RM52'], exp: 'RM64 ÷ 4 × 3 = RM48.' }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const m = t4MedScenarios[i - 1];
+                    this.questionBank.push({
+                        id: `K4-S-${String(i).padStart(3, '0')}`,
+                        topic: 'Problem Solving',
+                        difficulty: 'Sederhana',
+                        cognitive: 'Mengaplikasi',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: m.context,
+                        options: m.opts,
+                        correct: m.ans,
+                        explanation: m.exp,
+                        diagram: { type: 'proportion', text: `Everyday Problems` }
+                    });
+                }
+
+                // --- TOPIC 4 SUSAH (20 Unique Questions) ---
+                const t4HardScenarios = [
+                    { context: 'Six machines make 360 toy cars in four days. How many toy cars do eight machines make in five days at the same rate per machine?', ans: '600 toy cars', opts: ['540 toy cars', '600 toy cars', '640 toy cars', '720 toy cars'], exp: '360 ÷ (6 × 4) × 8 × 5 = 600 toy cars.' },
+                    { context: 'Alif and Zahid have RM220 altogether. The ratio of Alif’s money to Zahid’s money is 4 : 7. Alif receives another RM20. What is the new ratio?', ans: '5 : 7', opts: ['1 : 2', '5 : 7', '3 : 4', '4 : 5'], exp: 'One part is RM220 ÷ 11 = RM20. Alif now has RM100 and Zahid has RM140. The ratio 100 : 140 simplifies to 5 : 7.' },
+                    { context: 'Five workers plant 300 saplings in four hours. How long do three workers take to plant 450 saplings at the same rate per worker?', ans: '10 hours', opts: ['8 hours', '9 hours', '10 hours', '12 hours'], exp: '450 ÷ [300 ÷ (5 × 4) × 3] = 10 hours.' },
+                    { context: 'The ratio of male to female patients in a ward is 3 : 4. Six male and six female patients leave and the ratio becomes 2 : 3. How many patients were there at first?', ans: '42 patients', opts: ['35 patients', '42 patients', '49 patients', '56 patients'], exp: 'Write the original numbers as 3x and 4x. Then 3(3x − 6) = 2(4x − 6), so x = 6 and the total is 7 × 6 = 42 patients.' },
+                    { context: 'Towns P and Q are 8 cm apart on a map with a scale of 1 : 200,000. How long does a car take to travel between them at 80 km/h? Give your answer in minutes.', ans: '12 minutes', opts: ['90 minutes', '100 minutes', '12 minutes', '150 minutes'], exp: 'One centimetre represents 2 km, so the distance is 16 km. The time is 16 ÷ 80 × 60 = 12 minutes.' },
+                    { context: 'Three mangoes and two watermelons cost RM34. Three mangoes and five watermelons cost RM70. What is the price of one watermelon?', ans: 'RM12.00', opts: ['RM10.00', 'RM11.00', 'RM12.00', 'RM14.00'], exp: '(RM70 − RM34) ÷ 3 = RM12.00.' },
+                    { context: 'Three identical taps fill an empty pool in four hours. How much longer would it take to fill the empty pool using only two taps?', ans: '2 hours', opts: ['1 hour', '1.5 hours', '2 hours', '3 hours'], exp: 'Two taps take (3 × 4) ÷ 2 = 6 hours, which is 2 hours longer.' },
+                    { context: 'The ratio of Rani’s age to her mother’s age is 2 : 7. Their ages total 45 years. How old will her mother be in five years?', ans: '40 years', opts: ['35 years', '38 years', '40 years', '42 years'], exp: '45 ÷ (2 + 7) × 7 + 5 = 40 years.' },
+                    { context: 'Mr Kamarul drives 240 km in three hours and then 180 km in two hours. What is his average speed for the whole journey?', ans: '84 km/h', opts: ['80 km/h', '84 km/h', '88 km/h', '90 km/h'], exp: '(240 + 180) ÷ (3 + 2) = 84 km/h.' },
+                    { context: 'The ratio of marbles in container A to B is 2 : 3. The ratio in B to C is 4 : 5. The three containers hold 105 marbles altogether. How many are in B?', ans: '36 marbles', opts: ['30 marbles', '36 marbles', '40 marbles', '45 marbles'], exp: 'A : B : C = 8 : 12 : 15. Container B holds 105 ÷ 35 × 12 = 36 marbles.' },
+                    { context: 'Four pencils and three books cost RM29. Two pencils and three books cost RM21. How much does one pencil cost?', ans: 'RM4.00', opts: ['RM3.00', 'RM3.50', 'RM4.00', 'RM4.50'], exp: '(RM29 − RM21) ÷ 2 = RM4.00.' },
+                    { context: 'Four identical pumps fill an empty tank in six hours. How long does it take with only three pumps?', ans: '8 hours', opts: ['7 hours', '8 hours', '9 hours', '10 hours'], exp: '6 × 4 ÷ 3 = 8 hours.' },
+                    { context: 'The ratio of pupils who passed a maths test to those who failed is 5 : 1. After eight pupils move from the fail group to the pass group, it becomes 7 : 1. How many took the test?', ans: '192 pupils', opts: ['120 pupils', '132 pupils', '192 pupils', '156 pupils'], exp: 'Write the original groups as 5x and x. Then 5x + 8 = 7(x − 8), so x = 32. The total is 6 × 32 = 192 pupils.' },
+                    { context: 'A bicycle travels 45 km in 2 hours 30 minutes. How far does it travel in four hours at the same speed?', ans: '72 km', opts: ['64 km', '70 km', '72 km', '80 km'], exp: '45 ÷ 2.5 × 4 = 72 km.' },
+                    { context: 'Ali spends two-fifths of his money on books and one-third of the remainder on food. He has RM20 left. How much money did he start with?', ans: 'RM50', opts: ['RM45', 'RM50', 'RM60', 'RM75'], exp: 'He keeps two-thirds of three-fifths, or two-fifths of his starting money. RM20 ÷ (2/5) = RM50.' },
+                    { context: 'Five shirts and four pairs of trousers cost RM310. Two shirts and four pairs of trousers cost RM220. How much does one shirt cost?', ans: 'RM30', opts: ['RM25', 'RM30', 'RM35', 'RM40'], exp: '(RM310 − RM220) ÷ 3 = RM30.' },
+                    { context: 'A car travels at 90 km/h from 8:30 am to 11:30 am. How far does it travel?', ans: '270 km', opts: ['240 km', '250 km', '270 km', '300 km'], exp: '3 × 90 = 270 km.' },
+                    { context: 'The ratio of a father’s age to his child’s age is 5 : 1. The product of their ages in years is 720. How old is the child?', ans: '12 years', opts: ['10 years', '12 years', '14 years', '15 years'], exp: 'If the child is x years old, then 5x² = 720 and x² = 144. The child is 12 years old.' },
+                    { context: 'A tank holds 1200 litres of oil. After 35% is used, 250 litres are added. How much oil is in the tank now?', ans: '1030 litres', opts: ['980 litres', '1010 litres', '1030 litres', '1050 litres'], exp: '1200 × 0.65 + 250 = 1030 litres.' },
+                    { context: 'Twelve workers can complete a project in 15 days. Four leave after five days of work. How many more days do the remaining workers need at the same rate per worker?', ans: '15 days', opts: ['12 days', '15 days', '18 days', '20 days'], exp: 'The remaining work takes 12 × (15 − 5) = 120 worker-days. Eight workers need 120 ÷ 8 = 15 days.' }
+                ];
+
+                for (let i = 1; i <= 20; i++) {
+                    const h = t4HardScenarios[i - 1];
+                    this.questionBank.push({
+                        id: `K4-H-${String(i).padStart(3, '0')}`,
+                        topic: 'Problem Solving',
+                        difficulty: 'Susah',
+                        cognitive: 'Mengaplikasi',
+                        type: 'Objektif',
+                        marks: 5,
+                        question: h.context,
+                        options: h.opts,
+                        correct: h.ans,
+                        explanation: h.exp,
+                        diagram: { type: 'proportion', text: `Advanced Problems` }
+                    });
+                }
+
+                this.questionBank = this.questionBank.slice(0, 240);
+            }
+
+            // --- NAVIGATION & UI RENDERING ---
+            render() {
+                const mainContent = document.getElementById('main-content');
+                const headerInfo = document.getElementById('user-header-info');
+                
+                if (this.currentUser) {
+                    headerInfo.classList.remove('hidden');
+                    document.getElementById('header-avatar').innerText = this.users[this.currentUser].avatar;
+                    document.getElementById('header-name').innerText = this.users[this.currentUser].name;
+                    document.getElementById('header-score').innerText = this.users[this.currentUser].totalScore || 0;
+                } else {
+                    headerInfo.classList.add('hidden');
+                }
+
+                mainContent.innerHTML = '';
+
+                switch(this.currentScreen) {
+                    case 'login':
+                        mainContent.innerHTML = this.renderLoginScreen();
+                        break;
+                    case 'register':
+                        mainContent.innerHTML = this.renderRegisterScreen();
+                        break;
+                    case 'menu':
+                        mainContent.innerHTML = this.renderMainMenu();
+                        break;
+                    case 'topics':
+                        mainContent.innerHTML = this.renderTopicSelection();
+                        break;
+                    case 'difficulty':
+                        mainContent.innerHTML = this.renderDifficultySelection();
+                        break;
+                    case 'timer':
+                        mainContent.innerHTML = this.renderTimerSelection();
+                        break;
+                    case 'quiz':
+                        mainContent.innerHTML = this.renderQuizScreen();
+                        this.startQuestionTimer();
+                        this.renderCanvasDiagram();
+                        break;
+                    case 'results':
+                        mainContent.innerHTML = this.renderResultScreen();
+                        break;
+                    case 'leaderboard':
+                        mainContent.innerHTML = this.renderLeaderboardScreen();
+                        break;
+                    case 'progress':
+                        mainContent.innerHTML = this.renderProgressScreen();
+                        break;
+                    case 'profile':
+                        mainContent.innerHTML = this.renderProfileScreen();
+                        break;
+                    case 'settings':
+                        mainContent.innerHTML = this.renderSettingsScreen();
+                        break;
+                    default:
+                        mainContent.innerHTML = this.renderMainMenu();
+                }
+            }
+
+            // --- SCREEN TEMPLATES ---
+
+            renderLoginScreen() {
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-md w-full text-center shadow-2xl border-2 border-indigo-300 animate-float">
+                        <div class="text-5xl mb-3">🚀</div>
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-1">LOG IN</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-medium">Enter your player name to begin</p>
+                        
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label class="text-xs font-bold text-indigo-800 uppercase tracking-wider block mb-1">Player Name</label>
+                                <input type="text" id="login-username" placeholder="e.g. Amirul_6Bestari" class="w-full px-4 py-3 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-600 bg-white/80 font-medium">
+                            </div>
+                            <button onclick="app.handleLogin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg game-btn">
+                                Log In 🎮
+                            </button>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-indigo-100">
+                            <p class="text-xs text-indigo-600">New player?</p>
+                            <button onclick="app.switchScreen('register')" class="mt-2 text-indigo-700 font-bold hover:underline text-sm">
+                                Create an Account ✨
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderRegisterScreen() {
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-md w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <div class="text-5xl mb-3">✨</div>
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-1">CREATE AN ACCOUNT</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-medium">Choose your favourite avatar</p>
+                        
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label class="text-xs font-bold text-indigo-800 uppercase tracking-wider block mb-1">Player Name</label>
+                                <input type="text" id="reg-username" placeholder="Full name or nickname" class="w-full px-4 py-3 rounded-xl border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-600 bg-white/80 font-medium">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-indigo-800 uppercase tracking-wider block mb-2">Choose an Avatar</label>
+                                <div class="grid grid-cols-5 gap-2" id="avatar-selector">
+                                    <button type="button" onclick="app.selectAvatar('👦')" class="avatar-opt p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-2xl game-btn">👦</button>
+                                    <button type="button" onclick="app.selectAvatar('👧')" class="avatar-opt p-3 rounded-xl border-2 border-transparent bg-white text-2xl game-btn">👧</button>
+                                    <button type="button" onclick="app.selectAvatar('🦸‍♂️')" class="avatar-opt p-3 rounded-xl border-2 border-transparent bg-white text-2xl game-btn">🦸‍♂️</button>
+                                    <button type="button" onclick="app.selectAvatar('🐱')" class="avatar-opt p-3 rounded-xl border-2 border-transparent bg-white text-2xl game-btn">🐱</button>
+                                    <button type="button" onclick="app.selectAvatar('🤖')" class="avatar-opt p-3 rounded-xl border-2 border-transparent bg-white text-2xl game-btn">🤖</button>
+                                </div>
+                            </div>
+                            <button onclick="app.handleRegister()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl shadow-lg game-btn">
+                                Register and Play 🚀
+                            </button>
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="app.switchScreen('login')" class="text-indigo-600 text-xs font-semibold hover:underline">
+                                &larr; Back to Log In
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderMainMenu() {
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-2xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <span class="text-5xl mb-2 inline-block animate-float">🌟</span>
+                        <h2 class="text-3xl font-extrabold text-indigo-900 mb-1">MAIN MENU</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Choose a game mode or view your progress</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="app.switchScreen('topics')" class="p-5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl shadow-lg game-btn flex items-center space-x-4 text-left">
+                                <span class="text-3xl bg-white/20 p-3 rounded-xl">🎮</span>
+                                <div>
+                                    <h3 class="font-bold text-lg">Start Playing</h3>
+                                    <p class="text-xs text-indigo-100">Choose a Year 6 maths topic</p>
+                                </div>
+                            </button>
+                            
+                            <button onclick="app.switchScreen('leaderboard')" class="p-5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl shadow-lg game-btn flex items-center space-x-4 text-left">
+                                <span class="text-3xl bg-white/20 p-3 rounded-xl">🏆</span>
+                                <div>
+                                    <h3 class="font-bold text-lg">Leaderboard</h3>
+                                    <p class="text-xs amber-100">See the top players</p>
+                                </div>
+                            </button>
+
+                            <button onclick="app.switchScreen('progress')" class="p-5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl shadow-lg game-btn flex items-center space-x-4 text-left">
+                                <span class="text-3xl bg-white/20 p-3 rounded-xl">📊</span>
+                                <div>
+                                    <h3 class="font-bold text-lg">My Progress</h3>
+                                    <p class="text-xs text-emerald-100">View your results</p>
+                                </div>
+                            </button>
+
+                            <button onclick="app.switchScreen('profile')" class="p-5 bg-gradient-to-r from-blue-500 to-cyan-600 text-white rounded-2xl shadow-lg game-btn flex items-center space-x-4 text-left">
+                                <span class="text-3xl bg-white/20 p-3 rounded-xl">👤</span>
+                                <div>
+                                    <h3 class="font-bold text-lg">Player Profile</h3>
+                                    <p class="text-xs text-cyan-100">View your account and avatar</p>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="mt-6 flex justify-center space-x-4">
+                            <button onclick="app.switchScreen('settings')" class="px-6 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                ⚙️ Settings
+                            </button>
+                            <button onclick="app.logout()" class="px-6 py-2.5 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-xl font-bold text-xs game-btn">
+                                🚪 Log Out
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderTopicSelection() {
+                const topics = [
+                    { id: 1, title: 'DISTANCE BETWEEN TWO COORDINATES', desc: 'First quadrant, scale, horizontal and vertical distance', icon: '📍', color: 'from-blue-500 to-indigo-600' },
+                    { id: 2, title: 'RATIO OF TWO QUANTITIES', desc: 'Express ratios in their simplest form', icon: '⚖️', color: 'from-violet-500 to-purple-600' },
+                    { id: 3, title: 'DETERMINING PROPORTIONAL QUANTITIES', desc: 'Find unknown quantities using proportion', icon: '📊', color: 'from-amber-500 to-orange-600' },
+                    { id: 4, title: 'PROBLEM SOLVING', desc: 'Solve problems involving coordinates, ratio and proportion', icon: '🧩', color: 'from-emerald-500 to-teal-600' }
+                ];
+
+                return `
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-3xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mb-1">CHOOSE A MATHS TOPIC</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Choose one of four Year 6 KSSR topics</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                            ${topics.map(t => `
+                                <div onclick="app.selectTopic(${t.id})" class="p-5 bg-gradient-to-r ${t.color} text-white rounded-2xl shadow-lg game-btn cursor-pointer flex flex-col justify-between">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-3xl p-2 bg-white/20 rounded-xl">${t.icon}</span>
+                                        <span class="text-xs bg-black/20 px-2.5 py-1 rounded-full font-bold">60 Questions</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-base mb-1">${t.title}</h3>
+                                        <p class="text-xs text-white/80">${t.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-6 text-left">
+                            <button onclick="app.switchScreen('menu')" class="px-5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                &larr; Back to Main Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderDifficultySelection() {
+                const difficulties = [
+                    { id: 'Mudah', title: '🟢 EASY', desc: 'Practise the basics', color: 'from-emerald-500 to-teal-600' },
+                    { id: 'Sederhana', title: '🟡 MEDIUM', desc: 'Apply what you know using scales and calculations', color: 'from-amber-500 to-orange-600' },
+                    { id: 'Susah', title: '🔴 HARD', desc: 'Reason through real-life problems', color: 'from-rose-500 to-red-600' }
+                ];
+
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <h2 class="text-2xl font-extrabold text-indigo-900 mb-1">CHOOSE A DIFFICULTY LEVEL</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Each level contains 20 questions</p>
+                        
+                        <div class="space-y-4">
+                            ${difficulties.map(d => `
+                                <div onclick="app.selectDifficulty('${d.id}')" class="p-5 bg-gradient-to-r ${d.color} text-white rounded-2xl shadow-lg game-btn cursor-pointer flex items-center justify-between">
+                                    <div class="text-left">
+                                        <h3 class="font-bold text-lg">${d.title}</h3>
+                                        <p class="text-xs text-white/90">${d.desc}</p>
+                                    </div>
+                                    <span class="text-2xl">&rarr;</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-6 text-left">
+                            <button onclick="app.switchScreen('topics')" class="px-5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                &larr; Back to Topics
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderTimerSelection() {
+                const timers = [
+                    { id: 30, title: '⏱️ 30 SECONDS', desc: 'A quick challenge', color: 'from-blue-500 to-indigo-600' },
+                    { id: 60, title: '⏱️ 1 MINUTE', desc: 'More time to think and calculate', color: 'from-violet-500 to-purple-600' },
+                    { id: 0, title: '♾️ NO TIME LIMIT', desc: 'Answer at your own pace', color: 'from-emerald-500 to-teal-600' }
+                ];
+
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <h2 class="text-2xl font-extrabold text-indigo-900 mb-1">CHOOSE A TIME LIMIT</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Set the time limit for each question</p>
+                        
+                        <div class="space-y-4">
+                            ${timers.map(t => `
+                                <div onclick="app.startQuizSession(${t.id})" class="p-5 bg-gradient-to-r ${t.color} text-white rounded-2xl shadow-lg game-btn cursor-pointer flex items-center justify-between">
+                                    <div class="text-left">
+                                        <h3 class="font-bold text-lg">${t.title}</h3>
+                                        <p class="text-xs text-white/90">${t.desc}</p>
+                                    </div>
+                                    <span class="text-2xl">&rarr;</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-6 text-left">
+                            <button onclick="app.switchScreen('difficulty')" class="px-5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                &larr; Back to Difficulty Levels
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderQuizScreen() {
+                const q = this.activeQuestions[this.currentQuestionIndex];
+                const progressPercent = ((this.currentQuestionIndex + 1) / this.activeQuestions.length) * 100;
+
+                return `
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-3xl w-full shadow-2xl border-2 border-indigo-300">
+                        <!-- Top HUD Status & Home Button -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                            <div class="flex items-center space-x-2">
+                                <button onclick="app.confirmHome()" title="Back to Main Menu" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-xl text-xs font-bold shadow game-btn flex items-center space-x-1">
+                                    <span>🏠 Menu</span>
+                                </button>
+                                <div class="text-xs font-bold text-indigo-900">
+                                    QUESTION <span id="q-num">${this.currentQuestionIndex + 1}</span>/20
+                                </div>
+                            </div>
+                            <div class="text-xs font-bold text-indigo-900">
+                                MARKS: <span id="curr-score">${this.score}</span>/100
+                            </div>
+                            <div class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl border border-rose-200">
+                                TIME: <span id="timer-display">--:--</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-indigo-100 h-2.5 rounded-full mb-6 overflow-hidden">
+                            <div class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: ${progressPercent}%"></div>
+                        </div>
+
+                        <!-- Diagram or Visual representation canvas/box -->
+                        <div id="diagram-container" class="mb-6 bg-white p-4 rounded-2xl border border-indigo-200 flex flex-col items-center justify-center">
+                            <canvas id="quiz-canvas" width="400" height="180" class="max-w-full rounded-xl bg-slate-50 border border-slate-200"></canvas>
+                        </div>
+
+                        <!-- Question text -->
+                        <div class="mb-6">
+                            <span class="inline-block bg-indigo-100 text-indigo-800 text-[10px] font-bold px-3 py-1 rounded-full mb-2">${q.topic} &bull; ${({Easy: 'Easy', Sederhana: 'Medium', Susah: 'Hard'})[q.difficulty]}</span>
+                            <h3 class="text-base sm:text-lg font-bold text-indigo-950 leading-relaxed">${q.question}</h3>
+                        </div>
+
+                        <!-- Options / Answer Input -->
+                        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                            ${q.options.map((opt, idx) => `
+                                <button value="${opt}" onclick="app.submitAnswer(this.value)" class="option-btn p-4 text-left font-semibold text-sm rounded-2xl border-2 border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-600 text-indigo-900 transition shadow-sm">
+                                    <span class="inline-block w-7 h-7 bg-indigo-100 text-indigo-700 rounded-lg text-center leading-7 mr-2 font-bold">${String.fromCharCode(65 + idx)}</span>
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Feedback Box (Hidden initially) -->
+                        <div id="feedback-box" class="hidden p-4 rounded-2xl mb-4 font-medium text-sm"></div>
+
+                        <!-- Next / Submit Controls -->
+                        <div class="flex justify-end space-x-3">
+                            <button id="next-btn" onclick="app.nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg game-btn">
+                                Next &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderResultScreen() {
+                const totalQ = this.activeQuestions.length;
+                const accuracy = Math.round((this.correctCount / totalQ) * 100);
+
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <div class="text-6xl mb-3 animate-bounce">🎉</div>
+                        <h2 class="text-3xl font-extrabold text-indigo-900 mb-1">WELL DONE! QUIZ COMPLETE</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Your results have been saved</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6 text-left">
+                            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                                <p class="text-xs text-indigo-600 font-bold">SCORE</p>
+                                <p class="text-2xl font-extrabold text-indigo-900">${this.score} / 100</p>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                                <p class="text-xs text-emerald-600 font-bold">ACCURACY</p>
+                                <p class="text-2xl font-extrabold text-emerald-900">${accuracy}%</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+                                <p class="text-xs text-blue-600 font-bold">CORRECT ANSWERS</p>
+                                <p class="text-xl font-bold text-blue-900">${this.correctCount} / ${totalQ}</p>
+                            </div>
+                            <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200">
+                                <p class="text-xs text-rose-600 font-bold">INCORRECT ANSWERS</p>
+                                <p class="text-xl font-bold text-rose-900">${this.wrongCount} / ${totalQ}</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="app.restartQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg game-btn">
+                                🔄 Play This Level Again
+                            </button>
+                            <button onclick="app.switchScreen('topics')" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3.5 rounded-xl shadow-lg game-btn">
+                                📚 Choose Another Topic
+                            </button>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="app.switchScreen('leaderboard')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl shadow-lg game-btn text-xs">
+                                    🏆 Leaderboard
+                                </button>
+                                <button onclick="app.switchScreen('menu')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-3 rounded-xl shadow-lg game-btn text-xs">
+                                    🏠 Main Menu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderLeaderboardScreen() {
+                const userList = Object.values(this.users).sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+
+                return `
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-2xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <span class="text-5xl mb-2 inline-block">🏆</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mb-1">LEADERBOARD</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Top players ranked by total score</p>
+                        
+                        <div class="space-y-3 max-h-96 overflow-y-auto pr-2 mb-6">
+                            ${userList.length === 0 ? '<p class="text-gray-500 text-sm">No players have registered yet.</p>' : ''}
+                            ${userList.map((u, idx) => `
+                                <div class="flex items-center justify-between p-4 rounded-2xl ${idx === 0 ? 'bg-amber-100 border-2 border-amber-300' : 'bg-white/90 border border-indigo-100'} shadow-sm">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow">${idx + 1}</span>
+                                        <span class="text-3xl">${u.avatar}</span>
+                                        <div class="text-left">
+                                            <p class="font-bold text-indigo-900 text-sm">${u.name}</p>
+                                            <p class="text-[10px] text-indigo-600 font-semibold">Games Completed: ${u.gamesPlayed || 0}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="font-extrabold text-indigo-900 text-base">${u.totalScore || 0}</span>
+                                        <span class="text-[10px] text-indigo-600 block">Marks</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="text-left">
+                            <button onclick="app.switchScreen('menu')" class="px-5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                &larr; Back to Main Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderProgressScreen() {
+                const u = this.users[this.currentUser];
+                const accuracy = u.totalAnswered ? Math.round((u.totalCorrect / u.totalAnswered) * 100) : 0;
+
+                return `
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-2xl w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <span class="text-5xl mb-2 inline-block">📊</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-indigo-900 mb-1">MY PROGRESS</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Review your results</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-left">
+                            <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-200">
+                                <p class="text-[10px] text-indigo-600 font-bold">TOTAL GAMES</p>
+                                <p class="text-xl font-extrabold text-indigo-900">${u.gamesPlayed || 0}</p>
+                            </div>
+                            <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                                <p class="text-[10px] text-emerald-600 font-bold">QUESTIONS ANSWERED</p>
+                                <p class="text-xl font-extrabold text-emerald-900">${u.totalAnswered || 0}</p>
+                            </div>
+                            <div class="bg-blue-50 p-3 rounded-2xl border border-blue-200">
+                                <p class="text-[10px] text-blue-600 font-bold">ACCURACY</p>
+                                <p class="text-xl font-extrabold text-blue-900">${accuracy}%</p>
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                                <p class="text-[10px] text-amber-600 font-bold">TOTAL SCORE</p>
+                                <p class="text-xl font-extrabold text-amber-900">${u.totalScore || 0}</p>
+                            </div>
+                        </div>
+
+                        <!-- Topic Stars Breakdown -->
+                        <div class="bg-white/90 p-5 rounded-2xl border border-indigo-200 text-left mb-6 space-y-4">
+                            <h3 class="font-bold text-indigo-900 text-sm mb-2">Progress by Topic</h3>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-indigo-800 mb-1">
+                                    <span>Distance Between Two Coordinates</span>
+                                    <span>★★★★★</span>
+                                </div>
+                                <div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-indigo-600 h-2 rounded-full" style="width: 85%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-indigo-800 mb-1">
+                                    <span>Ratio of Two Quantities</span>
+                                    <span>★★★★☆</span>
+                                </div>
+                                <div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-violet-600 h-2 rounded-full" style="width: 75%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-indigo-800 mb-1">
+                                    <span>Determining Proportional Quantities</span>
+                                    <span>★★★☆☆</span>
+                                </div>
+                                <div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-amber-500 h-2 rounded-full" style="width: 60%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-indigo-800 mb-1">
+                                    <span>Problem Solving</span>
+                                    <span>★★★★☆</span>
+                                </div>
+                                <div class="w-full bg-indigo-100 h-2 rounded-full"><div class="bg-emerald-600 h-2 rounded-full" style="width: 80%"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="text-left">
+                            <button onclick="app.switchScreen('menu')" class="px-5 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-xl font-bold text-xs game-btn">
+                                &larr; Back to Main Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderProfileScreen() {
+                const u = this.users[this.currentUser];
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-md w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <div class="text-6xl mb-3">${u.avatar}</div>
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-1">${u.name}</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Year 6 Mathematics Pupil</p>
+                        
+                        <div class="space-y-3 text-left mb-6">
+                            <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200 flex justify-between items-center">
+                                <span class="text-xs font-bold text-indigo-800">Total Score</span>
+                                <span class="font-extrabold text-indigo-900 text-base">${u.totalScore || 0}</span>
+                            </div>
+                            <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200 flex justify-between items-center">
+                                <span class="text-xs font-bold text-indigo-800">Games Completed</span>
+                                <span class="font-extrabold text-indigo-900 text-base">${u.gamesPlayed || 0}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-left">
+                            <button onclick="app.switchScreen('menu')" class="w-full px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs game-btn text-center">
+                                &larr; Back to Main Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderSettingsScreen() {
+                return `
+                    <div class="glass-panel p-8 rounded-3xl max-w-md w-full text-center shadow-2xl border-2 border-indigo-300">
+                        <span class="text-5xl mb-2 inline-block">⚙️</span>
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-1">GAME SETTINGS</h2>
+                        <p class="text-xs text-indigo-600 mb-6 font-semibold">Game preferences</p>
+                        
+                        <div class="space-y-4 text-left mb-6">
+                            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-800">Audio and Sound Effects</span>
+                                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">On</span>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-800">Screen Orientation</span>
+                                <span class="text-xs font-bold text-indigo-600 bg-white px-2.5 py-1 rounded-lg border border-indigo-200">Automatic</span>
+                            </div>
+                        </div>
+
+                        <div class="text-left">
+                            <button onclick="app.switchScreen('menu')" class="w-full px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs game-btn text-center">
+                                &larr; Back to Main Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- CONTROLLER ACTIONS & LOGIC ---
+
+            switchScreen(screen) {
+                this.currentScreen = screen;
+                this.render();
+            }
+
+            selectAvatar(avatar) {
+                this.selectedAvatarSymbol = avatar;
+                document.querySelectorAll('.avatar-opt').forEach(btn => {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50');
+                    btn.classList.add('border-transparent', 'bg-white');
+                });
+                event.currentTarget.classList.remove('border-transparent', 'bg-white');
+                event.currentTarget.classList.add('border-indigo-600', 'bg-indigo-50');
+            }
+
+            handleRegister() {
+                const nameInput = document.getElementById('reg-username');
+                const name = nameInput ? nameInput.value.trim() : '';
+                const avatar = this.selectedAvatarSymbol || '👦';
+
+                if (!name) {
+                    this.showModal('⚠️ Registration Error', 'Enter a player name to register.');
+                    return;
+                }
+
+                if (this.users[name]) {
+                    this.showModal('⚠️ Account Already Exists', 'This name is already registered. Choose another name or log in.');
+                    return;
+                }
+
+                this.users[name] = {
+                    name: name,
+                    avatar: avatar,
+                    totalScore: 0,
+                    gamesPlayed: 0,
+                    totalAnswered: 0,
+                    totalCorrect: 0
+                };
+                this.currentUser = name;
+                this.saveDatabase();
+                this.switchScreen('menu');
+            }
+
+            handleLogin() {
+                const nameInput = document.getElementById('login-username');
+                const name = nameInput ? nameInput.value.trim() : '';
+
+                if (!name) {
+                    this.showModal('⚠️ Login Error', 'Enter your player name.');
+                    return;
+                }
+
+                if (!this.users[name]) {
+                    this.showModal('⚠️ Account Unavailable', 'We could not find this account. Create an account to play.');
+                    return;
+                }
+
+                this.currentUser = name;
+                this.saveDatabase();
+                this.switchScreen('menu');
+            }
+
+            logout() {
+                this.currentUser = null;
+                this.saveDatabase();
+                this.switchScreen('login');
+            }
+
+            selectTopic(topicId) {
+                const topicMap = {
+                    1: 'Distance Between Two Coordinates',
+                    2: 'Ratio of Two Quantities',
+                    3: 'Determining Proportional Quantities',
+                    4: 'Problem Solving'
+                };
+                this.selectedTopic = topicMap[topicId];
+                this.switchScreen('difficulty');
+            }
+
+            selectDifficulty(diff) {
+                this.selectedDifficulty = diff;
+                this.switchScreen('timer');
+            }
+
+            startQuizSession(timerMode) {
+                this.selectedTimerMode = timerMode;
+                
+                // Filter 20 questions based on selected topic and difficulty
+                const filtered = this.questionBank.filter(q => q.topic === this.selectedTopic && q.difficulty === this.selectedDifficulty);
+                // Shuffle and pick 20
+                this.activeQuestions = filtered.sort(() => 0.5 - Math.random()).slice(0, 20);
+                
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.wrongCount = 0;
+                this.startTime = Date.now();
+                
+                this.switchScreen('quiz');
+            }
+
+            startQuestionTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                
+                if (this.selectedTimerMode === 0) {
+                    document.getElementById('timer-display').innerText = '♾️ No Time Limit';
+                    return;
+                }
+
+                this.timeRemaining = this.selectedTimerMode;
+                document.getElementById('timer-display').innerText = `00:${String(this.timeRemaining).padStart(2, '0')}`;
+
+                this.timerInterval = setInterval(() => {
+                    this.timeRemaining--;
+                    const display = document.getElementById('timer-display');
+                    if (display) {
+                        display.innerText = `00:${String(Math.max(0, this.timeRemaining)).padStart(2, '0')}`;
+                    }
+
+                    if (this.timeRemaining <= 0) {
+                        clearInterval(this.timerInterval);
+                        if (!this.isAnswered) {
+                            this.handleTimeout();
+                        }
+                    }
+                }, 1000);
+            }
+
+            handleTimeout() {
+                this.isAnswered = true;
+                this.wrongCount++;
+                const q = this.activeQuestions[this.currentQuestionIndex];
+                
+                const feedbackBox = document.getElementById('feedback-box');
+                feedbackBox.className = 'p-4 rounded-2xl mb-4 font-medium text-sm bg-amber-100 text-amber-900 border border-amber-300';
+                feedbackBox.innerHTML = `⏱️ <strong>Time’s up!</strong> The correct answer is: <strong>${q.correct}</strong>.<br><small>${q.explanation}</small>`;
+                feedbackBox.classList.remove('hidden');
+
+                document.getElementById('next-btn').classList.remove('hidden');
+                
+                // Disable option buttons
+                document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            }
+
+            submitAnswer(selectedOption) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                if (this.timerInterval) clearInterval(this.timerInterval);
+
+                const q = this.activeQuestions[this.currentQuestionIndex];
+                const isCorrect = (selectedOption === q.correct);
+
+                const feedbackBox = document.getElementById('feedback-box');
+                
+                if (isCorrect) {
+                    this.score += 5;
+                    this.correctCount++;
+                    feedbackBox.className = 'p-4 rounded-2xl mb-4 font-medium text-sm bg-emerald-100 text-emerald-900 border border-emerald-300';
+                    feedbackBox.innerHTML = `🎉 <strong>CORRECT! +5 MARKS</strong><br><small>${q.explanation}</small>`;
+                } else {
+                    this.wrongCount++;
+                    feedbackBox.className = 'p-4 rounded-2xl mb-4 font-medium text-sm bg-rose-100 text-rose-900 border border-rose-300';
+                    feedbackBox.innerHTML = `❌ <strong>INCORRECT</strong><br>The correct answer is: <strong>${q.correct}</strong>.<br><small>${q.explanation}</small>`;
+                }
+
+                feedbackBox.classList.remove('hidden');
+                document.getElementById('curr-score').innerText = this.score;
+                document.getElementById('next-btn').classList.remove('hidden');
+
+                // Highlight correct / incorrect buttons
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    if (btn.value === q.correct) {
+                        btn.classList.remove('bg-white', 'border-indigo-200');
+                        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                    } else if (btn.value === selectedOption && !isCorrect) {
+                        btn.classList.remove('bg-white', 'border-indigo-200');
+                        btn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+                    }
+                });
+            }
+
+            nextQuestion() {
+                this.isAnswered = false;
+                this.currentQuestionIndex++;
+
+                if (this.currentQuestionIndex >= this.activeQuestions.length) {
+                    this.finishQuizSession();
+                } else {
+                    this.render();
+                }
+            }
+
+            finishQuizSession() {
+                // Update User profile stats
+                const u = this.users[this.currentUser];
+                u.totalScore = (u.totalScore || 0) + this.score;
+                u.gamesPlayed = (u.gamesPlayed || 0) + 1;
+                u.totalAnswered = (u.totalAnswered || 0) + this.activeQuestions.length;
+                u.totalCorrect = (u.totalCorrect || 0) + this.correctCount;
+                this.saveDatabase();
+
+                this.switchScreen('results');
+            }
+
+            restartQuiz() {
+                this.startQuizSession(this.selectedTimerMode);
+            }
+
+            confirmHome() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.showConfirmModal('⚠️ Back to Main Menu?', 'Leave this quiz? Your score for this session will be lost.', () => {
+                    this.switchScreen('menu');
+                });
+            }
+
+            showConfirmModal(title, message, onConfirmCallback) {
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-message').innerText = message;
+                const actions = document.getElementById('modal-actions');
+                actions.innerHTML = `
+                    <button onclick="app.closeModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2.5 px-5 rounded-xl transition">Cancel</button>
+                    <button id="modal-confirm-btn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-lg transition">Yes, Go Back</button>
+                `;
+                document.getElementById('modal-confirm-btn').onclick = () => {
+                    this.closeModal();
+                    if (onConfirmCallback) onConfirmCallback();
+                };
+                document.getElementById('modal-container').classList.remove('hidden');
+            }
+
+            renderCanvasDiagram() {
+                const canvas = document.getElementById('quiz-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const q = this.activeQuestions[this.currentQuestionIndex];
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (q.diagram && q.diagram.type === 'coordinate') {
+                    // Draw Coordinate Grid Sukuan Pertama
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 1;
+                    for (let x = 65; x < canvas.width - 20; x += 35) {
+                        ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, canvas.height - 30); ctx.stroke();
+                    }
+                    for (let y = canvas.height - 46; y >= 10; y -= 16) {
+                        ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(canvas.width - 20, y); ctx.stroke();
+                    }
+
+                    // Axes
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(30, canvas.height - 30); ctx.lineTo(canvas.width - 20, canvas.height - 30); ctx.stroke(); // X axis
+                    ctx.beginPath(); ctx.moveTo(30, canvas.height - 30); ctx.lineTo(30, 10); ctx.stroke(); // Y axis
+
+                    // Labels
+                    ctx.fillStyle = '#1e293b';
+                    ctx.font = '10px Fredoka';
+                    ctx.fillText('0', 18, canvas.height - 18);
+                    ctx.fillText('x', canvas.width - 15, canvas.height - 18);
+                    ctx.fillText('y', 18, 15);
+
+                    // Plot points
+                    q.diagram.points.forEach((p, idx) => {
+                        const px = 30 + (p.x * 35);
+                        const py = (canvas.height - 30) - (p.y * 16);
+                        ctx.fillStyle = idx === 0 ? '#4f46e5' : (idx === 1 ? '#ef4444' : '#10b981');
+                        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#1e293b';
+                        ctx.font = 'bold 12px Fredoka';
+                        ctx.fillText(`${p.name}(${p.x},${p.y})`, px + 8, py - 4);
+                    });
+
+                    if (q.diagram.scale) {
+                        ctx.fillStyle = '#6366f1';
+                        ctx.font = '11px Fredoka';
+                        ctx.fillText(`Scale: ${q.diagram.scale}`, 40, 20);
+                    }
+                } else if (q.diagram && q.diagram.type === 'ratio_objects') {
+                    // Draw Ratio Objects visual illustration
+                    let startX = 40;
+                    let startY = 40;
+                    q.diagram.items.forEach((item, groupIdx) => {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.font = 'bold 12px Fredoka';
+                        ctx.fillText(`${item.name} (${item.count ?? '?'}):`, startX, startY);
+                        
+                        startY += 20;
+                        for (let c = 0; c < Math.min(item.count, 12); c++) {
+                            ctx.fillStyle = item.color;
+                            ctx.beginPath();
+                            ctx.arc(startX + (c * 22), startY, 8, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        if (item.count > 12) {
+                            ctx.fillStyle = '#1e293b';
+                            ctx.font = '10px Fredoka';
+                            ctx.fillText(`... (+${item.count - 12} more)`, startX + (12 * 22), startY + 4);
+                        }
+                        startY += 40;
+                    });
+                } else {
+                    // Proportion / default banner
+                    ctx.fillStyle = '#4f46e5';
+                    ctx.font = 'bold 14px Fredoka';
+                    ctx.fillText(q.diagram ? q.diagram.text : 'Year 6 KSSR Mathematics', 40, 90);
+                }
+            }
+
+            showModal(title, message) {
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-message').innerText = message;
+                document.getElementById('modal-container').classList.remove('hidden');
+            }
+
+            closeModal() {
+                document.getElementById('modal-container').classList.add('hidden');
+            }
+        }
+
+        // Initialize application instance on window load
+        let app;
+        window.onload = function() {
+            app = new MathKidsApp();
+            app.render();
+        };
+    </script>
+</body>
+</html>

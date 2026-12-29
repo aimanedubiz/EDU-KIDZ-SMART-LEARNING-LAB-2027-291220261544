@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH KIDS – EDU KIDZ | YEAR 3 – SHAPES</title>
+    <!-- Tailwind CSS for modern responsive desktop UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Poppins for playful education look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        /* Custom animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.8); }
+        }
+        .glow-box {
+            animation: pulse-glow 3s infinite;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="selection:bg-cyan-300 selection:text-cyan-900">
+
+    <div id="app" class="min-h-screen flex flex-col justify-between">
+        
+        <!-- Header Bar -->
+        <header class="bg-white/80 backdrop-blur-md border-b border-cyan-100 sticky top-0 z-50 px-6 py-4 shadow-sm">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="appState.navigate('menu')">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-2xl flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
+                        📐
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">MATH KIDS – EDU KIDZ</h1>
+                        <p class="text-xs font-semibold text-slate-500">Year 3 Mathematics • Shapes</p>
+                    </div>
+                </div>
+
+                <!-- User Profile & Navigation Info -->
+                <div id="header-user-info" class="flex items-center space-x-3 hidden">
+                    <span class="bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-xl text-sm font-bold border border-cyan-200" id="header-username">Pupil</span>
+                    <button onclick="appState.navigate('progress')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold px-3 py-1.5 rounded-xl text-sm transition flex items-center gap-1 border border-emerald-200">
+                        📊 Progress
+                    </button>
+                    <button onclick="appState.navigate('leaderboard')" class="bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold px-3 py-1.5 rounded-xl text-sm transition flex items-center gap-1 border border-amber-200">
+                        🏆 Leaderboard
+                    </button>
+                    <button onclick="appState.logout()" class="bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold px-3 py-1.5 rounded-xl text-sm transition border border-rose-200">
+                        Log Out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dynamic Viewport -->
+        <main id="main-viewport" class="flex-grow max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 flex items-center justify-center">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white/60 border-t border-cyan-100 py-4 text-center text-xs text-slate-500 font-medium">
+            &copy; 2026 Math Kids Edu Kidz • Malaysian Primary School Standard Curriculum (KSSR)
+        </footer>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. QUESTION DATABASE (240 UNIQUE QUESTIONS)
+        // ==========================================
+        const questionDatabase = [
+            // --- KATEGORI 1: KENALI PRISMA DAN BUKAN PRISMA (60 Soalan) ---
+            // Senang (20)
+            {
+                id: "BT_T3_001", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these is a triangular prism?",
+                pilihan: ["Triangular prism", "Sphere", "Square-based pyramid", "Cone"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "A triangular prism has two equal, parallel triangular bases."
+            },
+            {
+                id: "BT_T3_002", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Choose the solid that is not a prism.",
+                pilihan: ["Sphere", "Square-based prism", "Triangular prism", "Cuboid"],
+                jawapan: "Sphere", markah: 5,
+                gambarajah: "SVG_SPHERE", penerangan: "A sphere has one curved surface and has no flat faces."
+            },
+            {
+                id: "BT_T3_003", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which 3D shape has two square bases and rectangular side faces?",
+                pilihan: ["Square-based prism", "Cylinder", "Cone", "Pyramid"],
+                jawapan: "Square-based prism", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_EMPAT", penerangan: "The two parallel square bases give a square-based prism its name."
+            },
+            {
+                id: "BT_T3_004", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Muka Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A cuboid is a prism. How many flat faces does it have?",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid has 6 flat faces."
+            },
+            {
+                id: "BT_T3_005", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bucu Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many vertices does a triangular prism have?",
+                pilihan: ["6", "5", "8", "4"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "There are 3 vertices on each of the two triangular bases, making 6."
+            },
+            {
+                id: "BT_T3_006", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Rusuk Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many edges does a cube have?",
+                pilihan: ["12", "8", "6", "9"],
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_KUBUS", penerangan: "A cube has 12 edges of equal length."
+            },
+            {
+                id: "BT_T3_007", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which solid has a circular base and one vertex?",
+                pilihan: ["Cone", "Triangular prism", "Cuboid", "Cylinder"],
+                jawapan: "Cone", markah: 5,
+                gambarajah: "SVG_KON", penerangan: "A cone has one circular base and one vertex."
+            },
+            {
+                id: "BT_T3_008", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Tapak Prisma", tahap: "Senang", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What shape is the base of a triangular prism?",
+                pilihan: ["Triangle", "Square", "Circle", "Quadrilateral"],
+                jawapan: "Triangle", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "Both bases of a triangular prism are triangles."
+            },
+            {
+                id: "BT_T3_009", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A prism has two parallel bases that are…",
+                pilihan: ["have the same shape and size", "are curved", "are circular", "have only one vertex"],
+                jawapan: "have the same shape and size", markah: 5,
+                gambarajah: "SVG_PRISMA_COMPARISON", penerangan: "The bases are congruent. They have the same shape and size."
+            },
+            {
+                id: "BT_T3_010", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Is a cylinder a prism? Why?",
+                pilihan: ["No, it has a curved surface and circular bases", "Yes, it has two bases", "Yes, it has faces", "No, it has no vertices"],
+                jawapan: "No, it has a curved surface and circular bases", markah: 5,
+                gambarajah: "SVG_SILINDER", penerangan: "A cylinder has a curved surface. A prism has flat polygonal faces."
+            },
+            {
+                id: "BT_T3_011", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bucu Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A triangular prism has __ vertices.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "A triangular prism has 6 vertices."
+            },
+            {
+                id: "BT_T3_012", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Rusuk Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many edges does a triangular prism have?",
+                pilihan: ["9", "6", "12", "8"],
+                jawapan: "9", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "A triangular prism has 9 edges."
+            },
+            {
+                id: "BT_T3_013", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A cuboid pencil case is an example of a…",
+                pilihan: ["Quadrilateral prism", "Triangular prism", "Pyramid", "Cone"],
+                jawapan: "Quadrilateral prism", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid is a quadrilateral prism."
+            },
+            {
+                id: "BT_T3_014", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Muka Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many faces does a triangular prism have altogether?",
+                pilihan: ["5", "6", "4", "3"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "Two triangular bases and three rectangular side faces make five faces."
+            },
+            {
+                id: "BT_T3_015", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Senang", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these solids has no edges or vertices?",
+                pilihan: ["Sphere", "Cube", "Prism", "Cuboid"],
+                jawapan: "Sphere", markah: 5,
+                gambarajah: "SVG_SPHERE", penerangan: "A sphere has no edges or vertices."
+            },
+            {
+                id: "BT_T3_016", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What shape are the side faces of a right triangular prism?",
+                pilihan: ["Rectangle", "Triangle", "Circle", "Square"],
+                jawapan: "Rectangle", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "The side faces are rectangles."
+            },
+            {
+                id: "BT_T3_017", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Tapak Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A quadrilateral prism has two bases shaped like a __.",
+                jawapan: "quadrilateral", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_EMPAT", penerangan: "Both bases are quadrilaterals."
+            },
+            {
+                id: "BT_T3_018", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which prism does a thick textbook resemble?",
+                pilihan: ["Quadrilateral prism", "Sphere", "Cone", "Pyramid"],
+                jawapan: "Quadrilateral prism", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A thick textbook resembles a cuboid, which is a quadrilateral prism."
+            },
+            {
+                id: "BT_T3_019", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A square-based pyramid is not a prism because it has…",
+                pilihan: ["one base and side faces meeting at an apex", "two bases of the same size", "no vertices", "only flat quadrilateral faces"],
+                jawapan: "one base and side faces meeting at an apex", markah: 5,
+                gambarajah: "SVG_PYRAMID", penerangan: "A pyramid has one base. A prism has two equal, parallel bases."
+            },
+            {
+                id: "BT_T3_020", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which statement about prisms is true?",
+                pilihan: ["It has identical cross-sections parallel to its bases", "It is always spherical", "It has no flat faces", "It has just one base"],
+                jawapan: "It has identical cross-sections parallel to its bases", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "Cross-sections parallel to the bases of a prism all have the same shape and size."
+            },
+
+            // Sederhana (20)
+            {
+                id: "BT_T3_021", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Label Bahagian Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                    soalan: "How do the bases and side faces of a right triangular prism differ?",
+                pilihan: ["The bases are triangular and the side faces are rectangular", "The bases are circular", "It has no side faces", "All the faces have the same shape"],
+                jawapan: "The bases are triangular and the side faces are rectangular", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "The two bases are triangles and the three side faces are rectangles."
+            },
+            {
+                id: "BT_T3_022", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bandingkan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What do a cube and a cuboid have in common?",
+                pilihan: ["Both have 6 faces, 12 edges and 8 vertices", "Both are round", "Both have only 5 faces", "They have nothing in common"],
+                jawapan: "Both have 6 faces, 12 edges and 8 vertices", markah: 5,
+                gambarajah: "SVG_CUBOID_KUBUS", penerangan: "Both have 6 faces, 12 edges and 8 vertices."
+            },
+            {
+                id: "BT_T3_023", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "A prism has 5 faces, 9 edges and 6 vertices. What is it?",
+                pilihan: ["Triangular prism", "Quadrilateral prism", "Cylinder", "Pyramid"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "These are the properties of a triangular prism."
+            },
+            {
+                id: "BT_T3_024", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Label Bahagian Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "The line where two faces of a prism meet is called an __.",
+                jawapan: "edge", markah: 5,
+                gambarajah: "SVG_PRISMA_LABEL_RUSUK", penerangan: "Two faces meet at an edge."
+            },
+            {
+                id: "BT_T3_025", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bandingkan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which pair contains two prisms?",
+                pilihan: ["Triangular prism and cuboid", "Cylinder and cone", "Sphere and pyramid", "Cone and cube"],
+                jawapan: "Triangular prism and cuboid", markah: 5,
+                gambarajah: "SVG_PAIR_PRISMA", penerangan: "A triangular prism and a cuboid are both prisms."
+            },
+            {
+                id: "BT_T3_026", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why is a cone not a prism?",
+                pilihan: ["It tapers to a point and has only one circular base", "It has a pointed vertex", "It is red", "It cannot roll"],
+                jawapan: "It tapers to a point and has only one circular base", markah: 5,
+                gambarajah: "SVG_KON", penerangan: "A cone tapers to a point and has only one circular base."
+            },
+            {
+                id: "BT_T3_027", kategori: "Kenali Prisma dan Bukan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What shape is a cross-section of a triangular prism cut parallel to its bases?",
+                pilihan: ["Triangle", "Square", "Circle", "Sphere"],
+                jawapan: "Triangle", markah: 5,
+                gambarajah: "SVG_PRISMA_CROSSSECTION", penerangan: "A slice parallel to either base produces a triangular cross-section."
+            },
+            {
+                id: "BT_T3_028", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bucu Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A corner where three edges of a cube meet is called a __.",
+                jawapan: "vertex", markah: 5,
+                gambarajah: "SVG_KUBUS_BUCU", penerangan: "A corner of a solid is called a vertex."
+            },
+            {
+                id: "BT_T3_029", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many flat faces does a cylinder have?",
+                pilihan: ["2", "3", "0", "1"],
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_SILINDER", penerangan: "A cylinder has two flat circular faces and one curved surface."
+            },
+            {
+                id: "BT_T3_030", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bandingkan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What is the main difference between a pyramid and a prism?",
+                pilihan: ["A pyramid has one base and an apex. A prism has two parallel bases.", "A pyramid has no edges", "A prism is circular", "There is no difference"],
+                jawapan: "A pyramid has one base and an apex. A prism has two parallel bases.", markah: 5,
+                gambarajah: "SVG_PRISMA_VS_PYRAMID", penerangan: "A pyramid has one base and an apex. A prism has two congruent, parallel bases."
+            },
+            {
+                id: "BT_T3_031", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "A tissue box is shaped like a cuboid. What type of prism is it?",
+                pilihan: ["Quadrilateral prism", "Triangular prism", "Cylinder", "Pyramid"],
+                jawapan: "Quadrilateral prism", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid is a quadrilateral prism."
+            },
+            {
+                id: "BT_T3_032", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these is not a property of a cube?",
+                pilihan: ["It has triangular faces", "It has 12 edges of equal length", "It has 6 equal faces", "It has 8 vertices"],
+                jawapan: "It has triangular faces", markah: 5,
+                gambarajah: "SVG_KUBUS", penerangan: "All six faces of a cube are squares."
+            },
+            {
+                id: "BT_T3_033", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Label Bahagian Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What shape is the bottom base of a triangular prism?",
+                pilihan: ["Triangle", "Quadrilateral", "Circle", "Pentagon"],
+                jawapan: "Triangle", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "The bottom base is a triangle."
+            },
+            {
+                id: "BT_T3_034", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "A tennis ball resembles a sphere. Why is a sphere not a prism?",
+                pilihan: ["It has no flat faces, edges or vertices", "It can bounce", "It is heavy", "It has vertices"],
+                jawapan: "It has no flat faces, edges or vertices", markah: 5,
+                gambarajah: "SVG_SPHERE", penerangan: "A sphere has a curved surface and has no flat polygonal faces."
+            },
+            {
+                id: "BT_T3_035", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A cuboid has __ vertices.",
+                jawapan: "8", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid has 8 vertices."
+            },
+            {
+                id: "BT_T3_036", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What solid does a traditional A-frame camping tent resemble?",
+                pilihan: ["Triangular prism", "Sphere", "Cylinder", "Cone"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_TENT_PRISMA", penerangan: "A tent with two triangular ends and a constant cross-section resembles a triangular prism."
+            },
+            {
+                id: "BT_T3_037", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bandingkan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What do the side faces of a right triangular prism and a cuboid have in common?",
+                pilihan: ["Both have rectangular side faces", "Both have no side faces", "Both have circular side faces", "Both have triangular side faces"],
+                jawapan: "Both have rectangular side faces", markah: 5,
+                gambarajah: "SVG_PRISMA_COMPARISON", penerangan: "Both solids have rectangular side faces."
+            },
+            {
+                id: "BT_T3_038", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Ciri Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many edges does a triangular prism have altogether?",
+                pilihan: ["9", "12", "6", "8"],
+                jawapan: "9", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "There are 3 edges on each base and 3 connecting the bases, making 9."
+            },
+            {
+                id: "BT_T3_039", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Bukan Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which solid has a circular base and a curved surface that tapers to a point?",
+                pilihan: ["Cone", "Cube", "Triangular prism", "Cuboid"],
+                jawapan: "Cone", markah: 5,
+                gambarajah: "SVG_KON", penerangan: "A cone has one circular base and tapers to a point."
+            },
+            {
+                id: "BT_T3_040", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Kenal Prisma", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which statement accurately describes a prism?",
+                pilihan: ["Its cross-sections parallel to its bases are identical", "It is always circular", "It has only one face", "It has no edges"],
+                jawapan: "Its cross-sections parallel to its bases are identical", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "Cross-sections parallel to its bases are identical."
+            },
+
+            // Susah (20)
+            {
+                id: "BT_T3_041", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Two identical right triangular prisms are joined along the rectangular faces opposite the right angles. Which solid can they form?",
+                pilihan: ["Cuboid", "Large sphere", "Cone", "Cylinder"],
+                jawapan: "Cuboid", markah: 5,
+                gambarajah: "SVG_COMBINE_PRISMA", penerangan: "The two right triangles can form a rectangle, giving the joined solid the shape of a cuboid."
+            },
+            {
+                id: "BT_T3_042", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A cube-shaped gift box has edges 5 cm long. What is the total length of its edges?",
+                pilihan: ["60 cm", "40 cm", "24 cm", "50 cm"],
+                jawapan: "60 cm", markah: 5,
+                gambarajah: "SVG_KUBUS_CALC", penerangan: "A cube has 12 edges. 12 × 5 cm = 60 cm."
+            },
+            {
+                id: "BT_T3_043", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Ciri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A prism has two pentagonal bases and seven faces altogether. What is it called?",
+                pilihan: ["Pentagonal prism", "Triangular prism", "Pentagonal-based pyramid", "Cuboid"],
+                jawapan: "Pentagonal prism", markah: 5,
+                gambarajah: "SVG_PENTAGON_PRISMA", penerangan: "A prism with pentagonal bases is called a pentagonal prism."
+            },
+            {
+                id: "BT_T3_044", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "The total number of faces and vertices on a triangular prism is __.",
+                jawapan: "11", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "A triangular prism has 5 faces and 6 vertices. 5 + 6 = 11."
+            },
+            {
+                id: "BT_T3_045", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Ciri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Why is a cylindrical bottle not classified as a prism?",
+                pilihan: ["A cylinder has a curved surface, while a prism has flat polygonal faces", "A cylinder has no base", "A cylinder is light", "A cylinder has vertices"],
+                jawapan: "A cylinder has a curved surface, while a prism has flat polygonal faces", markah: 5,
+                gambarajah: "SVG_SILINDER", penerangan: "A cylinder has a curved surface. A prism has only flat polygonal faces."
+            },
+            {
+                id: "BT_T3_046", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A solid has two triangular bases joined by three rectangular faces. How many vertices does it have?",
+                pilihan: ["6 vertices", "8 vertices", "4 vertices", "5 vertices"],
+                jawapan: "6 vertices", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "Each triangular base has 3 vertices. 3 + 3 = 6."
+            },
+            {
+                id: "BT_T3_047", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which shapes can a diagonal cut through a cuboid produce?",
+                pilihan: ["Triangle or quadrilateral", "Perfect circle", "Sphere", "Cone"],
+                jawapan: "Triangle or quadrilateral", markah: 5,
+                gambarajah: "SVG_CUBOID_SLICE", penerangan: "Depending on the direction and position of the cut, the cross-section can be triangular or quadrilateral."
+            },
+            {
+                id: "BT_T3_048", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A cube has __ more edges than a triangular prism.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_COMPARE_RUSUK", penerangan: "A cube has 12 edges and a triangular prism has 9. 12 − 9 = 3."
+            },
+            {
+                id: "BT_T3_049", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which of these solids has the most vertices?",
+                pilihan: ["Cube", "Triangular prism", "Triangular-based pyramid", "Cone"],
+                jawapan: "Cube", markah: 5,
+                gambarajah: "SVG_COMPARE_BUCU", penerangan: "A cube has 8 vertices. The triangular prism has 6, the triangular pyramid 4 and the cone 1."
+            },
+            {
+                id: "BT_T3_050", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A solid has six equally sized flat faces, twelve edges of equal length and eight vertices. What is it?",
+                pilihan: ["Cube", "Cuboid", "Triangular prism", "Cylinder"],
+                jawapan: "Cube", markah: 5,
+                gambarajah: "SVG_KUBUS", penerangan: "A cube has six congruent square faces."
+            },
+            {
+                id: "BT_T3_051", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "The length of a triangular prism is doubled. What happens to the shape of its base?",
+                pilihan: ["The base stays triangular", "The base becomes circular", "The base becomes quadrilateral", "The base disappears"],
+                jawapan: "The base stays triangular", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "The bases remain triangular when the prism is made longer."
+            },
+            {
+                id: "BT_T3_052", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A triangular prism has __ faces in total.",
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "It has 2 triangular bases and 3 side faces, making 5 faces."
+            },
+            {
+                id: "BT_T3_053", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which object most closely resembles a cuboid?",
+                pilihan: ["Thick notebook", "Football", "Party hat", "Drinks can"],
+                jawapan: "Thick notebook", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A thick notebook has the shape of a cuboid."
+            },
+            {
+                id: "BT_T3_054", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A solid has a rectangular base and triangular side faces that meet at an apex. What is it?",
+                pilihan: ["Rectangular-based pyramid", "Quadrilateral prism", "Cuboid", "Cylinder"],
+                jawapan: "Rectangular-based pyramid", markah: 5,
+                gambarajah: "SVG_PYRAMID", penerangan: "A rectangular base and triangular faces meeting at an apex form a rectangular-based pyramid."
+            },
+            {
+                id: "BT_T3_055", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "How many edges does a cuboid have?",
+                pilihan: ["12", "8", "6", "9"],
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid has 12 edges."
+            },
+            {
+                id: "BT_T3_056", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "What distinguishes a cylinder from a right triangular prism?",
+                pilihan: ["A cylinder has a curved surface and circular bases, while a prism has flat polygonal faces", "A cylinder has vertices", "A prism is circular", "There is no difference"],
+                jawapan: "A cylinder has a curved surface and circular bases, while a prism has flat polygonal faces", markah: 5,
+                gambarajah: "SVG_SILINDER_VS_PRISMA", penerangan: "A cylinder has a curved surface and circular bases. A triangular prism has flat faces and triangular bases."
+            },
+            {
+                id: "BT_T3_057", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A cuboid has a total of __ vertices.",
+                jawapan: "8", markah: 5,
+                gambarajah: "SVG_CUBOID", penerangan: "A cuboid has 8 vertices."
+            },
+            {
+                id: "BT_T3_058", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which statement about prisms is false?",
+                pilihan: ["A prism has no bases", "A prism has two congruent bases", "A prism has quadrilateral side faces", "Cross-sections parallel to the bases are identical"],
+                jawapan: "A prism has no bases", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "All prisms have two congruent, parallel bases."
+            },
+            {
+                id: "BT_T3_059", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "How many rectangular side faces does a right triangular prism have?",
+                pilihan: ["3", "2", "4", "5"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_PRISMA_SEGI_TIGA", penerangan: "It has three rectangular side faces, one for each side of a triangular base."
+            },
+            {
+                id: "BT_T3_060", kategori: "Kenali Prisma dan Bukan Prisma", subtopik: "Analisis Prisma", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Two identical cubes are joined face to face. What shape do they form?",
+                pilihan: ["Cuboid", "Sphere", "Cone", "Pyramid"],
+                jawapan: "Cuboid", markah: 5,
+                gambarajah: "SVG_COMBINE_KUBUS", penerangan: "Two cubes joined face to face form a cuboid."
+            },
+
+            // --- KATEGORI 2: KENAL POLIGON SEKATA (60 Soalan) ---
+            // Senang (20)
+            {
+                id: "BT_T3_061", kategori: "Kenal Poligon Sekata", subtopik: "Maksud Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What is a polygon?",
+                pilihan: ["A closed 2D shape with straight sides", "A curved 3D shape", "A circle", "A shape with a hollow space"],
+                jawapan: "A closed 2D shape with straight sides", markah: 5,
+                gambarajah: "SVG_POLYGON_DEF", penerangan: "A polygon is a closed 2D shape made of straight sides."
+            },
+            {
+                id: "BT_T3_062", kategori: "Kenal Poligon Sekata", subtopik: "Poligon Sekata", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What are the properties of a regular polygon?",
+                pilihan: ["All sides are equal in length and all angles are equal in size", "All sides are curved", "The sides are different lengths", "It has no angles"],
+                jawapan: "All sides are equal in length and all angles are equal in size", markah: 5,
+                gambarajah: "SVG_REGULAR_POLYGON", penerangan: "All the sides of a regular polygon have the same length and all its angles are equal."
+            },
+            {
+                id: "BT_T3_063", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "An equilateral triangle has __ sides of equal length.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA_SAMA", penerangan: "All three sides of an equilateral triangle have the same length."
+            },
+            {
+                id: "BT_T3_064", kategori: "Kenal Poligon Sekata", subtopik: "Segi Empat Sama", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these is a square, the regular polygon with four sides?",
+                pilihan: ["Square", "Non-square rectangle", "Circle", "Trapezium"],
+                jawapan: "Square", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four equal sides and four right angles."
+            },
+            {
+                id: "BT_T3_065", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many sides does a regular pentagon have?",
+                pilihan: ["5", "4", "6", "3"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A regular pentagon has five equal sides."
+            },
+            {
+                id: "BT_T3_066", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many sides does a regular hexagon have?",
+                pilihan: ["6", "5", "8", "4"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six equal sides."
+            },
+            {
+                id: "BT_T3_067", kategori: "Kenal Poligon Sekata", subtopik: "Bukan Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Is a circle a polygon? Why?",
+                pilihan: ["No, a circle has a curved boundary and no straight sides", "Yes, it is a 2D shape", "Yes, it is round", "No, it is red"],
+                jawapan: "No, a circle has a curved boundary and no straight sides", markah: 5,
+                gambarajah: "SVG_BULATAN", penerangan: "A circle has a curved boundary. Polygons are made of straight sides."
+            },
+            {
+                id: "BT_T3_068", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A square has __ vertices.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four vertices."
+            },
+            {
+                id: "BT_T3_069", kategori: "Kenal Poligon Sekata", subtopik: "Segi Tiga", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which shape has three vertices and three straight sides?",
+                pilihan: ["Triangle", "Square", "Pentagon", "Hexagon"],
+                jawapan: "Triangle", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA", penerangan: "A triangle has three sides and three vertices."
+            },
+            {
+                id: "BT_T3_070", kategori: "Kenal Poligon Sekata", subtopik: "Poligon Sekata", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these shapes is not a regular polygon?",
+                pilihan: ["Non-square rectangle", "Square", "Equilateral triangle", "Regular pentagon"],
+                jawapan: "Non-square rectangle", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_TEPAT", penerangan: "A non-square rectangle has two long sides and two short sides."
+            },
+            {
+                id: "BT_T3_071", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many vertices does a regular pentagon have?",
+                pilihan: ["5", "6", "4", "3"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A regular pentagon has five vertices."
+            },
+            {
+                id: "BT_T3_072", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ vertices.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six vertices."
+            },
+            {
+                id: "BT_T3_073", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which 2D shape has four equal sides and four right angles?",
+                pilihan: ["Square", "Non-square rectangle", "Triangle", "Pentagon"],
+                jawapan: "Square", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four equal sides and four right angles."
+            },
+            {
+                id: "BT_T3_074", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Are all the sides of an equilateral triangle the same length?",
+                pilihan: ["Yes, all three sides are equal", "No", "Only two sides are equal", "It has no sides"],
+                jawapan: "Yes, all three sides are equal", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA_SAMA", penerangan: "An equilateral triangle has three equal sides."
+            },
+            {
+                id: "BT_T3_075", kategori: "Kenal Poligon Sekata", subtopik: "Poligon Sekata", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these is a regular polygon?",
+                pilihan: ["Equilateral triangle", "Non-square rectangle", "Kite", "Trapezium"],
+                jawapan: "Equilateral triangle", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA_SAMA", penerangan: "An equilateral triangle is regular because its sides are equal and its angles are equal."
+            },
+            {
+                id: "BT_T3_076", kategori: "Kenal Poligon Sekata", subtopik: "Bilangan Sisi", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A square has __ sides.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four sides."
+            },
+            {
+                id: "BT_T3_077", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What is the name of a regular polygon with six sides?",
+                pilihan: ["Regular hexagon", "Regular pentagon", "Triangle", "Quadrilateral"],
+                jawapan: "Regular hexagon", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon is a regular polygon with six sides."
+            },
+            {
+                id: "BT_T3_078", kategori: "Kenal Poligon Sekata", subtopik: "Bukan Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these shapes is not a polygon?",
+                pilihan: ["Semicircle", "Square", "Equilateral triangle", "Regular pentagon"],
+                jawapan: "Semicircle", markah: 5,
+                gambarajah: "SVG_SEMI_CIRCLE", penerangan: "A semicircle has a curved boundary, so it is not a polygon."
+            },
+            {
+                id: "BT_T3_079", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What kind of angles does a square have?",
+                pilihan: ["Right angles (90°)", "Acute angles", "Obtuse angles", "Circular angles"],
+                jawapan: "Right angles (90°)", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four right angles."
+            },
+            {
+                id: "BT_T3_080", kategori: "Kenal Poligon Sekata", subtopik: "Poligon Sekata", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What makes a polygon regular?",
+                pilihan: ["All sides are equal in length and all angles are equal in size", "It must be blue", "It must have ten sides", "It must be circular"],
+                jawapan: "All sides are equal in length and all angles are equal in size", markah: 5,
+                gambarajah: "SVG_REGULAR_POLYGON", penerangan: "A regular polygon has sides of equal length and angles of equal size."
+            },
+
+            // Sederhana (20)
+            {
+                id: "BT_T3_081", kategori: "Kenal Poligon Sekata", subtopik: "Bezakan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How do the sides of a square differ from those of a non-square rectangle?",
+                pilihan: ["A square has four equal sides. A non-square rectangle has two pairs of opposite sides of equal length.", "A square has rounded corners", "A rectangle has three sides", "There is no difference"],
+                jawapan: "A square has four equal sides. A non-square rectangle has two pairs of opposite sides of equal length.", markah: 5,
+                gambarajah: "SVG_COMPARE_RECT_SQUARE", penerangan: "A square has four equal sides. A non-square rectangle has two pairs of opposite sides of equal length."
+            },
+            {
+                id: "BT_T3_082", kategori: "Kenal Poligon Sekata", subtopik: "Kelaskan Bentuk", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these is a regular polygon with five sides?",
+                pilihan: ["Regular pentagon", "Regular hexagon", "Square", "Equilateral triangle"],
+                jawapan: "Regular pentagon", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A regular pentagon has five equal sides and five equal angles."
+            },
+            {
+                id: "BT_T3_083", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ sides of equal length.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six equal sides."
+            },
+            {
+                id: "BT_T3_084", kategori: "Kenal Poligon Sekata", subtopik: "Bezakan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "A non-square rectangle has four right angles. Why is it not a regular polygon?",
+                pilihan: ["Its sides are not all the same length", "It has no angles", "It has five vertices", "Its sides are curved"],
+                jawapan: "Its sides are not all the same length", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_TEPAT", penerangan: "Its adjacent sides have different lengths. A regular polygon has equal sides."
+            },
+            {
+                id: "BT_T3_085", kategori: "Kenal Poligon Sekata", subtopik: "Bandingkan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many vertices does a regular hexagon have?",
+                pilihan: ["6", "5", "4", "8"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six vertices."
+            },
+            {
+                id: "BT_T3_086", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What do an equilateral triangle and a square have in common?",
+                pilihan: ["Both are regular polygons", "Both have five sides", "Both are circular", "Neither has angles"],
+                jawapan: "Both are regular polygons", markah: 5,
+                gambarajah: "SVG_COMPARE_POLYGON", penerangan: "Both are regular polygons."
+            },
+            {
+                id: "BT_T3_087", kategori: "Kenal Poligon Sekata", subtopik: "Kelaskan Bentuk", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A regular pentagon has __ vertices.",
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A regular pentagon has five vertices."
+            },
+            {
+                id: "BT_T3_088", kategori: "Kenal Poligon Sekata", subtopik: "Bezakan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these shapes has sides of more than one length?",
+                pilihan: ["Non-square rectangle", "Square", "Equilateral triangle", "Regular pentagon"],
+                jawapan: "Non-square rectangle", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_TEPAT", penerangan: "A non-square rectangle has a longer pair of sides and a shorter pair of sides."
+            },
+            {
+                id: "BT_T3_089", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many sides does a regular pentagon have?",
+                pilihan: ["5", "6", "3", "4"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A regular pentagon has five sides."
+            },
+            {
+                id: "BT_T3_090", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What do the sides of an equilateral triangle and the sides of a square have in common?",
+                pilihan: ["Each shape has sides of equal length", "They have the same number of sides", "They are circular", "Neither has vertices"],
+                jawapan: "Each shape has sides of equal length", markah: 5,
+                gambarajah: "SVG_COMPARE_POLYGON", penerangan: "Within each shape, all the sides have the same length."
+            },
+            {
+                id: "BT_T3_091", kategori: "Kenal Poligon Sekata", subtopik: "Kelaskan Bentuk", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which pair contains two regular polygons?",
+                pilihan: ["Equilateral triangle and square", "Non-square rectangle and circle", "Sphere and cone", "Scalene triangle and trapezium"],
+                jawapan: "Equilateral triangle and square", markah: 5,
+                gambarajah: "SVG_PAIR_REGULAR", penerangan: "Both an equilateral triangle and a square have equal sides and equal angles."
+            },
+            {
+                id: "BT_T3_092", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "An equilateral triangle has __ equal angles.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA_SAMA", penerangan: "An equilateral triangle has three angles of 60° each."
+            },
+            {
+                id: "BT_T3_093", kategori: "Kenal Poligon Sekata", subtopik: "Bezakan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why is a semicircle not a polygon?",
+                pilihan: ["Part of its boundary is curved", "It has a straight line", "It has vertices", "It is green"],
+                jawapan: "Part of its boundary is curved", markah: 5,
+                gambarajah: "SVG_SEMI_CIRCLE", penerangan: "A semicircle has a curved edge. A polygon has only straight sides."
+            },
+            {
+                id: "BT_T3_094", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many sides and vertices does a square have altogether?",
+                pilihan: ["8 (4 sides and 4 vertices)", "6", "4", "10"],
+                jawapan: "8 (4 sides and 4 vertices)", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four sides and four vertices. 4 + 4 = 8."
+            },
+            {
+                id: "BT_T3_095", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ vertices.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six vertices."
+            },
+            {
+                id: "BT_T3_096", kategori: "Kenal Poligon Sekata", subtopik: "Kelaskan Bentuk", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which 2D shape has the fewest sides?",
+                pilihan: ["Triangle", "Square", "Pentagon", "Hexagon"],
+                jawapan: "Triangle", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA", penerangan: "A triangle has three sides, the fewest among these choices."
+            },
+            {
+                id: "BT_T3_097", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which polygon has five equal sides and five equal angles?",
+                pilihan: ["Regular pentagon", "Regular hexagon", "Square", "Equilateral triangle"],
+                jawapan: "Regular pentagon", markah: 5,
+                gambarajah: "SVG_PENTAGON", penerangan: "A five-sided regular polygon is called a regular pentagon."
+            },
+            {
+                id: "BT_T3_098", kategori: "Kenal Poligon Sekata", subtopik: "Bezakan Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which statement about regular polygons is false?",
+                pilihan: ["The sides of a regular polygon can have different lengths", "All sides are equal in length", "All angles are equal in size", "It is a closed 2D shape"],
+                jawapan: "The sides of a regular polygon can have different lengths", markah: 5,
+                gambarajah: "SVG_REGULAR_POLYGON", penerangan: "The sides of a regular polygon must all have the same length."
+            },
+            {
+                id: "BT_T3_099", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A square has __ right angles.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "All four corners of a square are right angles."
+            },
+            {
+                id: "BT_T3_100", kategori: "Kenal Poligon Sekata", subtopik: "Ciri Poligon", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many sides does a regular hexagon have?",
+                pilihan: ["6", "5", "4", "3"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six sides."
+            },
+
+            // Susah (20)
+            {
+                id: "BT_T3_101", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Each side of a square picture frame measures 8 cm. What is its perimeter?",
+                pilihan: ["32 cm", "16 cm", "24 cm", "64 cm"],
+                jawapan: "32 cm", markah: 5,
+                gambarajah: "SVG_PERIMETER_SQUARE", penerangan: "Perimeter is the total length around the shape. 4 × 8 cm = 32 cm."
+            },
+            {
+                id: "BT_T3_102", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Azmi draws a regular pentagon with sides 6 cm long. What is its perimeter?",
+                pilihan: ["30 cm", "24 cm", "18 cm", "36 cm"],
+                jawapan: "30 cm", markah: 5,
+                gambarajah: "SVG_PENTAGON_PERIMETER", penerangan: "A regular pentagon has five equal sides. 5 × 6 cm = 30 cm."
+            },
+            {
+                id: "BT_T3_103", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "An equilateral triangle and a square have __ sides altogether.",
+                jawapan: "7", markah: 5,
+                gambarajah: "SVG_ADD_SIDES", penerangan: "A triangle has 3 sides and a square has 4. 3 + 4 = 7."
+            },
+            {
+                id: "BT_T3_104", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A playground shaped like a regular hexagon has sides 10 metres long. What is its perimeter?",
+                pilihan: ["60 m", "50 m", "40 m", "30 m"],
+                jawapan: "60 m", markah: 5,
+                gambarajah: "SVG_HEXAGON_PERIMETER", penerangan: "A hexagon has six sides. 6 × 10 m = 60 m."
+            },
+            {
+                id: "BT_T3_105", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which shape has the most vertices?",
+                pilihan: ["Regular hexagon", "Regular pentagon", "Square", "Equilateral triangle"],
+                jawapan: "Regular hexagon", markah: 5,
+                gambarajah: "SVG_COMPARE_CORNERS", penerangan: "A hexagon has six vertices, more than any of the other choices."
+            },
+            {
+                id: "BT_T3_106", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Siti compares an equilateral triangle with a square. How many more sides does the square have?",
+                pilihan: ["1", "2", "3", "4"],
+                jawapan: "1", markah: 5,
+                gambarajah: "SVG_DIFF_SIDES", penerangan: "A square has four sides and a triangle has three. 4 − 3 = 1."
+            },
+            {
+                id: "BT_T3_107", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A regular pentagon and a regular hexagon have __ vertices altogether.",
+                jawapan: "11", markah: 5,
+                gambarajah: "SVG_TOTAL_CORNERS", penerangan: "Add the 5 vertices of the pentagon and the 6 vertices of the hexagon. 5 + 6 = 11."
+            },
+            {
+                id: "BT_T3_108", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Two identical equilateral triangles share one side and lie on opposite sides of that side. What shape do they form?",
+                pilihan: ["Rhombus", "Circle", "Pentagon", "Hexagon"],
+                jawapan: "Rhombus", markah: 5,
+                gambarajah: "SVG_COMBINE_TRIANGLE", penerangan: "Their outline has four equal sides and forms a rhombus."
+            },
+            {
+                id: "BT_T3_109", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Why is a square a regular polygon?",
+                pilihan: ["It has four equal sides and four equal angles", "A square is not a polygon", "A square has no sides", "A square is round"],
+                jawapan: "It has four equal sides and four equal angles", markah: 5,
+                gambarajah: "SVG_SEGI_EMPAT_SAMA", penerangan: "A square has four sides of equal length and four angles of equal size."
+            },
+            {
+                id: "BT_T3_110", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A square playing field has sides 12 m long. How far do you walk in one full lap?",
+                pilihan: ["48 m", "36 m", "24 m", "60 m"],
+                jawapan: "48 m", markah: 5,
+                gambarajah: "SVG_SQUARE_FIELD", penerangan: "The distance is the perimeter. 4 × 12 m = 48 m."
+            },
+            {
+                id: "BT_T3_111", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Multiply the number of sides of an equilateral triangle by the number of sides of a square. The answer is __.",
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_MULTIPLY_SIDES", penerangan: "An equilateral triangle has three sides and a square has four. 3 × 4 = 12."
+            },
+            {
+                id: "BT_T3_112", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which of these has equal sides and equal angles?",
+                pilihan: ["Regular hexagon", "Non-square rectangle", "Trapezium", "Kite"],
+                jawapan: "Regular hexagon", markah: 5,
+                gambarajah: "SVG_HEKSAGON", penerangan: "A regular hexagon has six equal sides and six equal angles."
+            },
+            {
+                id: "BT_T3_113", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A regular pentagon has a perimeter of 40 cm. How long is each side?",
+                pilihan: ["8 cm", "10 cm", "5 cm", "12 cm"],
+                jawapan: "8 cm", markah: 5,
+                gambarajah: "SVG_PENTAGON_SIDE", penerangan: "Divide the perimeter by five. 40 cm ÷ 5 = 8 cm."
+            },
+            {
+                id: "BT_T3_114", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ more vertices than an equilateral triangle.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_DIFF_CORNERS", penerangan: "Subtract the three vertices of the triangle from the six vertices of the hexagon. 6 − 3 = 3."
+            },
+            {
+                id: "BT_T3_115", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Why are hexagons useful in a honeycomb?",
+                pilihan: ["The hexagons fit together without gaps", "The hexagons are yellow", "The hexagons melt easily", "The hexagons are round"],
+                jawapan: "The hexagons fit together without gaps", markah: 5,
+                gambarajah: "SVG_BEEHIVE", geometries: true, penerangan: "Regular hexagons fit together without gaps to form the honeycomb."
+            },
+            {
+                id: "BT_T3_116", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A regular hexagon has a perimeter of 54 cm. How long is each side?",
+                pilihan: ["9 cm", "6 cm", "8 cm", "10 cm"],
+                jawapan: "9 cm", markah: 5,
+                gambarajah: "SVG_HEXAGON_SIDE", penerangan: "Divide the perimeter by six. 54 cm ÷ 6 = 9 cm."
+            },
+            {
+                id: "BT_T3_117", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Two squares have __ right angles altogether.",
+                jawapan: "8", markah: 5,
+                gambarajah: "SVG_TOTAL_RIGHT_ANGLES", penerangan: "Each square has four right angles. 4 + 4 = 8."
+            },
+            {
+                id: "BT_T3_118", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which regular polygon has the fewest sides?",
+                pilihan: ["Equilateral triangle", "Square", "Regular pentagon", "Regular hexagon"],
+                jawapan: "Equilateral triangle", markah: 5,
+                gambarajah: "SVG_SEGI_TIGA_SAMA", penerangan: "An equilateral triangle has three sides, the fewest among these choices."
+            },
+            {
+                id: "BT_T3_119", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A table shaped like a regular hexagon has sides 2 metres long. What is its perimeter?",
+                pilihan: ["12 m", "10 m", "8 m", "14 m"],
+                jawapan: "12 m", markah: 5,
+                gambarajah: "SVG_HEXAGON_TABLE", penerangan: "Multiply the six sides by 2 m. 6 × 2 m = 12 m."
+            },
+            {
+                id: "BT_T3_120", kategori: "Kenal Poligon Sekata", subtopik: "Analisis Poligon", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which statement best describes a regular polygon?",
+                pilihan: ["All sides are equal in length and all interior angles are equal in size", "The sides may have different lengths", "It has only one angle", "It has a curved boundary"],
+                jawapan: "All sides are equal in length and all interior angles are equal in size", markah: 5,
+                gambarajah: "SVG_REGULAR_POLYGON", penerangan: "A regular polygon has sides of equal length and interior angles of equal size."
+            },
+
+            // --- KATEGORI 3: PAKSI SIMETRI (60 Soalan) ---
+            // Senang (20)
+            {
+                id: "BT_T3_121", kategori: "Paksi Simetri", subtopik: "Maksud Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What is a line of symmetry?",
+                pilihan: ["A line that divides a shape into two mirror-image halves", "A straight line outside a shape", "A coloured curved line", "A line that cuts off a small piece"],
+                jawapan: "A line that divides a shape into two mirror-image halves", markah: 5,
+                gambarajah: "SVG_SYMMETRY_DEF", penerangan: "A line of symmetry divides a shape into two halves that are mirror images."
+            },
+            {
+                id: "BT_T3_122", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A square has __ lines of symmetry.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SQUARE_SYMMETRY", penerangan: "A square has one vertical, one horizontal and two diagonal lines of symmetry."
+            },
+            {
+                id: "BT_T3_123", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Does a capital A drawn with matching straight strokes on both sides have a vertical line of symmetry?",
+                pilihan: ["Yes, its left and right halves match", "No", "It has four lines of symmetry", "It has no lines at all"],
+                jawapan: "Yes, its left and right halves match", markah: 5,
+                gambarajah: "SVG_LETTER_A_SYMMETRY", penerangan: "The vertical line down the middle reflects the left half onto the right half."
+            },
+            {
+                id: "BT_T3_124", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many lines of symmetry does an equilateral triangle have?",
+                pilihan: ["3", "1", "2", "4"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "Each of its three lines of symmetry joins a vertex to the midpoint of the opposite side."
+            },
+            {
+                id: "BT_T3_125", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these shapes has a line of symmetry?",
+                pilihan: ["Square", "Block letter F", "Irregular blot", "Random scribble"],
+                jawapan: "Square", markah: 5,
+                gambarajah: "SVG_SQUARE_SYMMETRY", penerangan: "A square has four lines of symmetry."
+            },
+            {
+                id: "BT_T3_126", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A non-square rectangle has __ lines of symmetry.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_RECTANGLE_SYMMETRY", penerangan: "A non-square rectangle has one vertical and one horizontal line of symmetry."
+            },
+            {
+                id: "BT_T3_127", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Does a circle have any lines of symmetry?",
+                pilihan: ["Yes, it has infinitely many lines of symmetry", "No", "It has only one", "It has only two"],
+                jawapan: "Yes, it has infinitely many lines of symmetry", markah: 5,
+                gambarajah: "SVG_CIRCLE_SYMMETRY", penerangan: "Every diameter of a circle is a line of symmetry. A circle has infinitely many diameters."
+            },
+            {
+                id: "BT_T3_128", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which of these is a common example of symmetry in nature?",
+                pilihan: ["Butterfly", "Irregular rock", "Scrunched paper", "Irregular cloud"],
+                jawapan: "Butterfly", markah: 5,
+                gambarajah: "SVG_BUTTERFLY_SYMMETRY", penerangan: "The left and right wings of a butterfly are approximately mirror images."
+            },
+            {
+                id: "BT_T3_129", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "An equilateral triangle has __ lines of symmetry.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "An equilateral triangle has three lines of symmetry."
+            },
+            {
+                id: "BT_T3_130", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What happens when you fold a shape along a line of symmetry?",
+                pilihan: ["The two halves lie exactly on top of each other", "The halves are damaged", "The shape gets bigger", "The colour changes"],
+                jawapan: "The two halves lie exactly on top of each other", markah: 5,
+                gambarajah: "SVG_FOLDING_SYMMETRY", penerangan: "The two halves lie exactly on top of each other."
+            },
+            {
+                id: "BT_T3_131", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a square have?",
+                pilihan: ["4", "2", "1", "3"],
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SQUARE_SYMMETRY", penerangan: "A square has four lines of symmetry."
+            },
+            {
+                id: "BT_T3_132", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Can some leaves have a line of symmetry?",
+                pilihan: ["Yes, along the central vein of some leaves", "No", "Only if the leaf is dry", "The vein is unrelated to symmetry"],
+                jawapan: "Yes, along the central vein of some leaves", markah: 5,
+                gambarajah: "SVG_LEAF_SYMMETRY", penerangan: "In some leaves, the two sides are approximately mirror images across the central vein."
+            },
+            {
+                id: "BT_T3_133", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A non-square rectangle has __ lines of symmetry in total, counting both directions.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_RECTANGLE_SYMMETRY", penerangan: "There are two lines of symmetry in total: one horizontal and one vertical."
+            },
+            {
+                id: "BT_T3_134", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which shape has no lines of symmetry?",
+                pilihan: ["Scalene triangle", "Square", "Equilateral triangle", "Non-square rectangle"],
+                jawapan: "Scalene triangle", markah: 5,
+                gambarajah: "SVG_NON_SYMMETRIC_TRIANGLE", penerangan: "A scalene triangle has three sides of different lengths and no lines of symmetry."
+            },
+            {
+                id: "BT_T3_135", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many lines of symmetry does an equilateral triangle have?",
+                pilihan: ["3", "2", "4", "1"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "It has three lines of symmetry, one through each vertex."
+            },
+            {
+                id: "BT_T3_136", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What does a dashed line that shows the fold between two mirror-image halves represent?",
+                pilihan: ["Line of symmetry", "Outline", "Base of a prism", "Edge of a solid"],
+                jawapan: "Line of symmetry", markah: 5,
+                gambarajah: "SVG_DASHED_AXIS", penerangan: "A dashed line is often used to show a line of symmetry."
+            },
+            {
+                id: "BT_T3_137", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "A square has __ diagonal lines of symmetry.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_SQUARE_DIAGONAL", penerangan: "The two diagonals of a square are lines of symmetry."
+            },
+            {
+                id: "BT_T3_138", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Does a capital H drawn with equal upright strokes and a centred crossbar have lines of symmetry?",
+                pilihan: ["Yes, one vertical and one horizontal", "No", "Only one line", "None at all"],
+                jawapan: "Yes, one vertical and one horizontal", markah: 5,
+                gambarajah: "SVG_LETTER_H_SYMMETRY", penerangan: "This version of H has one vertical and one horizontal line of symmetry."
+            },
+            {
+                id: "BT_T3_139", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a non-square rectangle have?",
+                pilihan: ["2", "4", "3", "1"],
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_RECTANGLE_SYMMETRY", penerangan: "It has two lines of symmetry."
+            },
+            {
+                id: "BT_T3_140", kategori: "Paksi Simetri", subtopik: "Maksud Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What does a line of symmetry show on a 2D shape?",
+                pilihan: ["To show where the shape can be folded into two matching halves", "To make the shape smaller", "To change its colour", "To remove its vertices"],
+                jawapan: "To show where the shape can be folded into two matching halves", markah: 5,
+                gambarajah: "SVG_SYMMETRY_GOAL", penerangan: "It shows where the shape can be folded so the two halves match exactly."
+            },
+
+            // Sederhana (20)
+            {
+                id: "BT_T3_141", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why is a diagonal of a non-square rectangle not a line of symmetry?",
+                pilihan: ["The halves do not lie exactly on top of each other when folded along it", "The line is too long", "The line is red", "The line is straight"],
+                jawapan: "The halves do not lie exactly on top of each other when folded along it", markah: 5,
+                gambarajah: "SVG_RECTANGLE_DIAGONAL_FAIL", penerangan: "The two triangles have the same size and shape, but they do not align when folded across that diagonal."
+            },
+            {
+                id: "BT_T3_142", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A square and a non-square rectangle have __ lines of symmetry altogether.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_TOTAL_AXIS", penerangan: "A square has four and a non-square rectangle has two. 4 + 2 = 6."
+            },
+            {
+                id: "BT_T3_143", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which shape has the most lines of symmetry?",
+                pilihan: ["Square", "Non-square rectangle", "Equilateral triangle", "Non-equilateral isosceles triangle"],
+                jawapan: "Square", markah: 5,
+                gambarajah: "SVG_COMPARE_AXIS", penerangan: "A square has four, more than any of the other shapes listed."
+            },
+            {
+                id: "BT_T3_144", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Does a capital M drawn with matching strokes on both sides have a line of symmetry?",
+                pilihan: ["Yes, one vertical line down the centre", "None", "Four lines", "Two lines"],
+                jawapan: "Yes, one vertical line down the centre", markah: 5,
+                gambarajah: "SVG_LETTER_M_SYMMETRY", penerangan: "It has one vertical line of symmetry through the middle."
+            },
+            {
+                id: "BT_T3_145", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a regular pentagon have?",
+                pilihan: ["5", "4", "6", "3"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON_SYMMETRY", penerangan: "Each line joins a vertex to the midpoint of the opposite side. There are five such lines."
+            },
+            {
+                id: "BT_T3_146", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How can you check whether a line on a shape is a line of symmetry?",
+                pilihan: ["Fold along the line and check whether the two halves match exactly", "Measure the line with a ruler", "Weigh the shape", "Count the vertices"],
+                jawapan: "Fold along the line and check whether the two halves match exactly", markah: 5,
+                gambarajah: "SVG_TEST_SYMMETRY", penerangan: "Fold the shape along the line and check that the two halves fit exactly."
+            },
+            {
+                id: "BT_T3_147", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ lines of symmetry.",
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEXAGON_SYMMETRY", penerangan: "There are three lines through pairs of opposite vertices and three through midpoints of opposite sides."
+            },
+            {
+                id: "BT_T3_148", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which shape has exactly one line of symmetry?",
+                pilihan: ["Non-equilateral isosceles triangle", "Square", "Non-square rectangle", "Equilateral triangle"],
+                jawapan: "Non-equilateral isosceles triangle", markah: 5,
+                gambarajah: "SVG_ISOSCELES_SYMMETRY", penerangan: "A non-equilateral isosceles triangle has one line of symmetry."
+            },
+            {
+                id: "BT_T3_149", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many lines of symmetry does an equilateral triangle have?",
+                pilihan: ["3", "1", "2", "4"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "An equilateral triangle has three lines of symmetry."
+            },
+            {
+                id: "BT_T3_150", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why is the horizontal midline of a rectangle a line of symmetry?",
+                pilihan: ["It divides the rectangle into matching top and bottom halves", "The line is diagonal", "It lies outside the shape", "There is no reason"],
+                jawapan: "It divides the rectangle into matching top and bottom halves", markah: 5,
+                gambarajah: "SVG_RECTANGLE_HORIZ_AXIS", penerangan: "A fold along the horizontal midline makes the top half match the bottom half exactly."
+            },
+            {
+                id: "BT_T3_151", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Does a block capital C drawn with matching top and bottom curves have a line of symmetry?",
+                pilihan: ["Yes, one horizontal line", "No", "Two lines", "Four lines"],
+                jawapan: "Yes, one horizontal line", markah: 5,
+                gambarajah: "SVG_LETTER_C_SYMMETRY", penerangan: "It has one horizontal line of symmetry."
+            },
+            {
+                id: "BT_T3_152", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A non-equilateral isosceles triangle has __ lines of symmetry.",
+                jawapan: "1", markah: 5,
+                gambarajah: "SVG_ISOSCELES_SYMMETRY", penerangan: "The line through its apex and the midpoint of its base is its only line of symmetry."
+            },
+            {
+                id: "BT_T3_153", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these shapes has no lines of symmetry?",
+                pilihan: ["Slanted parallelogram with unequal adjacent sides", "Square", "Non-square rectangle", "Equilateral triangle"],
+                jawapan: "Slanted parallelogram with unequal adjacent sides", markah: 5,
+                gambarajah: "SVG_PARALLELOGRAM_NOSYM", penerangan: "A slanted parallelogram with unequal adjacent sides has no lines of symmetry."
+            },
+            {
+                id: "BT_T3_154", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a square have?",
+                pilihan: ["4", "2", "3", "1"],
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_SQUARE_SYMMETRY", penerangan: "It has four lines of symmetry."
+            },
+            {
+                id: "BT_T3_155", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A capital O is drawn as a non-circular oval ring with uniform thickness. It has __ lines of symmetry.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_LETTER_O_SYMMETRY", penerangan: "A non-circular oval of this kind has a horizontal and a vertical line of symmetry."
+            },
+            {
+                id: "BT_T3_156", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which statement about a non-square rectangle is true?",
+                pilihan: ["It has two lines of symmetry: one vertical and one horizontal", "It has four lines of symmetry", "It has no lines of symmetry", "Its diagonals are lines of symmetry"],
+                jawapan: "It has two lines of symmetry: one vertical and one horizontal", markah: 5,
+                gambarajah: "SVG_RECTANGLE_SYMMETRY", penerangan: "Its horizontal and vertical midlines are its only lines of symmetry."
+            },
+            {
+                id: "BT_T3_157", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "An equilateral triangle has __ lines of symmetry in total.",
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "An equilateral triangle has three lines of symmetry."
+            },
+            {
+                id: "BT_T3_158", kategori: "Paksi Simetri", subtopik: "Bentuk Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Does a kite shape with two different pairs of equal adjacent sides have a line of symmetry?",
+                pilihan: ["Yes, one line of symmetry along a diagonal", "None", "Four lines", "Two lines"],
+                jawapan: "Yes, one line of symmetry along a diagonal", markah: 5,
+                gambarajah: "SVG_KITE_SYMMETRY", penerangan: "It has one line of symmetry through the vertices where each pair of equal sides meets."
+            },
+            {
+                id: "BT_T3_159", kategori: "Paksi Simetri", subtopik: "Bilangan Paksi Simetri", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a non-square rectangle have?",
+                pilihan: ["2", "4", "1", "3"],
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_RECTANGLE_SYMMETRY", penerangan: "A non-square rectangle has two lines of symmetry."
+            },
+            {
+                id: "BT_T3_160", kategori: "Paksi Simetri", subtopik: "Tentukan Paksi", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "What must every line of symmetry do?",
+                pilihan: ["It divides the shape into mirror-image halves that match when folded", "It is always red", "It must curve", "It lies outside the shape"],
+                jawapan: "It divides the shape into mirror-image halves that match when folded", markah: 5,
+                gambarajah: "SVG_SYMMETRY_RULE", penerangan: "It divides the shape into halves that match exactly when folded along the line."
+            },
+
+            // Susah (20)
+            {
+                id: "BT_T3_161", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "For which polygons is the number of lines of symmetry equal to the number of sides?",
+                pilihan: ["All regular polygons", "Only squares", "Only circles", "No regular polygons"],
+                jawapan: "All regular polygons", markah: 5,
+                gambarajah: "SVG_REGULAR_AXIS_RULE", penerangan: "Every regular polygon has as many lines of symmetry as sides."
+            },
+            {
+                id: "BT_T3_162", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "How many lines of symmetry do an equilateral triangle and a square have altogether?",
+                pilihan: ["7 (3 + 4)", "6", "5", "8"],
+                jawapan: "7 (3 + 4)", markah: 5,
+                gambarajah: "SVG_ADD_AXIS", penerangan: "The triangle has three and the square has four. 3 + 4 = 7."
+            },
+            {
+                id: "BT_T3_163", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A regular pentagon and a regular hexagon have __ lines of symmetry altogether.",
+                jawapan: "11", markah: 5,
+                gambarajah: "SVG_TOTAL_PENT_HEX_AXIS", penerangan: "The pentagon has five and the hexagon has six. 5 + 6 = 11."
+            },
+            {
+                id: "BT_T3_164", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a regular hexagonal floor tile have?",
+                pilihan: ["6", "5", "4", "3"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_HEXAGON_SYMMETRY", penerangan: "A regular hexagon has six lines of symmetry."
+            },
+            {
+                id: "BT_T3_165", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which shape has the fewest lines of symmetry but still has at least one?",
+                pilihan: ["Non-equilateral isosceles triangle", "Square", "Non-square rectangle", "Equilateral triangle"],
+                jawapan: "Non-equilateral isosceles triangle", markah: 5,
+                gambarajah: "SVG_ISOSCELES_SYMMETRY", penerangan: "A non-equilateral isosceles triangle has one line of symmetry."
+            },
+            {
+                id: "BT_T3_166", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "What shapes lie on top of each other when a square is folded along a diagonal?",
+                pilihan: ["Two congruent right-angled triangles", "Circle", "Cone", "Sphere"],
+                jawapan: "Two congruent right-angled triangles", markah: 5,
+                gambarajah: "SVG_SQUARE_DIAGONAL_FOLD", penerangan: "A diagonal splits a square into two matching right-angled triangles."
+            },
+            {
+                id: "BT_T3_167", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A regular hexagon has __ more lines of symmetry than a non-square rectangle.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_DIFF_AXIS_HEX_RECT", penerangan: "The hexagon has six and the rectangle has two. 6 − 2 = 4."
+            },
+            {
+                id: "BT_T3_168", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which of these standard block capital letters has a vertical and a horizontal line of symmetry?",
+                pilihan: ["H", "F", "P", "G"],
+                jawapan: "H", markah: 5,
+                gambarajah: "SVG_LETTER_H_SYMMETRY", penerangan: "A block capital H with matching uprights and a centred crossbar has both lines."
+            },
+            {
+                id: "BT_T3_169", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Why does a regular five-pointed star have five lines of symmetry?",
+                pilihan: ["It has five evenly spaced tips with matching halves on either side of each symmetry line", "It is yellow", "It has four sides", "There is no reason"],
+                jawapan: "It has five evenly spaced tips with matching halves on either side of each symmetry line", markah: 5,
+                gambarajah: "SVG_STAR_SYMMETRY", penerangan: "Each line runs from one tip through the centre to the notch opposite it."
+            },
+            {
+                id: "BT_T3_170", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A road sign is shaped like an equilateral triangle. How many lines of symmetry does its outline have?",
+                pilihan: ["3", "1", "2", "4"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_EQUILATERAL_SYMMETRY", penerangan: "An equilateral triangle has three lines of symmetry."
+            },
+            {
+                id: "BT_T3_171", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Multiply the number of lines of symmetry of an equilateral triangle by that of a square. The result is __.",
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_MULTIPLY_AXIS", penerangan: "The triangle has three and the square has four. 3 × 4 = 12."
+            },
+            {
+                id: "BT_T3_172", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which shape has a line of symmetry even though its sides are not all the same length?",
+                pilihan: ["Non-equilateral isosceles triangle", "Square", "Regular hexagon", "Regular pentagon"],
+                jawapan: "Non-equilateral isosceles triangle", markah: 5,
+                gambarajah: "SVG_ISOSCELES_PROPERTY", penerangan: "A non-equilateral isosceles triangle has two equal sides and one line of symmetry."
+            },
+            {
+                id: "BT_T3_173", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "What shape results when a rectangle is folded in half along its horizontal line of symmetry?",
+                pilihan: ["A rectangle with half the original height", "Triangle", "Circle", "Straight line"],
+                jawapan: "A rectangle with half the original height", markah: 5,
+                gambarajah: "SVG_RECTANGLE_FOLD", penerangan: "The folded shape keeps the original width and has half the original height."
+            },
+            {
+                id: "BT_T3_174", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A regular pentagon has __ more lines of symmetry than an equilateral triangle.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_DIFF_AXIS_PENT_TRI", penerangan: "The pentagon has five and the triangle has three. 5 − 3 = 2."
+            },
+            {
+                id: "BT_T3_175", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Why does a random scribble usually have no line of symmetry?",
+                pilihan: ["Its halves do not usually match across any line", "It was drawn with coloured pencils", "It was drawn on paper", "It has lines"],
+                jawapan: "Its halves do not usually match across any line", markah: 5,
+                gambarajah: "SVG_SCRIBBLE_NOSYM", penerangan: "Its two sides usually fail to match when reflected across any line."
+            },
+            {
+                id: "BT_T3_176", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "How many lines of symmetry does a regular pentagon have?",
+                pilihan: ["5", "6", "4", "3"],
+                jawapan: "5", markah: 5,
+                gambarajah: "SVG_PENTAGON_SYMMETRY", penerangan: "A regular pentagon has five lines of symmetry."
+            },
+            {
+                id: "BT_T3_177", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Three squares have __ lines of symmetry altogether.",
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_THREE_SQUARES_AXIS", penerangan: "Each square has four. 3 × 4 = 12."
+            },
+            {
+                id: "BT_T3_178", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which regular polygon listed has the most lines of symmetry?",
+                pilihan: ["Regular hexagon", "Regular pentagon", "Square", "Equilateral triangle"],
+                jawapan: "Regular hexagon", markah: 5,
+                gambarajah: "SVG_HEXAGON_SYMMETRY", penerangan: "A regular hexagon has six lines of symmetry, the most among the choices."
+            },
+            {
+                id: "BT_T3_179", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which of these shapes has four lines of symmetry?",
+                pilihan: ["Square", "Non-square rectangle", "Equilateral triangle", "Regular pentagon"],
+                jawapan: "Square", markah: 5,
+                gambarajah: "SVG_SQUARE_SYMMETRY", penerangan: "A square has four lines of symmetry."
+            },
+            {
+                id: "BT_T3_180", kategori: "Paksi Simetri", subtopik: "Analisis Simetri", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which statement best explains a line of symmetry?",
+                pilihan: ["A mirror line that divides a shape into two matching halves", "The outside edge of a shape", "The size of an angle", "The number of vertices"],
+                jawapan: "A mirror line that divides a shape into two matching halves", markah: 5,
+                gambarajah: "SVG_SYMMETRY_SUMMARY", penerangan: "A line of symmetry is a mirror line that divides a shape into two halves that match when folded."
+            },
+
+            // --- KATEGORI 4: PENYELESAIAN MASALAH (60 Soalan) ---
+            // Senang (20)
+            {
+                id: "BT_T3_181", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Mum buys a birthday cake shaped like a cuboid. What type of solid is it?",
+                pilihan: ["Quadrilateral prism", "Sphere", "Cone", "Pyramid"],
+                jawapan: "Quadrilateral prism", markah: 5,
+                gambarajah: "SVG_CAKE_CUBOID", penerangan: "A cuboid has two parallel, congruent quadrilateral bases, so it is a quadrilateral prism."
+            },
+            {
+                id: "BT_T3_182", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Aiman lays square floor tiles in his room. How many sides does one tile have?",
+                pilihan: ["4", "3", "5", "6"],
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_TILE_SQUARE", penerangan: "A square has four sides."
+            },
+            {
+                id: "BT_T3_183", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "Siti folds a square sheet of paper so that the two halves lie exactly on top of each other. The crease is a line of __.",
+                jawapan: "symmetry", markah: 5,
+                gambarajah: "SVG_PAPER_FOLD", penerangan: "A line of symmetry divides a shape into two mirror-image halves."
+            },
+            {
+                id: "BT_T3_184", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which 3D shape does a typical shoebox resemble?",
+                pilihan: ["Cuboid", "Sphere", "Cone", "Cylinder"],
+                jawapan: "Cuboid", markah: 5,
+                gambarajah: "SVG_SHOE_BOX", penerangan: "A typical shoebox is shaped like a cuboid."
+            },
+            {
+                id: "BT_T3_185", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A STOP sign has eight straight sides. What is the name of its shape?",
+                pilihan: ["Octagon", "Hexagon", "Pentagon", "Quadrilateral"],
+                jawapan: "Octagon", markah: 5,
+                gambarajah: "SVG_ROAD_SIGN", penerangan: "An octagon is a polygon with eight sides."
+            },
+            {
+                id: "BT_T3_186", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "The school makes flags shaped like equilateral triangles. How many lines of symmetry does the outline of each flag have?",
+                pilihan: ["3", "1", "2", "4"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_FLAG_TRIANGLE", penerangan: "An equilateral triangle has three lines of symmetry."
+            },
+            {
+                id: "BT_T3_187", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "An aluminium drinks can is shaped like a __.",
+                jawapan: "cylinder", markah: 5,
+                gambarajah: "SVG_DRINK_CAN", penerangan: "A drinks can has two circular ends and a curved surface, like a cylinder."
+            },
+            {
+                id: "BT_T3_188", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Mum cuts a sandwich into triangles. How many vertices does one triangle have?",
+                pilihan: ["3", "4", "5", "6"],
+                jawapan: "3", markah: 5,
+                gambarajah: "SVG_SANDWICH_TRIANGLE", penerangan: "A triangle has three vertices."
+            },
+            {
+                id: "BT_T3_189", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "The matching shapes of a butterfly's left and right wings illustrate which idea?",
+                pilihan: ["Symmetry", "Circular shape", "Tapering", "Irregular curves"],
+                jawapan: "Symmetry", markah: 5,
+                gambarajah: "SVG_BUTTERFLY_GARDEN", penerangan: "The outlines of many butterfly wings are approximately mirror images."
+            },
+            {
+                id: "BT_T3_190", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Ali has a metal pencil case shaped like a cuboid. How many flat faces does it have?",
+                pilihan: ["6", "5", "4", "8"],
+                jawapan: "6", markah: 5,
+                gambarajah: "SVG_PENCIL_BOX", penerangan: "A cuboid has six flat faces."
+            },
+            {
+                id: "BT_T3_191", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "The square top of a classroom table has __ vertices.",
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_CLASS_TABLE", penerangan: "A square has four vertices."
+            },
+            {
+                id: "BT_T3_192", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A rectangular sheet of newspaper is folded in half so the corners of one half match the corners of the other. What is the crease called?",
+                pilihan: ["Line of symmetry", "Measurement error", "Base of a prism", "Vertex"],
+                jawapan: "Line of symmetry", markah: 5,
+                gambarajah: "SVG_NEWSPAPER_FOLD", penerangan: "The crease is a line of symmetry of the rectangle."
+            },
+            {
+                id: "BT_T3_193", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What 3D shape does a traditional A-frame scout tent resemble?",
+                pilihan: ["Triangular prism", "Sphere", "Cone", "Pyramid"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_SCOUT_TENT", penerangan: "An A-frame tent with two triangular ends resembles a triangular prism."
+            },
+            {
+                id: "BT_T3_194", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A round classroom clock has a circular outline. Is the outline a polygon?",
+                pilihan: ["No, its outline is curved", "Yes, it has ten sides", "Yes, it has four sides", "Yes, it is a prism"],
+                jawapan: "No, its outline is curved", markah: 5,
+                gambarajah: "SVG_CLOCK_ROUND", penerangan: "A circle has a curved boundary. Polygons have only straight sides."
+            },
+            {
+                id: "BT_T3_195", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Isi Tempat Kosong",
+                soalan: "The cover of an exercise book is a non-square rectangle. Its outline has __ lines of symmetry.",
+                jawapan: "2", markah: 5,
+                gambarajah: "SVG_EXERCISE_BOOK", penerangan: "A non-square rectangle has one horizontal and one vertical line of symmetry."
+            },
+            {
+                id: "BT_T3_196", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Which 3D shape does a thick maths textbook resemble?",
+                pilihan: ["Cuboid", "Sphere", "Cone", "Cylinder"],
+                jawapan: "Cuboid", markah: 5,
+                gambarajah: "SVG_MATH_BOOK", penerangan: "A thick textbook is shaped like a cuboid."
+            },
+            {
+                id: "BT_T3_197", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "How many sides does a square picture frame have?",
+                pilihan: ["4", "3", "5", "6"],
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_PICTURE_FRAME", penerangan: "A square has four sides."
+            },
+            {
+                id: "BT_T3_198", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Simetri", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "Miss Nora gives the class a square sheet of origami paper. How many lines of symmetry does it have?",
+                pilihan: ["4", "2", "1", "3"],
+                jawapan: "4", markah: 5,
+                gambarajah: "SVG_ORIGAMI_PAPER", penerangan: "A square has one horizontal, one vertical and two diagonal lines of symmetry."
+            },
+            {
+                id: "BT_T3_199", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Prisma", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "A gift box is shaped like a cube. How many edges does it have?",
+                pilihan: ["12", "8", "6", "9"],
+                jawapan: "12", markah: 5,
+                gambarajah: "SVG_GIFT_BOX", penerangan: "A cube has twelve edges."
+            },
+            {
+                id: "BT_T3_200", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Poligon", tahap: "Senang", aras_kognitif: "Mengingat", jenis: "Objektif",
+                soalan: "What is the 2D shape of the top of a round canteen table?",
+                pilihan: ["Circle", "Square", "Triangle", "Pentagon"],
+                jawapan: "Circle", markah: 5,
+                gambarajah: "SVG_ROUND_TABLE", penerangan: "The top has a circular outline."
+            },
+
+            // Sederhana (20)
+            {
+                id: "BT_T3_201", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Ali makes a model tent from two matching triangular ends and three rectangular faces. What solid is he making?",
+                pilihan: ["Triangular prism", "Cube", "Cylinder", "Pyramid"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_BUILD_TENT", penerangan: "Two triangular ends and three rectangular side faces form a right triangular prism."
+            },
+            {
+                id: "BT_T3_202", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "Siti has 40 cm of ribbon. She wraps it once around the square top of a gift box with sides 8 cm long. She has __ cm of ribbon left.",
+                jawapan: "8", markah: 5,
+                gambarajah: "SVG_RIBBON_BOX", penerangan: "The square has a perimeter of 4 × 8 cm = 32 cm. The remaining ribbon measures 40 cm − 32 cm = 8 cm."
+            },
+            {
+                id: "BT_T3_203", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Amin folds a rectangular sheet of paper in half along its horizontal line of symmetry. What does the folded sheet look like?",
+                pilihan: ["A rectangle with half the original height", "Triangle", "Circle", "Sphere"],
+                jawapan: "A rectangle with half the original height", markah: 5,
+                gambarajah: "SVG_FOLD_RECT_ART", penerangan: "The width stays the same and the height is halved."
+            },
+            {
+                id: "BT_T3_204", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "A square floor tile has sides 30 cm long. What is its perimeter?",
+                pilihan: ["120 cm", "90 cm", "60 cm", "150 cm"],
+                jawapan: "120 cm", markah: 5,
+                gambarajah: "SVG_TILE_PERIMETER", penerangan: "Multiply one side by four. 4 × 30 cm = 120 cm."
+            },
+            {
+                id: "BT_T3_205", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why are drink cartons often shaped like cuboids?",
+                pilihan: ["Cuboids pack together without gaps", "Spheres are expensive", "Cuboids can roll", "There is no reason"],
+                jawapan: "Cuboids pack together without gaps", markah: 5,
+                gambarajah: "SVG_DRINK_BOX_STACK", penerangan: "Their flat faces let the cartons fit together in closely packed rows."
+            },
+            {
+                id: "BT_T3_206", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A flower bed is shaped like a regular hexagon with sides 5 m long. Its perimeter is __ m.",
+                jawapan: "30", markah: 5,
+                gambarajah: "SVG_GARDEN_HEX", penerangan: "A regular hexagon has six equal sides. 6 × 5 m = 30 m."
+            },
+            {
+                id: "BT_T3_207", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Ahmad describes an object with six flat faces, twelve edges and eight vertices. Which object fits this description?",
+                pilihan: ["Cuboid pencil case", "Football", "Party hat", "Milk tin"],
+                jawapan: "Cuboid pencil case", markah: 5,
+                gambarajah: "SVG_ROOM_OBJECT", penerangan: "A cuboid pencil case has six faces, twelve edges and eight vertices."
+            },
+            {
+                id: "BT_T3_208", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Siti draws a batik pattern whose left and right halves are to be mirror images. What can she use as a guide?",
+                pilihan: ["A ruler and a line of symmetry", "Small scissors", "Sticky tape", "Marbles"],
+                jawapan: "A ruler and a line of symmetry", markah: 5,
+                gambarajah: "SVG_BATIK_SYMMETRY", penerangan: "A line of symmetry drawn with a ruler helps her match the patterns on both sides."
+            },
+            {
+                id: "BT_T3_209", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "A square has a perimeter of 36 cm. Each side is __ cm long.",
+                jawapan: "9", markah: 5,
+                gambarajah: "SVG_SQUARE_SIDE_CALC", penerangan: "Divide the perimeter by four. 36 cm ÷ 4 = 9 cm."
+            },
+            {
+                id: "BT_T3_210", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which activity uses the shape of a triangular prism?",
+                soalan_alt: "Memasang khemah perkhemahan bumbung tajam",
+                pilihan: ["Putting up an A-frame camping tent", "Playing football", "Blowing up a round balloon", "Stacking circular coins"],
+                jawapan: "Putting up an A-frame camping tent", markah: 5,
+                gambarajah: "SVG_TENT_SETUP", penerangan: "A traditional A-frame tent has two triangular ends and three rectangular faces."
+            },
+            {
+                id: "BT_T3_211", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Azmi puts coloured paper around the edge of a rectangular noticeboard that is 2 m long and 1 m wide. How much paper does he need?",
+                pilihan: ["6 m", "3 m", "4 m", "5 m"],
+                jawapan: "6 m", markah: 5,
+                gambarajah: "SVG_NOTICE_BOARD", penerangan: "The perimeter is 2 × (2 m + 1 m) = 6 m."
+            },
+            {
+                id: "BT_T3_212", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "Two separate cubes have __ vertices altogether.",
+                jawapan: "16", markah: 5,
+                gambarajah: "SVG_TWO_CUBES_CORNERS", penerangan: "Each cube has eight vertices. 2 × 8 = 16."
+            },
+            {
+                id: "BT_T3_213", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Why do circular bicycle wheels roll smoothly?",
+                pilihan: ["A circle has the same radius all the way around", "Circles are heavy", "Squares have sharp corners", "There is no reason"],
+                jawapan: "A circle has the same radius all the way around", markah: 5,
+                gambarajah: "SVG_BICYCLE_WHEEL", penerangan: "Every point on a circle is the same distance from the centre, so the axle can stay at a steady height as the wheel rolls."
+            },
+            {
+                id: "BT_T3_214", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Siti folds a square birthday card along a diagonal. What shape is the folded card?",
+                pilihan: ["Right-angled triangle", "Circle", "Cone", "Sphere"],
+                jawapan: "Right-angled triangle", markah: 5,
+                gambarajah: "SVG_CARD_FOLD", penerangan: "The diagonal produces two matching right-angled triangles."
+            },
+            {
+                id: "BT_T3_215", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "Three separate cuboids have __ flat faces altogether.",
+                jawapan: "18", markah: 5,
+                gambarajah: "SVG_THREE_CUBOIDS_FACES", penerangan: "Each cuboid has six faces. 3 × 6 = 18."
+            },
+            {
+                id: "BT_T3_216", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Ahmad cuts a square cake once across the middle and once down the middle, both parallel to its edges. What shape is the top of each piece?",
+                pilihan: ["A smaller square", "Circle", "Sphere", "Cone"],
+                jawapan: "A smaller square", markah: 5,
+                gambarajah: "SVG_CUT_CAKE", penerangan: "The two cuts make four smaller squares."
+            },
+            {
+                id: "BT_T3_217", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Which of these shows symmetry in a school building's design?",
+                pilihan: ["The school gate with matching left and right halves", "A broken bin", "Scattered pebbles", "Clouds in the sky"],
+                jawapan: "The school gate with matching left and right halves", markah: 5,
+                gambarajah: "SVG_SCHOOL_GATE", penerangan: "A gate with matching left and right halves shows symmetry."
+            },
+            {
+                id: "BT_T3_218", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Isi Tempat Kosong",
+                soalan: "Two separate triangular prisms have __ edges altogether.",
+                jawapan: "18", markah: 5,
+                gambarajah: "SVG_TWO_TRI_PRISMS", penerangan: "One triangular prism has nine edges. 2 × 9 = 18."
+            },
+            {
+                id: "BT_T3_219", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "Siti places five identical cubes in a straight row, face to face. What 3D shape is formed?",
+                pilihan: ["A long cuboid", "A sphere", "A cone", "A circle"],
+                jawapan: "A long cuboid", markah: 5,
+                gambarajah: "SVG_BLOCK_STACK", penerangan: "A straight row of identical cubes joined face to face forms a cuboid."
+            },
+            {
+                id: "BT_T3_220", kategori: "Penyelesaian Masalah", subtopik: "Situasi Harian Analisis", tahap: "Sederhana", aras_kognitif: "Memahami", jenis: "Objektif",
+                soalan: "How can understanding shapes help us in everyday life?",
+                pilihan: ["It helps us design buildings and measure objects", "It helps us sleep", "It has no use", "It lets us draw in black"],
+                jawapan: "It helps us design buildings and measure objects", markah: 5,
+                gambarajah: "SVG_GEOMETRY_IMPORTANCE", penerangan: "Geometry helps us design structures and measure objects."
+            },
+
+            // Susah (20)
+            {
+                id: "BT_T3_221", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Mr Hassan fences a square vegetable garden with sides 15 m long. The fence costs RM2 per metre. What is the total cost?",
+                pilihan: ["RM120", "RM60", "RM90", "RM150"],
+                jawapan: "RM120", markah: 5,
+                gambarajah: "SVG_GARDEN_FENCE_CALC", penerangan: "The perimeter is 4 × 15 m = 60 m. At RM2 per metre, the fence costs RM120."
+            },
+            {
+                id: "BT_T3_222", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Ahmad builds a model using three cubes and two cuboids. How many vertices do these five pieces have altogether before they are joined?",
+                pilihan: ["40 vertices", "24 vertices", "32 vertices", "48 vertices"],
+                jawapan: "40 vertices", markah: 5,
+                gambarajah: "SVG_TOWER_CORNERS", penerangan: "There are five pieces with eight vertices each. 5 × 8 = 40."
+            },
+            {
+                id: "BT_T3_223", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Siti cuts out a regular hexagon with sides 7 cm long. Its perimeter is __ cm.",
+                jawapan: "42", markah: 5,
+                gambarajah: "SVG_HEXAGON_CARD_CALC", penerangan: "A hexagon has six sides. 6 × 7 cm = 42 cm."
+            },
+            {
+                id: "BT_T3_224", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Ali makes two regular pentagonal frames. Each side of a frame is 12 cm long. What is the total length around both frames?",
+                pilihan: ["120 cm", "60 cm", "90 cm", "100 cm"],
+                jawapan: "120 cm", markah: 5,
+                gambarajah: "SVG_TWO_PENTAGONS", penerangan: "One frame has a perimeter of 5 × 12 cm = 60 cm. Two frames need 120 cm."
+            },
+            {
+                id: "BT_T3_225", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Miss Aminah asks a riddle: 'I have two triangular bases, three rectangular side faces, nine edges and six vertices. What am I?'",
+                pilihan: ["Triangular prism", "Cuboid", "Pyramid", "Cylinder"],
+                jawapan: "Triangular prism", markah: 5,
+                gambarajah: "SVG_RIDDLE_PRISMA", penerangan: "These are the properties of a right triangular prism."
+            },
+            {
+                id: "BT_T3_226", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A cube and a triangular prism have __ edges altogether.",
+                jawapan: "21", markah: 5,
+                gambarajah: "SVG_SUM_EDGES", penerangan: "A cube has twelve edges and a triangular prism has nine. 12 + 9 = 21."
+            },
+            {
+                id: "BT_T3_227", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A school hall is 20 m long and 10 m wide. A pupil runs twice around the edge of its rectangular floor. How far does the pupil run?",
+                pilihan: ["120 m", "60 m", "90 m", "150 m"],
+                jawapan: "120 m", markah: 5,
+                gambarajah: "SVG_HALL_RUN", penerangan: "One lap is 2 × (20 m + 10 m) = 60 m. Two laps equal 120 m."
+            },
+            {
+                id: "BT_T3_228", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Siti places four square tiles in a straight row, edge to edge. Each tile has sides 25 cm long. How long is the row from end to end?",
+                pilihan: ["100 cm", "50 cm", "75 cm", "125 cm"],
+                jawapan: "100 cm", markah: 5,
+                gambarajah: "SVG_TILES_LINE", penerangan: "Add the lengths of the four tiles. 4 × 25 cm = 100 cm."
+            },
+            {
+                id: "BT_T3_229", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Four cubes have __ more faces than two triangular prisms.",
+                jawapan: "14", markah: 5,
+                gambarajah: "SVG_DIFF_FACES_COMPLEX", penerangan: "Four cubes have 24 faces. Two triangular prisms have 10 faces. 24 − 10 = 14."
+            },
+            {
+                id: "BT_T3_230", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Mr Abu makes three square window frames with sides 1.5 m long. What total length of wood does he need?",
+                pilihan: ["18 m", "12 m", "15 m", "24 m"],
+                jawapan: "18 m", markah: 5,
+                gambarajah: "SVG_WINDOW_FRAME_CALC", penerangan: "One frame needs 4 × 1.5 m = 6 m of wood. Three frames need 18 m."
+            },
+            {
+                id: "BT_T3_231", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A robot model uses two cubes, one cuboid and two triangular prisms. How many flat faces do the pieces have altogether before assembly?",
+                pilihan: ["28 faces", "22 faces", "25 faces", "30 faces"],
+                jawapan: "28 faces", markah: 5,
+                gambarajah: "SVG_ROBOT_MODEL", penerangan: "The cubes contribute 12 faces, the cuboid 6 and the triangular prisms 10. 12 + 6 + 10 = 28."
+            },
+            {
+                id: "BT_T3_232", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A square and a regular hexagon have __ lines of symmetry altogether.",
+                jawapan: "10", markah: 5,
+                gambarajah: "SVG_SUM_SQUARE_HEX_AXIS", penerangan: "A square has four and a regular hexagon has six. 4 + 6 = 10."
+            },
+            {
+                id: "BT_T3_233", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A regular hexagon has a perimeter of 36 cm. Siti cuts it along a line of symmetry joining opposite vertices. The cut is 12 cm long. What is the perimeter of either piece?",
+                pilihan: ["30 cm", "36 cm", "42 cm", "18 cm"],
+                jawapan: "30 cm", markah: 5,
+                gambarajah: "SVG_CUT_HEXAGON", penerangan: "Each piece has half the original boundary, 18 cm, plus a new edge of 12 cm. 18 cm + 12 cm = 30 cm."
+            },
+            {
+                id: "BT_T3_234", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Three separate triangular prisms have __ vertices altogether.",
+                jawapan: "18", markah: 5,
+                gambarajah: "SVG_THREE_TRI_PRISMS_CORNERS", penerangan: "Each triangular prism has six vertices. 3 × 6 = 18."
+            },
+            {
+                id: "BT_T3_235", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A solid has two parallel regular pentagonal bases and rectangular side faces. What is it?",
+                pilihan: ["Pentagonal prism", "Pentagonal-based pyramid", "Cuboid", "Cylinder"],
+                jawapan: "Pentagonal prism", markah: 5,
+                gambarajah: "SVG_PENTAGON_PRISMA_DESC", penerangan: "Two pentagonal bases and rectangular side faces form a right pentagonal prism."
+            },
+            {
+                id: "BT_T3_236", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "A square has a perimeter of 80 cm. What is the total length of two adjacent sides?",
+                pilihan: ["40 cm", "20 cm", "60 cm", "80 cm"],
+                jawapan: "40 cm", markah: 5,
+                gambarajah: "SVG_TWO_SIDES_SQUARE", penerangan: "Each side is 80 cm ÷ 4 = 20 cm. Two sides measure 40 cm."
+            },
+            {
+                id: "BT_T3_237", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "Multiply the number of lines of symmetry of a square by that of a non-square rectangle. The result is __.",
+                jawapan: "8", markah: 5,
+                gambarajah: "SVG_MULTIPLY_SQUARE_RECT_AXIS", penerangan: "A square has four and a non-square rectangle has two. 4 × 2 = 8."
+            },
+            {
+                id: "BT_T3_238", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Siti puts lights around a regular hexagonal noticeboard with sides 2 m long. How many metres of lights does she need?",
+                pilihan: ["12 m", "10 m", "8 m", "14 m"],
+                jawapan: "12 m", markah: 5,
+                gambarajah: "SVG_HEXAGON_LIGHTS", penerangan: "The perimeter is 6 × 2 m = 12 m."
+            },
+            {
+                id: "BT_T3_239", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Isi Tempat Kosong",
+                soalan: "A separate cube and cuboid have __ vertices altogether.",
+                jawapan: "16", markah: 5,
+                gambarajah: "SVG_CUBE_CUBOID_CORNERS", penerangan: "Each solid has eight vertices. 8 + 8 = 16."
+            },
+            {
+                id: "BT_T3_240", kategori: "Penyelesaian Masalah", subtopik: "Situasi Kompleks", tahap: "Susah", aras_kognitif: "Mengaplikasi", jenis: "Objektif",
+                soalan: "Which statement best summarises what you can do after studying Year 3 Shapes?",
+                pilihan: ["Identify prisms, regular polygons and lines of symmetry and use them to solve everyday problems", "Only memorise the names of shapes", "Shapes are unrelated to everyday problems", "Only draw circles"],
+                jawapan: "Identify prisms, regular polygons and lines of symmetry and use them to solve everyday problems", markah: 5,
+                gambarajah: "SVG_SYLLABUS_SUMMARY", penerangan: "The topic covers prisms, regular polygons, symmetry and their use in everyday problems."
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & LOCAL STORAGE
+        // ==========================================
+        const categoryLabels = {
+            "Kenali Prisma dan Bukan Prisma": "Prisms and Other Solids",
+            "Kenal Poligon Sekata": "Regular Polygons",
+            "Paksi Simetri": "Lines of Symmetry",
+            "Penyelesaian Masalah": "Problem Solving"
+        };
+        const difficultyLabels = { Senang: "Easy", Sederhana: "Medium", Susah: "Hard" };
+        const questionTypeLabels = { "Objektif": "Multiple Choice", "Isi Tempat Kosong": "Fill in the Blank", "Subjektif Ringkas": "Short Answer" };
+        const cognitiveLabels = { Mengingat: "Remembering", Memahami: "Understanding", Mengaplikasi: "Applying" };
+
+        class AppManager {
+            constructor() {
+                this.currentUser = null;
+                this.currentView = 'login'; // login, register, menu, category, difficulty, timer, game, results, progress, leaderboard, instructions
+                this.selectedCategory = null;
+                this.selectedDifficulty = null;
+                this.selectedTimerSeconds = 60; // default 1 min, or null for no limit
+                this.currentQuestions = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.incorrectCount = 0;
+                this.timerInterval = null;
+                this.timeLeft = 0;
+                this.isAnswered = false;
+                
+                this.loadUsers();
+            }
+
+            loadUsers() {
+                const stored = schoolStorage.getItem('math_kids_users');
+                this.users = stored ? JSON.parse(stored) : {};
+            }
+
+            saveUsers() {
+                schoolStorage.setItem('math_kids_users', JSON.stringify(this.users));
+            }
+
+            register(username, fullName, password) {
+                if (!username || !fullName || !password) {
+                    return { success: false, message: "Complete all fields." };
+                }
+                if (this.users[username]) {
+                    return { success: false, message: "That username is already taken. Choose another." };
+                }
+                this.users[username] = {
+                    username,
+                    fullName,
+                    password,
+                    history: [],
+                    progress: {
+                        "Kenali Prisma dan Bukan Prisma": 0,
+                        "Kenal Poligon Sekata": 0,
+                        "Paksi Simetri": 0,
+                        "Penyelesaian Masalah": 0
+                    },
+                    totalScore: 0,
+                    highestScore: 0
+                };
+                this.saveUsers();
+                return { success: true, message: "Account created. Please log in." };
+            }
+
+            login(username, password) {
+                if (!username || !password) {
+                    return { success: false, message: "Enter your username and password." };
+                }
+                const user = this.users[username];
+                if (!user || user.password !== password) {
+                    return { success: false, message: "Invalid username or password." };
+                }
+                this.currentUser = username;
+                return { success: true };
+            }
+
+            logout() {
+                this.currentUser = null;
+                this.navigate('login');
+            }
+
+            getLeaderboard() {
+                let list = [];
+                for (let uname in this.users) {
+                    let u = this.users[uname];
+                    list.push({
+                        username: u.username,
+                        fullName: u.fullName,
+                        totalScore: u.totalScore || 0,
+                        highestScore: u.highestScore || 0
+                    });
+                }
+                list.sort((a, b) => b.totalScore - a.totalScore);
+                return list;
+            }
+
+            navigate(view) {
+                this.currentView = view;
+                if (view !== 'game') {
+                    this.stopTimer();
+                }
+                renderApp();
+            }
+
+            startQuiz(category, difficulty, timerSec) {
+                this.selectedCategory = category;
+                this.selectedDifficulty = difficulty;
+                this.selectedTimerSeconds = timerSec;
+
+                // Filter questions
+                let pool = questionDatabase.filter(q => q.kategori === category && q.tahap === difficulty);
+                // Shuffle and pick 20 unique
+                pool.sort(() => Math.random() - 0.5);
+                this.currentQuestions = pool.slice(0, 20);
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.incorrectCount = 0;
+                this.isAnswered = false;
+
+                this.navigate('game');
+                this.initGameTimer();
+            }
+
+            initGameTimer() {
+                this.stopTimer();
+                if (this.selectedTimerSeconds === null) return;
+                this.timeLeft = this.selectedTimerSeconds;
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    updateTimerDisplay();
+                    if (this.timeLeft <= 0) {
+                        this.stopTimer();
+                        this.finishQuiz();
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            submitAnswer(userAnswer) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                this.stopTimer();
+
+                const q = this.currentQuestions[this.currentIndex];
+                const isCorrect = String(userAnswer).trim().toLowerCase() === String(q.jawapan).trim().toLowerCase();
+
+                if (isCorrect) {
+                    this.score += 5;
+                    this.correctCount++;
+                } else {
+                    this.incorrectCount++;
+                }
+
+                showFeedbackModal(isCorrect, q);
+            }
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex >= this.currentQuestions.length) {
+                    this.finishQuiz();
+                } else {
+                    this.isAnswered = false;
+                    renderApp();
+                    if (this.selectedTimerSeconds !== null) {
+                        this.initGameTimer();
+                    }
+                }
+            }
+
+            finishQuiz() {
+                this.stopTimer();
+                // Save progress to user profile
+                if (this.currentUser && this.users[this.currentUser]) {
+                    let u = this.users[this.currentUser];
+                    u.totalScore += this.score;
+                    if (this.score > u.highestScore) {
+                        u.highestScore = this.score;
+                    }
+                    // Update category progress percentage (simplified estimation based on score)
+                    let cat = this.selectedCategory;
+                    let maxCatScore = 20 * 5; // 100
+                    let currentProgress = u.progress[cat] || 0;
+                    let sessionPct = Math.round((this.score / maxCatScore) * 100);
+                    if (sessionPct > currentProgress) {
+                        u.progress[cat] = sessionPct;
+                    }
+
+                    u.history.push({
+                        date: new Date().toLocaleDateString('en-GB'),
+                        category: cat,
+                        difficulty: this.selectedDifficulty,
+                        score: this.score,
+                        correct: this.correctCount,
+                        incorrect: this.incorrectCount
+                    });
+                    this.saveUsers();
+                }
+                this.navigate('results');
+            }
+        }
+
+        const appState = new AppManager();
+
+        // ==========================================
+        // 3. RENDER ENGINE & UI COMPONENTS
+        // ==========================================
+        function renderApp() {
+            const viewport = document.getElementById('main-viewport');
+            const userInfo = document.getElementById('header-user-info');
+
+            if (appState.currentUser) {
+                userInfo.classList.remove('hidden');
+                document.getElementById('header-username').textContent = appState.users[appState.currentUser].fullName;
+            } else {
+                userInfo.classList.add('hidden');
+            }
+
+            switch (appState.currentView) {
+                case 'login':
+                    viewport.innerHTML = renderLoginView();
+                    break;
+                case 'register':
+                    viewport.innerHTML = renderRegisterView();
+                    break;
+                case 'menu':
+                    viewport.innerHTML = renderMainMenuView();
+                    break;
+                case 'category':
+                    viewport.innerHTML = renderCategoryView();
+                    break;
+                case 'difficulty':
+                    viewport.innerHTML = renderDifficultyView();
+                    break;
+                case 'timer':
+                    viewport.innerHTML = renderTimerSelectionView();
+                    break;
+                case 'game':
+                    viewport.innerHTML = renderGameView();
+                    break;
+                case 'results':
+                    viewport.innerHTML = renderResultsView();
+                    break;
+                case 'progress':
+                    viewport.innerHTML = renderProgressView();
+                    break;
+                case 'leaderboard':
+                    viewport.innerHTML = renderLeaderboardView();
+                    break;
+                case 'instructions':
+                    viewport.innerHTML = renderInstructionsView();
+                    break;
+                default:
+                    viewport.innerHTML = renderLoginView();
+            }
+        }
+
+        // --- VIEWS ---
+
+        function renderLoginView() {
+            return `
+            <div class="max-w-md w-full bg-white/90 backdrop-blur-xl p-8 rounded-3xl card-shadow border border-cyan-100 animate-bounce-slow">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-blue-500 to-cyan-500 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-lg mb-3">🎮</div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Pupil Login</h2>
+                    <p class="text-sm text-slate-500">MATH KIDS – EDU KIDZ • Year 3 Shapes</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">USERNAME</label>
+                        <input type="text" id="login-user" placeholder="e.g. aiman123" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                        <input type="password" id="login-pass" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 font-medium">
+                    </div>
+                    <button onclick="handleLoginSubmit()" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                        LOG IN
+                    </button>
+                    <div class="text-center pt-2">
+                        <span class="text-xs text-slate-500">New pupil?</span>
+                        <button onclick="appState.navigate('register')" class="text-xs font-bold text-cyan-600 hover:underline ml-1">Create an Account</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderRegisterView() {
+            return `
+            <div class="max-w-md w-full bg-white/90 backdrop-blur-xl p-8 rounded-3xl card-shadow border border-cyan-100">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-emerald-500 to-teal-500 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-lg mb-3">📝</div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Create an Account</h2>
+                    <p class="text-sm text-slate-500">Enter your account details</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">USERNAME</label>
+                        <input type="text" id="reg-user" placeholder="e.g. aiman123" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">PUPIL’S FULL NAME</label>
+                        <input type="text" id="reg-name" placeholder="e.g. Aiman Hakim" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                        <input type="password" id="reg-pass" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                    </div>
+                    <button onclick="handleRegisterSubmit()" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg transition transform active:scale-95">
+                        REGISTER NOW
+                    </button>
+                    <div class="text-center pt-2">
+                        <span class="text-xs text-slate-500">Already registered?</span>
+                        <button onclick="appState.navigate('login')" class="text-xs font-bold text-emerald-600 hover:underline ml-1">Log In</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderMainMenuView() {
+            const user = appState.users[appState.currentUser];
+            return `
+            <div class="max-w-4xl w-full text-center space-y-8">
+                <div class="bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 p-8 rounded-3xl text-white shadow-xl card-shadow">
+                    <h2 class="text-3xl font-extrabold mb-2">Welcome, ${user ? user.fullName : 'Pupil'}! 👋</h2>
+                    <p class="text-cyan-100 font-medium text-sm">Explore shapes in Year 3 mathematics.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <button onclick="appState.navigate('category')" class="p-6 bg-white hover:bg-cyan-50 rounded-3xl card-shadow border border-cyan-100 transition transform hover:-translate-y-1 flex flex-col items-center text-center group">
+                        <div class="w-16 h-16 bg-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🚀</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">PLAY NOW</h3>
+                        <p class="text-xs text-slate-500">Choose a topic and answer questions</p>
+                    </button>
+
+                    <button onclick="appState.navigate('progress')" class="p-6 bg-white hover:bg-emerald-50 rounded-3xl card-shadow border border-emerald-100 transition transform hover:-translate-y-1 flex flex-col items-center text-center group">
+                        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">📊</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">MY PROGRESS</h3>
+                        <p class="text-xs text-slate-500">View your progress</p>
+                    </button>
+
+                    <button onclick="appState.navigate('leaderboard')" class="p-6 bg-white hover:bg-amber-50 rounded-3xl card-shadow border border-amber-100 transition transform hover:-translate-y-1 flex flex-col items-center text-center group">
+                        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🏆</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">LEADERBOARD</h3>
+                        <p class="text-xs text-slate-500">View the top scores</p>
+                    </button>
+
+                    <button onclick="appState.navigate('instructions')" class="p-6 bg-white hover:bg-purple-50 rounded-3xl card-shadow border border-purple-100 transition transform hover:-translate-y-1 flex flex-col items-center text-center group sm:col-span-2 md:col-span-3">
+                        <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">📖</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">HOW TO PLAY</h3>
+                        <p class="text-xs text-slate-500">Read the game guide</p>
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderCategoryView() {
+            const categories = [
+                { name: "Kenali Prisma dan Bukan Prisma", icon: "🔷", desc: "Identify prisms and other solids, and explore faces, edges and vertices." },
+                { name: "Kenal Poligon Sekata", icon: "🔶", desc: "Explore regular polygons, their sides and equal angles." },
+                { name: "Paksi Simetri", icon: "⭐", desc: "Identify and count lines of symmetry." },
+                { name: "Penyelesaian Masalah", icon: "🧠", desc: "Solve everyday problems involving shapes." }
+            ];
+
+            return `
+            <div class="max-w-4xl w-full space-y-6">
+                <div class="flex items-center justify-between">
+                    <button onclick="appState.navigate('menu')" class="px-4 py-2 bg-white text-slate-600 rounded-xl font-bold card-shadow hover:bg-slate-50 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Choose a Shapes Topic</h2>
+                    <div></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${categories.map(c => `
+                        <div onclick="selectCategory('${c.name}')" class="p-6 bg-white hover:bg-cyan-50/50 rounded-3xl card-shadow border border-cyan-100 cursor-pointer transition transform hover:-translate-y-1 flex items-start space-x-4">
+                            <div class="w-16 h-16 bg-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">${c.icon}</div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 mb-1">${categoryLabels[c.name]}</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">${c.desc}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderDifficultyView() {
+            const difficulties = [
+                { level: "Senang", icon: "🟢", desc: "20 questions on recognising and recalling shapes", color: "border-emerald-200 hover:bg-emerald-50/50 text-emerald-700 bg-emerald-50" },
+                { level: "Sederhana", icon: "🟡", desc: "20 questions on understanding and comparing shapes", color: "border-amber-200 hover:bg-amber-50/50 text-amber-700 bg-amber-50" },
+                { level: "Susah", icon: "🔴", desc: "20 questions on applying shape properties", color: "border-rose-200 hover:bg-rose-50/50 text-rose-700 bg-rose-50" }
+            ];
+
+            return `
+            <div class="max-w-3xl w-full space-y-6">
+                <div class="flex items-center justify-between">
+                    <button onclick="appState.navigate('category')" class="px-4 py-2 bg-white text-slate-600 rounded-xl font-bold card-shadow hover:bg-slate-50 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Choose a Difficulty Level</h2>
+                    <div></div>
+                </div>
+
+                <div class="space-y-4">
+                    ${difficulties.map(d => `
+                        <div onclick="selectDifficulty('${d.level}')" class="p-6 bg-white rounded-3xl card-shadow border ${d.color} cursor-pointer transition transform hover:-translate-y-1 flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-3xl">${d.icon}</span>
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-800">${difficultyLabels[d.level]}</h3>
+                                    <p class="text-xs text-slate-500">${d.desc}</p>
+                                </div>
+                            </div>
+                            <span class="font-extrabold text-slate-400">➔</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderTimerSelectionView() {
+            const timers = [
+                { label: "30 SECONDS", sec: 30, icon: "⏱️" },
+                { label: "1 MINUTE", sec: 60, icon: "⏱️" },
+                { label: "NO TIME LIMIT", sec: null, icon: "⏳" }
+            ];
+
+            return `
+            <div class="max-w-3xl w-full space-y-6">
+                <div class="flex items-center justify-between">
+                    <button onclick="appState.navigate('difficulty')" class="px-4 py-2 bg-white text-slate-600 rounded-xl font-bold card-shadow hover:bg-slate-50 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Choose a Time Limit</h2>
+                    <div></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    ${timers.map(t => `
+                        <div onclick="startQuizFinal(${t.sec})" class="p-6 bg-white hover:bg-cyan-50 rounded-3xl card-shadow border border-cyan-100 cursor-pointer transition transform hover:-translate-y-1 text-center space-y-3">
+                            <div class="w-16 h-16 bg-cyan-100 text-cyan-600 rounded-2xl mx-auto flex items-center justify-center text-3xl">${t.icon}</div>
+                            <h3 class="text-lg font-bold text-slate-800">${t.label}</h3>
+                            <p class="text-xs text-slate-500">Set the time allowed per question</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderGameView() {
+            const q = appState.currentQuestions[appState.currentIndex];
+            if (!q) return `<div class="text-center">No questions found.</div>`;
+            const diagram = renderDiagramSvg(q.gambarajah);
+
+            return `
+            <div class="max-w-3xl w-full bg-white p-6 sm:p-8 rounded-3xl card-shadow border border-cyan-100 space-y-6">
+                <!-- Top Status Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-50 pb-4">
+                    <div>
+                        <span class="text-xs font-bold text-cyan-600 bg-cyan-50 px-3 py-1 rounded-xl border border-cyan-200">📚 Question ${appState.currentIndex + 1} / 20</span>
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200 ml-2">⭐ Marks: ${appState.score}</span>
+                    </div>
+                    <div id="timer-display-box" class="text-xs font-extrabold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl border border-rose-200 flex items-center gap-1">
+                        ⏱️ Time: <span id="time-left-val">${appState.selectedTimerSeconds ? appState.timeLeft : 'No Time Limit'}</span>
+                    </div>
+                </div>
+
+                <!-- Diagram Box -->
+                ${diagram ? `<div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col items-center justify-center min-h-[160px]">
+                    ${diagram}
+                </div>` : ''}
+
+                <!-- Question Text -->
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-slate-400 tracking-wider">${cognitiveLabels[q.aras_kognitif] || q.aras_kognitif} • ${questionTypeLabels[q.jenis] || q.jenis}</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800">${q.soalan}</h3>
+                </div>
+
+                <!-- Answer Interaction Area -->
+                <div id="answer-input-area" class="space-y-3">
+                    ${renderAnswerOptions(q)}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderAnswerOptions(q) {
+            if (q.jenis === "Objektif") {
+                return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${q.pilihan.map(opt => `
+                        <button onclick="submitAnswerVal('${escapeHtml(opt)}')" class="p-4 text-left font-semibold text-slate-700 bg-slate-50 hover:bg-cyan-500 hover:text-white rounded-2xl border border-slate-200 hover:border-cyan-500 transition shadow-sm">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                `;
+            } else if (q.jenis === "Isi Tempat Kosong" || q.jenis === "Subjektif Ringkas") {
+                return `
+                <div class="flex space-x-3">
+                    <input type="text" id="subjective-input" placeholder="Type a short answer, e.g. 6" class="flex-grow px-4 py-3 rounded-2xl border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    <button onclick="submitSubjective()" class="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-2xl shadow-md transition">Submit</button>
+                </div>
+                `;
+            } else {
+                // Default objective fallback
+                return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${q.pilihan ? q.pilihan.map(opt => `
+                        <button onclick="submitAnswerVal('${escapeHtml(opt)}')" class="p-4 text-left font-semibold text-slate-700 bg-slate-50 hover:bg-cyan-500 hover:text-white rounded-2xl border border-slate-200 hover:border-cyan-500 transition shadow-sm">
+                            ${opt}
+                        </button>
+                    `).join('') : `
+                    <div class="flex space-x-3">
+                        <input type="text" id="subjective-input" placeholder="Type your answer…" class="flex-grow px-4 py-3 rounded-2xl border border-slate-200 font-semibold">
+                        <button onclick="submitSubjective()" class="px-6 py-3 bg-cyan-600 text-white font-bold rounded-2xl">Submit</button>
+                    </div>
+                    `}
+                </div>
+                `;
+            }
+        }
+
+        function renderDiagramSvg(type) {
+            const polygonSides = {
+                SVG_SEGI_TIGA: 3, SVG_SEGI_TIGA_SAMA: 3,
+                SVG_SEGI_EMPAT_SAMA: 4, SVG_PERIMETER_SQUARE: 4, SVG_SQUARE_FIELD: 4,
+                SVG_PENTAGON: 5, SVG_PENTAGON_PERIMETER: 5, SVG_PENTAGON_SIDE: 5,
+                SVG_HEKSAGON: 6, SVG_HEXAGON_PERIMETER: 6, SVG_HEXAGON_SIDE: 6, SVG_HEXAGON_TABLE: 6,
+                SVG_REGULAR_POLYGON: 6,
+                SVG_SQUARE_SYMMETRY: 4, SVG_EQUILATERAL_SYMMETRY: 3,
+                SVG_PENTAGON_SYMMETRY: 5, SVG_HEXAGON_SYMMETRY: 6, SVG_HEXAGON_CARD_CALC: 6,
+                SVG_HEXAGON_LIGHTS: 6, SVG_SQUARE_SIDE_CALC: 4, SVG_TWO_SIDES_SQUARE: 4
+            };
+            const sides = polygonSides[type];
+            let diagram = "";
+            if (sides) {
+                const points = Array.from({ length: sides }, (_, i) => {
+                    const angle = i * 2 * Math.PI / sides - (sides === 4 ? Math.PI / 4 : Math.PI / 2);
+                    return `${(50 + 39 * Math.cos(angle)).toFixed(2)},${(50 + 39 * Math.sin(angle)).toFixed(2)}`;
+                });
+                diagram = `<polygon points="${points.join(" ")}" fill="#e0f2fe"/>`;
+            } else {
+                const rectangle = '<rect x="12" y="26" width="76" height="48" fill="#e0f2fe"/>';
+                const square = '<rect x="22" y="22" width="56" height="56" fill="#e0f2fe"/>';
+                const dashed = (x1, y1, x2, y2) =>
+                    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#be185d" stroke-dasharray="5 3"/>`;
+                const horizontal = dashed(9, 50, 91, 50);
+                const shapes = {
+                    SVG_SEGI_EMPAT_TEPAT: rectangle,
+                    SVG_RECTANGLE_SYMMETRY: rectangle,
+                    SVG_RECTANGLE_DIAGONAL_FAIL: rectangle + dashed(12, 26, 88, 74),
+                    SVG_RECTANGLE_HORIZ_AXIS: rectangle + horizontal,
+                    SVG_RECTANGLE_FOLD: rectangle + horizontal,
+                    SVG_NOTICE_BOARD: rectangle,
+                    SVG_HALL_RUN: rectangle,
+                    SVG_CUT_HEXAGON: '<polygon points="10,50 30,15.36 70,15.36 90,50 70,84.64 30,84.64" fill="#e0f2fe"/>' + horizontal,
+                    SVG_TILES_LINE: '<rect x="10" y="40" width="80" height="20" fill="#e0f2fe"/><path d="M30 40v20 M50 40v20 M70 40v20" fill="none"/>',
+                    SVG_CUT_CAKE: square + '<path d="M50 22v56 M22 50h56" fill="none"/>',
+                    SVG_CARD_FOLD: square + dashed(22, 22, 78, 78),
+                    SVG_SQUARE_DIAGONAL: square + dashed(22, 22, 78, 78) + dashed(22, 78, 78, 22),
+                    SVG_SQUARE_DIAGONAL_FOLD: square + dashed(22, 22, 78, 78),
+                    SVG_DASHED_AXIS: square + dashed(50, 15, 50, 85),
+                    SVG_BULATAN: '<circle cx="50" cy="50" r="38" fill="#e0f2fe"/>',
+                    SVG_CIRCLE_SYMMETRY: '<circle cx="50" cy="50" r="38" fill="#e0f2fe"/>',
+                    SVG_SEMI_CIRCLE: '<path d="M12 65 A38 38 0 0 1 88 65 Z" fill="#e0f2fe"/>',
+                    SVG_ISOSCELES_SYMMETRY: '<polygon points="50,13 19,80 81,80" fill="#e0f2fe"/>',
+                    SVG_ISOSCELES_PROPERTY: '<polygon points="50,13 19,80 81,80" fill="#e0f2fe"/>',
+                    SVG_NON_SYMMETRIC_TRIANGLE: '<polygon points="26,18 13,80 85,80" fill="#e0f2fe"/>',
+                    SVG_PARALLELOGRAM_NOSYM: '<polygon points="27,27 88,27 73,73 12,73" fill="#e0f2fe"/>',
+                    SVG_KITE_SYMMETRY: '<polygon points="50,10 78,38 50,90 22,38" fill="#e0f2fe"/>',
+                    SVG_LETTER_A_SYMMETRY: '<path d="M24 83 50 17 76 83 M34 57h32" stroke-width="6"/>',
+                    SVG_LETTER_H_SYMMETRY: '<path d="M26 17v66 M74 17v66 M26 50h48" stroke-width="6"/>',
+                    SVG_LETTER_M_SYMMETRY: '<path d="M24 83V17l26 36 26-36v66" stroke-width="6"/>',
+                    SVG_LETTER_C_SYMMETRY: '<path d="M77 29A31 31 0 1 0 77 71" stroke-width="6"/>',
+                    SVG_LETTER_O_SYMMETRY: '<ellipse cx="50" cy="50" rx="25" ry="34" stroke-width="6"/>'
+                };
+                diagram = shapes[type] || "";
+            }
+            if (diagram) {
+                return `<svg class="w-36 h-36 text-cyan-600 drop-shadow-md" viewBox="0 0 100 100" stroke="currentColor" stroke-width="3" aria-hidden="true">${diagram}</svg>`;
+            }
+            const solids = {
+                SVG_PRISMA_SEGI_TIGA: '<path d="M15 66 36 29 60 66Z M36 29 56 15 81 51 60 66 M56 15 35 51 81 51 M15 66 35 51" fill="#e0f2fe" stroke-linejoin="round"/>',
+                SVG_CUBOID: '<path d="M15 41 63 41 63 76 15 76Z M15 41 34 25 82 25 63 41 M82 25 82 60 63 76" fill="#e0f2fe" stroke-linejoin="round"/>',
+                SVG_KUBUS: '<path d="M22 37 64 37 64 79 22 79Z M22 37 40 19 82 19 64 37 M82 19 82 61 64 79" fill="#e0f2fe" stroke-linejoin="round"/>',
+                SVG_SPHERE: '<circle cx="50" cy="50" r="35" fill="#e0f2fe"/><ellipse cx="50" cy="50" rx="35" ry="12" stroke-dasharray="4 3"/>',
+                SVG_SILINDER: '<path d="M20 28v44c0 15 60 15 60 0V28" fill="#e0f2fe"/><ellipse cx="50" cy="28" rx="30" ry="11" fill="#f0f9ff"/>',
+                SVG_KON: '<path d="M20 72 50 15 80 72c0 15-60 15-60 0Z" fill="#e0f2fe"/><ellipse cx="50" cy="72" rx="30" ry="10" stroke-dasharray="4 3"/>',
+                SVG_PYRAMID: '<path d="M20 65 50 15 83 57 58 81Z M50 15 58 81" fill="#e0f2fe" stroke-linejoin="round"/>'
+            };
+            if (solids[type]) {
+                return `<svg class="w-36 h-36 text-cyan-600 drop-shadow-md" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${solids[type]}</svg>`;
+            }
+            return "";
+        }
+
+        function renderResultsView() {
+            const maxScore = 20 * 5;
+            const percentage = Math.round((appState.score / maxScore) * 100);
+            let badgeText = "💪 JANGAN PUTUS ASA! CUBA LAGI!";
+            let badgeColor = "text-rose-600 bg-rose-50 border-rose-200";
+            if (percentage >= 80) {
+                badgeText = "🏆 CEMERLANG!";
+                badgeColor = "text-amber-600 bg-amber-50 border-amber-200";
+            } else if (percentage >= 50) {
+                badgeText = "👏 BAGUS! CONTINUE BERLATIH!";
+                badgeColor = "text-cyan-600 bg-cyan-50 border-cyan-200";
+            }
+
+            return `
+            <div class="max-w-md w-full bg-white p-8 rounded-3xl card-shadow border border-cyan-100 text-center space-y-6">
+                <div class="inline-block px-4 py-2 rounded-2xl font-extrabold text-sm border ${badgeColor}">
+                    ${badgeText}
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-extrabold text-slate-800">🎉 WELL DONE!</h2>
+                    <p class="text-xs text-slate-500">You have completed the shapes quiz.</p>
+                </div>
+
+                <div class="bg-cyan-50/50 p-6 rounded-2xl border border-cyan-100 space-y-3 text-left">
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Player:</span><span class="font-extrabold text-slate-800">${appState.users[appState.currentUser]?.fullName || 'Pupil'}</span></div>
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Topic:</span><span class="font-extrabold text-slate-800 text-right">${categoryLabels[appState.selectedCategory]}</span></div>
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Difficulty:</span><span class="font-extrabold text-slate-800">${difficultyLabels[appState.selectedDifficulty]}</span></div>
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Marks Earned:</span><span class="font-extrabold text-cyan-600 text-lg">${appState.score} / ${maxScore}</span></div>
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Correct / Incorrect:</span><span class="font-extrabold text-slate-800">${appState.correctCount} / ${appState.incorrectCount}</span></div>
+                    <div class="flex justify-between text-sm"><span class="font-semibold text-slate-500">Accuracy:</span><span class="font-extrabold text-emerald-600">${percentage}%</span></div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="appState.startQuiz(appState.selectedCategory, appState.selectedDifficulty, appState.selectedTimerSeconds)" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg transition">
+                        🔄 PLAY AGAIN
+                    </button>
+                    <button onclick="appState.navigate('category')" class="w-full py-3 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-xl border border-slate-200 transition">
+                        📚 CHOOSE ANOTHER TOPIC
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="appState.navigate('progress')" class="py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl text-xs border border-emerald-200">
+                            📊 LIHAT PROGRESS
+                        </button>
+                        <button onclick="appState.navigate('leaderboard')" class="py-2.5 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold rounded-xl text-xs border border-amber-200">
+                            🏆 LEADERBOARD
+                        </button>
+                    </div>
+                    <button onclick="appState.navigate('menu')" class="w-full py-2 text-slate-500 hover:text-slate-800 text-xs font-bold">
+                        🏠 BACK TO MAIN MENU
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderProgressView() {
+            const user = appState.users[appState.currentUser];
+            const prog = user ? user.progress : {};
+
+            return `
+            <div class="max-w-3xl w-full bg-white p-6 sm:p-8 rounded-3xl card-shadow border border-cyan-100 space-y-6">
+                <div class="flex items-center justify-between border-b border-cyan-50 pb-4">
+                    <button onclick="appState.navigate('menu')" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-bold hover:bg-slate-100 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">📊 MY PROGRESS</h2>
+                    <div></div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="p-4 bg-cyan-50 rounded-2xl border border-cyan-200 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-cyan-700">CURRENT PUPIL</span>
+                            <h3 class="text-lg font-extrabold text-slate-800">${user ? user.fullName : 'Pupil'}</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-cyan-700">HIGHEST SCORE</span>
+                            <h3 class="text-lg font-extrabold text-cyan-600">${user ? user.highestScore : 0} marks</h3>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${Object.keys(prog).map(cat => `
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-sm font-bold text-slate-700">
+                                    <span>${categoryLabels[cat] || cat}</span>
+                                    <span>${prog[cat]}%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                                    <div class="bg-gradient-to-r from-cyan-500 to-blue-600 h-full rounded-full transition-all duration-500" style="width: ${prog[cat]}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-100">
+                        <h4 class="text-sm font-extrabold text-slate-800">Recent Games</h4>
+                        <div class="space-y-2 max-h-48 overflow-y-auto">
+                            ${user && user.history.length > 0 ? user.history.slice(-5).reverse().map(h => `
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center text-xs">
+                                    <div>
+                                        <span class="font-bold text-slate-800 block">${categoryLabels[h.category] || h.category} (${difficultyLabels[h.difficulty] || h.difficulty})</span>
+                                        <span class="text-slate-400">${h.date}</span>
+                                    </div>
+                                    <span class="font-extrabold text-cyan-600">${h.score} marks</span>
+                                </div>
+                            `).join('') : '<p class="text-xs text-slate-400 text-center py-4">There are no games to show yet.</p>'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderLeaderboardView() {
+            const lb = appState.getLeaderboard();
+
+            return `
+            <div class="max-w-3xl w-full bg-white p-6 sm:p-8 rounded-3xl card-shadow border border-cyan-100 space-y-6">
+                <div class="flex items-center justify-between border-b border-cyan-50 pb-4">
+                    <button onclick="appState.navigate('menu')" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-bold hover:bg-slate-100 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">🏆 LEADERBOARD</h2>
+                    <div></div>
+                </div>
+
+                <div class="space-y-3">
+                    ${lb.length > 0 ? lb.map((p, idx) => `
+                        <div class="p-4 rounded-2xl border ${idx === 0 ? 'bg-amber-50/80 border-amber-300' : idx === 1 ? 'bg-slate-100 border-slate-300' : idx === 2 ? 'bg-orange-50 border-orange-200' : 'bg-slate-50 border-slate-200'} flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <span class="w-8 h-8 rounded-full ${idx === 0 ? 'bg-amber-500 text-white' : idx === 1 ? 'bg-slate-400 text-white' : idx === 2 ? 'bg-orange-500 text-white' : 'bg-slate-200 text-slate-600'} flex items-center justify-center font-extrabold text-sm">${idx + 1}</span>
+                                <div>
+                                    <h4 class="font-extrabold text-slate-800 text-sm">${p.fullName}</h4>
+                                    <span class="text-xs text-slate-400">@${p.username}</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-extrabold text-cyan-600 text-base">${p.totalScore} marks</span>
+                                <span class="block text-[10px] text-slate-400">Highest Score: ${p.highestScore}</span>
+                            </div>
+                        </div>
+                    `).join('') : '<p class="text-center text-xs text-slate-400 py-8">There are no leaderboard entries yet.</p>'}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderInstructionsView() {
+            return `
+            <div class="max-w-3xl w-full bg-white p-6 sm:p-8 rounded-3xl card-shadow border border-cyan-100 space-y-6">
+                <div class="flex items-center justify-between border-b border-cyan-50 pb-4">
+                    <button onclick="appState.navigate('menu')" class="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-bold hover:bg-slate-100 text-sm">⬅ Back</button>
+                    <h2 class="text-2xl font-extrabold text-slate-800">📖 HOW TO PLAY</h2>
+                    <div></div>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                    <div class="p-4 bg-cyan-50 rounded-2xl border border-cyan-100 space-y-2">
+                        <h3 class="font-extrabold text-cyan-800">1. Register and Log In</h3>
+                        <p class="text-xs text-slate-600">Create an account with a username and password to save your progress.</p>
+                    </div>
+
+                    <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100 space-y-2">
+                        <h3 class="font-extrabold text-blue-800">2. Choose a Topic and Difficulty</h3>
+                        <p class="text-xs text-slate-600">Choose one of the four topics and a difficulty level.</p>
+                    </div>
+
+                    <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 space-y-2">
+                        <h3 class="font-extrabold text-emerald-800">3. Scoring and Feedback</h3>
+                        <p class="text-xs text-slate-600">Each correct answer earns <strong>5 marks</strong>. The correct answer and an explanation appear after you answer.</p>
+                    </div>
+
+                    <div class="p-4 bg-amber-50 rounded-2xl border border-amber-100 space-y-2">
+                        <h3 class="font-extrabold text-amber-800">4. Progress and Leaderboard</h3>
+                        <p class="text-xs text-slate-600">View your progress and see how your score compares on the leaderboard.</p>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // ==========================================
+        // 4. FEEDBACK MODAL & CONTROLLER HELPERS
+        // ==========================================
+        function showFeedbackModal(isCorrect, q) {
+            const modalBg = document.createElement('div');
+            modalBg.id = 'feedback-modal';
+            modalBg.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4';
+            
+            modalBg.innerHTML = `
+            <div class="max-w-md w-full bg-white p-8 rounded-3xl card-shadow border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} text-center space-y-5 animate-bounce-slow">
+                <div class="w-20 h-20 mx-auto rounded-3xl ${isCorrect ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'} flex items-center justify-center text-4xl shadow-md">
+                    ${isCorrect ? '🎉' : '❌'}
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-2xl font-extrabold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isCorrect ? 'CORRECT! +5 MARKS' : 'INCORRECT'}
+                    </h3>
+                    ${!isCorrect ? `<p class="text-xs font-bold text-slate-700 bg-slate-100 p-2 rounded-xl">Correct answer: ${q.jawapan}</p>` : ''}
+                </div>
+                <p class="text-xs text-slate-500 bg-cyan-50/50 p-4 rounded-2xl border border-cyan-100 leading-relaxed font-medium">
+                    💡 <strong>Explanation:</strong> ${q.penerangan}
+                </p>
+                <button onclick="closeFeedbackModal()" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg transition">
+                    NEXT QUESTION ➔
+                </button>
+            </div>
+            `;
+            document.body.appendChild(modalBg);
+        }
+
+        function closeFeedbackModal() {
+            const modal = document.getElementById('feedback-modal');
+            if (modal) modal.remove();
+            appState.nextQuestion();
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('time-left-val');
+            if (timerEl) {
+                timerEl.textContent = appState.timeLeft + 's';
+            }
+        }
+
+        // Action handlers
+        function handleLoginSubmit() {
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value.trim();
+            const res = appState.login(u, p);
+            if (res.success) {
+                appState.navigate('menu');
+            } else {
+                showCustomAlert(res.message);
+            }
+        }
+
+        function handleRegisterSubmit() {
+            const u = document.getElementById('reg-user').value.trim();
+            const n = document.getElementById('reg-name').value.trim();
+            const p = document.getElementById('reg-pass').value.trim();
+            const res = appState.register(u, n, p);
+            if (res.success) {
+                showCustomAlert(res.message);
+                appState.navigate('login');
+            } else {
+                showCustomAlert(res.message);
+            }
+        }
+
+        function selectCategory(cat) {
+            appState.selectedCategory = cat;
+            appState.navigate('difficulty');
+        }
+
+        function selectDifficulty(diff) {
+            appState.selectedDifficulty = diff;
+            appState.navigate('timer');
+        }
+
+        function startQuizFinal(sec) {
+            appState.startQuiz(appState.selectedCategory, appState.selectedDifficulty, sec);
+        }
+
+        function submitAnswerVal(val) {
+            appState.submitAnswer(val);
+        }
+
+        function submitSubjective() {
+            const inp = document.getElementById('subjective-input');
+            if (inp) {
+                appState.submitAnswer(inp.value.trim());
+            }
+        }
+
+        function showCustomAlert(msg) {
+            const alertBox = document.createElement('div');
+            alertBox.className = 'fixed top-6 right-6 bg-slate-800 text-white px-6 py-3 rounded-2xl shadow-xl z-50 text-xs font-bold border border-slate-700 animate-bounce-slow';
+            alertBox.textContent = msg;
+            document.body.appendChild(alertBox);
+            setTimeout(() => alertBox.remove(), 3000);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // Initialize default app on window load
+        window.onload = function() {
+            // Seed a default demo user if none exists
+            if (Object.keys(appState.users).length === 0) {
+                appState.register("aiman123", "Aiman Hakim", "123456");
+            }
+            appState.navigate('login');
+        };
+    </script>
+
+</body>
+</html>

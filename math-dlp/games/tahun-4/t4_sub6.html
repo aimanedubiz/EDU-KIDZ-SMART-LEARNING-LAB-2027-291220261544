@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids Bernama Edu Kidz – Year 4: Space</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        eduBlue: '#0284c7',
+                        eduYellow: '#f59e0b',
+                        eduGreen: '#10b981',
+                        eduPurple: '#8b5cf6',
+                        eduPink: '#ec4899',
+                        eduDark: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #dcfce7 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .bounce-slow {
+            animation: bounce 3s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-5%); }
+            50% { transform: translateY(0); }
+        }
+        .pulse-glow {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(14, 165, 233, 0.8); }
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .firework-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-50 px-4 py-3 border-b-4 border-eduBlue">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('dashboard')">
+                <div class="w-12 h-12 bg-eduBlue rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg transform rotate-[-6deg]">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-eduDark tracking-wide">MATH KIDS <span class="text-eduBlue">EDU KIDZ</span></h1>
+                    <p class="text-xs text-slate-500 font-semibold">Year 4: Space</p>
+                </div>
+            </div>
+            
+            <div id="user-nav-info" class="hidden flex items-center space-x-3 mt-2 sm:mt-0">
+                <div class="flex items-center bg-sky-50 px-3 py-1.5 rounded-full border border-sky-200">
+                    <span id="nav-avatar" class="text-2xl mr-2">🦉</span>
+                    <div>
+                        <span id="nav-username" class="font-bold text-sm text-slate-700 block leading-tight">Name</span>
+                        <span class="text-xs text-eduBlue font-semibold"><i class="fa-solid fa-star text-amber-500 mr-1"></i><span id="nav-score">0</span> marks</span>
+                    </div>
+                </div>
+                <button onclick="toggleAudio()" id="audio-toggle-btn" class="w-10 h-10 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-full flex items-center justify-center transition shadow-sm" title="Sound Effects">
+                    <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+                </button>
+                <button onclick="logoutUser()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Log Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-4xl bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border-4 border-white overflow-hidden relative min-h-[550px] flex flex-col">
+
+            <!-- 1. SCREEN: WELCOME / INTRO -->
+            <div id="screen-welcome" class="screen flex flex-col items-center justify-center p-6 sm:p-12 text-center flex-grow">
+                <div class="relative mb-6">
+                    <div class="absolute -inset-2 bg-gradient-to-r from-sky-400 to-amber-400 rounded-full blur-lg opacity-70 animate-pulse"></div>
+                    <div class="relative w-32 h-32 sm:w-40 sm:h-40 bg-gradient-to-br from-sky-400 to-eduBlue rounded-full flex items-center justify-center text-6xl sm:text-7xl shadow-xl bounce-slow">
+                        🦉
+                    </div>
+                </div>
+                <span class="bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-3 shadow-sm border border-amber-200">
+                    <i class="fa-solid fa-sparkles mr-1 text-amber-500"></i> KPM Kurikulum Standard Sekolah Rendah
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-800 mb-2">Math Kids <span class="text-eduBlue">Edu Kidz</span></h2>
+                <p class="text-lg sm:text-xl font-bold text-eduPurple mb-4">YEAR 4 MATHEMATICS • SPACE</p>
+                <p class="text-sm sm:text-base text-slate-600 max-w-lg mb-8 italic">Practise angles, lines, perimeter, area and volume, and apply them in problem solving.</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
+                    <button onclick="showScreen('login')" class="flex-1 bg-gradient-to-r from-eduBlue to-sky-600 hover:from-sky-600 hover:to-eduBlue text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i> Log In
+                    </button>
+                    <button onclick="showScreen('register')" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:bg-emerald-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-user-plus mr-2"></i> Register
+                    </button>
+                </div>
+                <div class="mt-6 text-xs text-slate-400">
+                    Play on desktop or mobile. Progress is saved on this device.
+                </div>
+            </div>
+
+            <!-- 2. SCREEN: REGISTER -->
+            <div id="screen-register" class="screen hidden flex flex-col justify-center p-6 sm:p-12 flex-grow max-w-lg mx-auto w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">Create a Player Account</h3>
+                    <p class="text-sm text-slate-500">Enter your details to save your progress.</p>
+                </div>
+
+                <form onsubmit="handleRegister(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Username</label>
+                        <input type="text" id="reg-username" required placeholder="e.g. Amirul_Tahun4" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-eduBlue focus:outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="reg-password" required placeholder="e.g. secret123" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-eduBlue focus:outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Choose a Player Avatar</label>
+                        <div class="grid grid-cols-5 gap-3" id="avatar-selector">
+                            <div onclick="selectAvatar('🦉')" class="avatar-option cursor-pointer text-3xl p-3 bg-sky-50 border-2 border-sky-400 rounded-xl text-center transition hover:bg-sky-100 selected-avatar">🦉</div>
+                            <div onclick="selectAvatar('🦊')" class="avatar-option cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦊</div>
+                            <div onclick="selectAvatar('🐼')" class="avatar-option cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🐼</div>
+                            <div onclick="selectAvatar('🦁')" class="avatar-option cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦁</div>
+                            <div onclick="selectAvatar('🦄')" class="avatar-option cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦄</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-4">
+                        Register and Log In
+                    </button>
+                </form>
+                <div class="text-center mt-6">
+                    <button onclick="showScreen('welcome')" class="text-sm font-bold text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Home
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. SCREEN: LOGIN -->
+            <div id="screen-login" class="screen hidden flex flex-col justify-center p-6 sm:p-12 flex-grow max-w-lg mx-auto w-full">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">Player Login</h3>
+                    <p class="text-sm text-slate-500">Keep practising your maths skills!</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Username</label>
+                        <input type="text" id="login-username" required placeholder="Your username" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-eduBlue focus:outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="login-password" required placeholder="Your password" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-eduBlue focus:outline-none font-medium">
+                    </div>
+                    <button type="submit" class="w-full bg-eduBlue hover:bg-sky-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-4">
+                        Log In Now
+                    </button>
+                </form>
+                <div class="text-center mt-6">
+                    <button onclick="showScreen('welcome')" class="text-sm font-bold text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Home
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. SCREEN: DASHBOARD -->
+            <div id="screen-dashboard" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow">
+                <div class="bg-gradient-to-r from-sky-500 to-eduBlue text-white p-6 rounded-3xl shadow-lg mb-6 flex flex-col sm:flex-row justify-between items-center">
+                    <div class="flex items-center space-x-4 mb-4 sm:mb-0">
+                        <div id="dash-avatar" class="text-5xl bg-white/20 p-3 rounded-2xl backdrop-blur-sm">🦉</div>
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-sky-100 font-semibold">Welcome back,</span>
+                            <h2 id="dash-username" class="text-2xl sm:text-3xl font-extrabold">Player Name</h2>
+                            <p class="text-xs text-sky-100 mt-1"><i class="fa-solid fa-award text-amber-300 mr-1"></i> Rank: <span id="dash-rank-title">Young Mathematician</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 text-center">
+                        <span class="text-xs text-sky-100 uppercase tracking-wide block">Total Marks</span>
+                        <span id="dash-score" class="text-3xl font-extrabold text-amber-300">0</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div onclick="startQuickGame()" class="card-hover bg-gradient-to-br from-amber-400 to-orange-500 text-white p-5 rounded-2xl cursor-pointer shadow-md flex flex-col justify-between">
+                        <div class="text-3xl mb-2"><i class="fa-solid fa-gamepad"></i></div>
+                        <div>
+                            <h4 class="font-bold text-base">Play Now</h4>
+                            <p class="text-xs text-amber-100">Start a quiz</p>
+                        </div>
+                    </div>
+                    <div onclick="showScreen('topic-select')" class="card-hover bg-gradient-to-br from-sky-400 to-blue-600 text-white p-5 rounded-2xl cursor-pointer shadow-md flex flex-col justify-between">
+                        <div class="text-3xl mb-2"><i class="fa-solid fa-shapes"></i></div>
+                        <div>
+                            <h4 class="font-bold text-base">Choose a Topic</h4>
+                            <p class="text-xs text-sky-100">6 Space Topics</p>
+                        </div>
+                    </div>
+                    <div onclick="showScreen('progress')" class="card-hover bg-gradient-to-br from-emerald-400 to-teal-600 text-white p-5 rounded-2xl cursor-pointer shadow-md flex flex-col justify-between">
+                        <div class="text-3xl mb-2"><i class="fa-solid fa-chart-line"></i></div>
+                        <div>
+                            <h4 class="font-bold text-base">My Progress</h4>
+                            <p class="text-xs text-emerald-100">Statistics and Achievements</p>
+                        </div>
+                    </div>
+                    <div onclick="showScreen('leaderboard')" class="card-hover bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-5 rounded-2xl cursor-pointer shadow-md flex flex-col justify-between">
+                        <div class="text-3xl mb-2"><i class="fa-solid fa-trophy"></i></div>
+                        <div>
+                            <h4 class="font-bold text-base">Leaderboard</h4>
+                            <p class="text-xs text-purple-100">Player Rankings</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button onclick="showScreen('achievements')" class="bg-white hover:bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl flex items-center space-x-3 transition shadow-sm">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <div class="text-left">
+                            <h5 class="font-bold text-sm text-slate-800">Achievements</h5>
+                            <p class="text-xs text-slate-500">View your badges</p>
+                        </div>
+                    </button>
+                    <button onclick="showScreen('profile')" class="bg-white hover:bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl flex items-center space-x-3 transition shadow-sm">
+                        <div class="w-10 h-10 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </div>
+                        <div class="text-left">
+                            <h5 class="font-bold text-sm text-slate-800">Player Profile</h5>
+                            <p class="text-xs text-slate-500">Change avatar or account</p>
+                        </div>
+                    </button>
+                    <button onclick="logoutUser()" class="bg-white hover:bg-rose-50 border-2 border-rose-100 p-4 rounded-2xl flex items-center space-x-3 transition shadow-sm text-rose-600">
+                        <div class="w-10 h-10 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </div>
+                        <div class="text-left">
+                            <h5 class="font-bold text-sm">Log Out</h5>
+                            <p class="text-xs text-rose-400">End the current session</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. SCREEN: TOPIC SELECTION -->
+            <div id="screen-topic-select" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Choose a Year 4 Maths Topic</h3>
+                        <p class="text-xs text-slate-500">Choose one of the six Space topics.</p>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto max-h-[420px] pr-2">
+                    <!-- Topic 1 -->
+                    <div onclick="selectTopic(1)" class="card-hover bg-white border-2 border-sky-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-sky-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-sky-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-compass-drafting"></i>
+                            </div>
+                            <span class="text-xs bg-sky-50 text-sky-700 font-bold px-2.5 py-1 rounded-full">Topic 1</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Identifying Angles</h4>
+                            <p class="text-xs text-slate-500 mb-3">Recognise acute, right, obtuse and straight angles.</p>
+                        </div>
+                        <div class="text-xs font-bold text-sky-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+
+                    <!-- Topic 2 -->
+                    <div onclick="selectTopic(2)" class="card-hover bg-white border-2 border-emerald-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-emerald-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-emerald-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-equals"></i>
+                            </div>
+                            <span class="text-xs bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full">Topic 2</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Parallel and Perpendicular Lines</h4>
+                            <p class="text-xs text-slate-500 mb-3">Recognise parallel lines and lines that meet at right angles.</p>
+                        </div>
+                        <div class="text-xs font-bold text-emerald-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+
+                    <!-- Topic 3 -->
+                    <div onclick="selectTopic(3)" class="card-hover bg-white border-2 border-amber-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-amber-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-amber-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-vector-square"></i>
+                            </div>
+                            <span class="text-xs bg-amber-50 text-amber-700 font-bold px-2.5 py-1 rounded-full">Topic 3</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Perimeter</h4>
+                            <p class="text-xs text-slate-500 mb-3">Calculate perimeter in centimetres and metres.</p>
+                        </div>
+                        <div class="text-xs font-bold text-amber-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+
+                    <!-- Topic 4 -->
+                    <div onclick="selectTopic(4)" class="card-hover bg-white border-2 border-purple-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-purple-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-purple-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-table-cells"></i>
+                            </div>
+                            <span class="text-xs bg-purple-50 text-purple-700 font-bold px-2.5 py-1 rounded-full">Topic 4</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Area</h4>
+                            <p class="text-xs text-slate-500 mb-3">Find areas of squares and rectangles in cm² and m².</p>
+                        </div>
+                        <div class="text-xs font-bold text-purple-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+
+                    <!-- Topic 5 -->
+                    <div onclick="selectTopic(5)" class="card-hover bg-white border-2 border-rose-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-rose-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-rose-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-cube"></i>
+                            </div>
+                            <span class="text-xs bg-rose-50 text-rose-700 font-bold px-2.5 py-1 rounded-full">Topic 5</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Volume</h4>
+                            <p class="text-xs text-slate-500 mb-3">Find volumes of cubes and cuboids.</p>
+                        </div>
+                        <div class="text-xs font-bold text-rose-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+
+                    <!-- Topic 6 -->
+                    <div onclick="selectTopic(6)" class="card-hover bg-white border-2 border-indigo-200 p-5 rounded-2xl cursor-pointer shadow-sm flex flex-col justify-between group hover:border-indigo-500">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-indigo-500 group-hover:text-white transition">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full">Topic 6</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 mb-1">Problem Solving</h4>
+                            <p class="text-xs text-slate-500 mb-3">Solve everyday problems involving angles, lines, perimeter, area and volume.</p>
+                        </div>
+                        <div class="text-xs font-bold text-indigo-600 flex items-center"><i class="fa-solid fa-play mr-1"></i> Choose a Topic</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. SCREEN: DIFFICULTY SELECTION -->
+            <div id="screen-difficulty-select" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow max-w-xl mx-auto w-full justify-center">
+                <div class="text-center mb-6">
+                    <span id="selected-topic-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">Topic 1</span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">Choose a Difficulty Level</h3>
+                    <p class="text-sm text-slate-500">Choose the level that suits you.</p>
+                </div>
+
+                <div class="space-y-4 mb-6">
+                    <div onclick="selectDifficulty('mudah')" class="card-hover bg-white border-2 border-emerald-300 hover:border-emerald-500 p-4 rounded-2xl cursor-pointer shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h4 class="font-extrabold text-emerald-700 text-lg">EASY</h4>
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">[REMEMBERING]</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Recognise shapes, measurements and geometry terms.</p>
+                        </div>
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="selectDifficulty('sederhana')" class="card-hover bg-white border-2 border-amber-300 hover:border-amber-500 p-4 rounded-2xl cursor-pointer shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h4 class="font-extrabold text-amber-700 text-lg">MEDIUM</h4>
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">[UNDERSTANDING]</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Compare shapes, do simple calculations and interpret diagrams.</p>
+                        </div>
+                        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="selectDifficulty('sukar')" class="card-hover bg-white border-2 border-rose-300 hover:border-rose-500 p-4 rounded-2xl cursor-pointer shadow-sm flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h4 class="font-extrabold text-rose-700 text-lg">HARD</h4>
+                                <span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">[APPLYING]</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">Solve multi-step and unfamiliar problems.</p>
+                        </div>
+                        <div class="w-10 h-10 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="showScreen('topic-select')" class="text-sm font-bold text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Topics
+                    </button>
+                </div>
+            </div>
+
+            <!-- 7. SCREEN: TIME MODE SELECTION -->
+            <div id="screen-time-select" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow max-w-xl mx-auto w-full justify-center">
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Choose a Time Limit</h3>
+                    <p class="text-sm text-slate-500">Choose how much time you have per question.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div onclick="startGameWithTime(30)" class="card-hover bg-white border-2 border-sky-300 hover:border-sky-500 p-5 rounded-2xl cursor-pointer text-center shadow-sm">
+                        <div class="w-14 h-14 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-stopwatch"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-lg">30 Seconds</h4>
+                        <p class="text-xs text-slate-500 mt-1">A short countdown for each question</p>
+                    </div>
+
+                    <div onclick="startGameWithTime(60)" class="card-hover bg-white border-2 border-amber-300 hover:border-amber-500 p-5 rounded-2xl cursor-pointer text-center shadow-sm">
+                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-lg">1 Minute</h4>
+                        <p class="text-xs text-slate-500 mt-1">More time to work out each answer</p>
+                    </div>
+
+                    <div onclick="startGameWithTime(0)" class="card-hover bg-white border-2 border-emerald-300 hover:border-emerald-500 p-5 rounded-2xl cursor-pointer text-center shadow-sm">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-infinity"></i>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 text-lg">No Time Limit</h4>
+                        <p class="text-xs text-slate-500 mt-1">Answer at your own pace</p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="showScreen('difficulty-select')" class="text-sm font-bold text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Back to Difficulty Levels
+                    </button>
+                </div>
+            </div>
+
+            <!-- 8. SCREEN: GAME PLAY -->
+            <div id="screen-game" class="screen hidden flex flex-col p-4 sm:p-6 flex-grow justify-between relative">
+                <!-- Game Top Status Bar -->
+                <div class="flex flex-wrap justify-between items-center bg-slate-100 px-4 py-3 rounded-2xl border border-slate-200 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <span id="game-topic-badge" class="bg-eduBlue text-white text-xs font-bold px-3 py-1 rounded-full">Topic 1</span>
+                        <span id="game-diff-badge" class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">Easy</span>
+                    </div>
+                    <div class="flex items-center space-x-4 my-1 sm:my-0">
+                        <div class="text-xs font-bold text-slate-600">
+                            <i class="fa-solid fa-list-check text-eduBlue mr-1"></i> Question: <span id="current-q-num">1</span>/20
+                        </div>
+                        <div class="text-xs font-bold text-slate-600">
+                            <i class="fa-solid fa-star text-amber-500 mr-1"></i> marks: <span id="current-game-score">0</span>
+                        </div>
+                        <div id="timer-box" class="text-xs font-extrabold text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 flex items-center">
+                            <i class="fa-solid fa-stopwatch mr-1"></i> <span id="timer-display">30</span>s
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Question Card & Diagram -->
+                <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm mb-4 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span id="cognitive-badge" class="text-[10px] bg-indigo-50 text-indigo-700 font-extrabold px-2.5 py-0.5 rounded-full border border-indigo-100">[REMEMBERING]</span>
+                            <span class="text-xs text-slate-400 font-semibold">Worth 5 marks</span>
+                        </div>
+                        <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-4 leading-snug">
+                            Loading question…
+                        </h3>
+                        
+                        <!-- Diagram Container -->
+                        <div id="diagram-container" class="mb-4 flex justify-center bg-slate-50 p-4 rounded-2xl border border-slate-200 min-h-[140px] items-center">
+                            <!-- Dynamic SVG Diagram or Image -->
+                        </div>
+                    </div>
+
+                    <!-- Answer Options Container -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <!-- Options generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Feedback Modal / Panel inside Game -->
+                <div id="feedback-panel" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl border-4 border-white animate-bounce-short">
+                        <div id="feedback-icon" class="text-5xl mb-3">🎉</div>
+                        <h3 id="feedback-title" class="text-2xl font-extrabold text-slate-800 mb-1">CORRECT!</h3>
+                        <p id="feedback-score-gain" class="text-sm font-bold text-emerald-600 mb-3">+5 marks</p>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left mb-6">
+                            <h5 class="text-xs font-bold text-slate-400 uppercase mb-1">Explanation:</h5>
+                            <p id="feedback-explanation" class="text-sm text-slate-700 font-medium">Explanation…</p>
+                        </div>
+                        <button onclick="nextQuestion()" class="w-full bg-eduBlue hover:bg-sky-600 text-white font-bold py-3.5 rounded-2xl shadow-lg transition">
+                            Next Question <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-500 px-2">
+                    <span>Edu Kidz Mascot: <span class="text-sky-600 font-bold">"Take your time and think it through!"</span> 🦉</span>
+                    <button onclick="quitGame()" class="text-rose-500 font-bold hover:underline">End Quiz</button>
+                </div>
+            </div>
+
+            <!-- 9. SCREEN: RESULT -->
+            <div id="screen-result" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow justify-center items-center text-center">
+                <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner">
+                    🏆
+                </div>
+                <h3 class="text-3xl font-extrabold text-slate-800 mb-1">🎉 WELL DONE, <span id="res-username">Player</span>!</h3>
+                <p id="res-evaluation-msg" class="text-sm font-bold text-eduBlue mb-6 bg-sky-50 px-4 py-1.5 rounded-full border border-sky-200">Excellent work. Keep it up!</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-xl mb-6">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-400 uppercase font-bold block">Total Marks</span>
+                        <span id="res-total-score" class="text-2xl font-extrabold text-amber-500">85/100</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-400 uppercase font-bold block">Correct Answers</span>
+                        <span id="res-correct-count" class="text-2xl font-extrabold text-emerald-600">17/20</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-400 uppercase font-bold block">Accuracy</span>
+                        <span id="res-accuracy" class="text-2xl font-extrabold text-eduBlue">85%</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-400 uppercase font-bold block">Time Taken</span>
+                        <span id="res-time-taken" class="text-2xl font-extrabold text-purple-600">04:12</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 w-full max-w-lg">
+                    <button onclick="restartGame()" class="flex-1 bg-eduBlue hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-2xl shadow-lg transition flex items-center justify-center">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Main Lagi
+                    </button>
+                    <button onclick="showScreen('dashboard')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-2xl transition flex items-center justify-center">
+                        <i class="fa-solid fa-house mr-2"></i> Main Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. SCREEN: PROGRESS -->
+            <div id="screen-progress" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">My Learning Progress</h3>
+                        <p class="text-xs text-slate-500">Review your progress across the Space topics.</p>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-sky-50 border border-sky-200 p-4 rounded-2xl">
+                        <span class="text-xs text-sky-600 font-bold uppercase block">Games Played</span>
+                        <span id="prog-total-games" class="text-3xl font-extrabold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl">
+                        <span class="text-xs text-emerald-600 font-bold uppercase block">Average Accuracy</span>
+                        <span id="prog-avg-accuracy" class="text-3xl font-extrabold text-slate-800">0%</span>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl">
+                        <span class="text-xs text-amber-600 font-bold uppercase block">Questions Answered</span>
+                        <span id="prog-total-answered" class="text-3xl font-extrabold text-slate-800">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-slate-200 p-5 rounded-3xl mb-4">
+                    <h4 class="font-bold text-slate-800 mb-4 text-sm"><i class="fa-solid fa-chart-bar text-eduBlue mr-2"></i> Progress by Topic</h4>
+                    <div class="space-y-4" id="topic-progress-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. SCREEN: LEADERBOARD -->
+            <div id="screen-leaderboard" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">🏆 Edu Kidz Leaderboard</h3>
+                        <p class="text-xs text-slate-500">Top scores among registered players.</p>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="bg-white border-2 border-slate-200 rounded-3xl overflow-hidden flex-grow">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                <th class="p-4">Rank</th>
+                                <th class="p-4">Player</th>
+                                <th class="p-4 text-right">Marks</th>
+                                <th class="p-4 text-right">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm font-medium">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 12. SCREEN: ACHIEVEMENTS -->
+            <div id="screen-achievements" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">🎖️️ Achievements and Badges</h3>
+                        <p class="text-xs text-slate-500">Earn badges by reaching game milestones.</p>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto max-h-[420px] pr-2" id="badges-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- 13. SCREEN: PROFILE -->
+            <div id="screen-profile" class="screen hidden flex flex-col p-6 sm:p-8 flex-grow max-w-lg mx-auto w-full">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Player Profile</h3>
+                        <p class="text-xs text-slate-500">Change your avatar and account settings.</p>
+                    </div>
+                    <button onclick="showScreen('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="bg-white border-2 border-slate-200 p-6 rounded-3xl text-center mb-6">
+                    <div id="profile-avatar-display" class="text-6xl mb-3 bg-sky-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto border-2 border-sky-300 shadow-inner">🦉</div>
+                    <h4 id="profile-username" class="text-xl font-bold text-slate-800">Player Name</h4>
+                    <p class="text-xs text-slate-400 mt-1">Active Edu Kidz Account</p>
+                </div>
+
+                <div class="bg-white border-2 border-slate-200 p-6 rounded-3xl mb-6">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-3">Change Player Avatar</label>
+                    <div class="grid grid-cols-5 gap-3" id="profile-avatar-selector">
+                        <div onclick="updateProfileAvatar('🦉')" class="profile-avatar-opt cursor-pointer text-3xl p-3 bg-sky-50 border-2 border-sky-400 rounded-xl text-center transition hover:bg-sky-100">🦉</div>
+                        <div onclick="updateProfileAvatar('🦊')" class="profile-avatar-opt cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦊</div>
+                        <div onclick="updateProfileAvatar('🐼')" class="profile-avatar-opt cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🐼</div>
+                        <div onclick="updateProfileAvatar('🦁')" class="profile-avatar-opt cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦁</div>
+                        <div onclick="updateProfileAvatar('🦄')" class="profile-avatar-opt cursor-pointer text-3xl p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-center transition hover:bg-sky-100">🦄</div>
+                    </div>
+                </div>
+
+                <button onclick="resetPlayerStats()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-3 rounded-2xl border border-rose-200 transition text-sm">
+                    <i class="fa-solid fa-trash-can mr-2"></i> Reset Game Statistics
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- SOUND & AUDIO SYNTHESIZER (Web Audio API) ---
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'incorrect') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            }
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('audio-icon');
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+            }
+        }
+
+        // --- GAME STATE & STORAGE ---
+        let currentUser = null;
+        let selectedAvatarChoice = '🦉';
+        let currentTopic = 1;
+        let currentDifficulty = 'mudah';
+        let currentTimeLimit = 30; // 0 for none, 30, 60
+        
+        let gameSession = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            usedQuestionIds: [],
+            startTime: 0,
+            timerInterval: null,
+            timeLeft: 30
+        };
+
+        // Database of Badges
+        const badgesList = [
+            { id: 'first_win', name: 'First Game', desc: 'Complete your first quiz.', icon: '🏆', unlocked: false },
+            { id: 'perfect_10', name: '10 Correct Answers', desc: 'Answer at least ten questions correctly in one quiz.', icon: '🎯', unlocked: false },
+            { id: 'score_100', name: '100 Marks', desc: 'Score 100 marks in one quiz.', icon: '⭐', unlocked: false },
+            { id: 'streak_5', name: '5 in a Row', desc: 'Answer five questions correctly in a row.', icon: '🔥', unlocked: false },
+            { id: 'master_ruang', name: 'Space Master', desc: 'Complete all six topics.', icon: '💎', unlocked: false },
+            { id: 'total_300', name: '300 Questions Answered', desc: 'Answer 300 questions in total.', icon: '🚀', unlocked: false }
+        ];
+
+        // --- QUESTION GENERATOR ENGINE (360+ Rich Questions for Year 4 KPM Ruang) ---
+        function drawAngle(degrees, straightLine = false) {
+            const angle = degrees * Math.PI / 180;
+            const x = (75 + 52 * Math.cos(angle)).toFixed(2);
+            const y = (66 - 52 * Math.sin(angle)).toFixed(2);
+            return `<svg width="150" height="82" viewBox="0 0 150 82" aria-hidden="true">
+                <line x1="${straightLine ? 12 : 75}" y1="66" x2="138" y2="66" stroke="#1e293b" stroke-width="3"/>
+                <line x1="75" y1="66" x2="${x}" y2="${y}" stroke="#0284c7" stroke-width="3"/>
+                ${straightLine ? `<text x="112" y="55" font-size="12" fill="#0284c7">${degrees}°</text><text x="28" y="55" font-size="12" fill="#1e293b">?</text>` : ''}
+            </svg>`;
+        }
+
+        function generateQuestionBank(topic, diff) {
+            let questions = [];
+            let count = 20;
+
+            for (let i = 1; i <= count; i++) {
+                let qId = `T${topic}-${diff.toUpperCase()}-${i < 10 ? '0' + i : i}`;
+                let cognitive = diff === 'mudah' ? 'REMEMBERING' : (diff === 'sederhana' ? 'UNDERSTANDING' : 'APPLYING');
+                let qObj = { id: qId, topic: topic, difficulty: diff, cognitive: cognitive, mark: 5 };
+
+                if (topic === 1) { // KENAL Angle
+                    if (diff === 'mudah') {
+                        const types = [
+                            { q: "What type of angle is greater than 0° and less than 90°?", opts: ["Acute angle", "Right angle", "Obtuse angle", "Straight angle"], ans: "Acute angle", exp: "An acute angle is greater than 0° and less than 90°." },
+                            { q: "What type of angle measures exactly 90°?", opts: ["Acute angle", "Right angle", "Obtuse angle", "Straight angle"], ans: "Right angle", exp: "A right angle measures exactly 90°." },
+                            { q: "What type of angle is greater than 90° and less than 180°?", opts: ["Acute angle", "Right angle", "Obtuse angle", "Straight angle"], ans: "Obtuse angle", exp: "An obtuse angle measures more than 90° and less than 180°." },
+                            { q: "What type of angle measures exactly 180°?", opts: ["Acute angle", "Right angle", "Obtuse angle", "Straight angle"], ans: "Straight angle", exp: "A straight angle measures 180° and forms a straight line." }
+                        ];
+                        let item = types[(i - 1) % types.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = drawAngle([45, 90, 135, 180][(i - 1) % types.length]);
+                    } else if (diff === 'sederhana') {
+                        let angleVal = 30 + (i * 5) % 130;
+                        let typeName = angleVal < 90 ? "Acute angle" : (angleVal === 90 ? "Right angle" : "Obtuse angle");
+                        qObj.question = `An angle measures ${angleVal}°. What type of angle is it?`;
+                        qObj.options = ["Acute angle", "Right angle", "Obtuse angle", "Straight angle"];
+                        qObj.answer = typeName;
+                        qObj.explanation = `An angle measuring ${angleVal}° is a ${typeName.toLowerCase()}.`;
+                        qObj.diagram = `<div class="text-3xl font-extrabold text-eduBlue bg-sky-50 px-6 py-2 rounded-xl border border-sky-200">${angleVal}°</div>`;
+                    } else { // SUKAR
+                        let a = 45 + i;
+                        let b = 180 - a;
+                        qObj.question = `Two adjacent angles on a straight line total 180°. One measures ${a}°. How large is the other?`;
+                        qObj.options = [`${b}°`, `${a}°`, `${b + 10}°`, `${b - 5}°`];
+                        qObj.answer = `${b}°`;
+                        qObj.explanation = `A straight angle measures 180°. The other angle is 180° − ${a}° = ${b}°.`;
+                        qObj.diagram = drawAngle(a, true);
+                    }
+                } else if (topic === 2) { // GARIS SELARI DAN GARIS SERENJANG (REFINED WITH NEW QUESTIONS)
+                    if (diff === 'mudah') {
+                        const types = [
+                            { q: "Which everyday object best shows two parallel lines?", opts: ["Rails on a straight railway track", "Corner of a rectangular table", "Block capital L", "Corner of a textbook"], ans: "Rails on a straight railway track", exp: "The two rails on a straight stretch of railway track stay the same distance apart." },
+                            { q: "What is the difference between parallel and perpendicular lines?", opts: ["Parallel lines never meet. Perpendicular lines meet at 90°.", "Parallel lines meet at 90°", "Perpendicular lines never meet", "There is no difference"], ans: "Parallel lines never meet. Perpendicular lines meet at 90°.", exp: "Parallel lines never meet. Perpendicular lines meet at 90°." },
+                            { q: "Which block capital letter shows a pair of perpendicular lines?", opts: ["L", "Z", "N", "V"], ans: "L", exp: "The strokes in a block capital L meet at a right angle." },
+                            { q: "What do we call lines that remain the same distance apart and never meet, even if extended?", opts: ["Parallel lines", "Perpendicular lines", "Intersecting lines", "Slanting lines"], ans: "Parallel lines", exp: "Parallel lines stay the same distance apart and never intersect." }
+                        ];
+                        let item = types[(i - 1) % types.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200 font-bold text-emerald-800">Parallel and Perpendicular Lines</div>`;
+                    } else if (diff === 'sederhana') {
+                        const types = [
+                            { q: "How many pairs of parallel sides does a square have?", opts: ["2 pairs", "1 pair", "3 pairs", "No pairs"], ans: "2 pairs", exp: "A square has two pairs of opposite parallel sides." },
+                            { q: "How are the length and width of a rectangle related where they meet?", opts: ["Perpendicular lines", "Parallel lines", "Lines sharing a centre point", "Slanting lines"], ans: "Perpendicular lines", exp: "Adjacent sides of a rectangle are perpendicular. They meet at 90°." },
+                            { q: "Which shape has exactly one pair of parallel sides?", opts: ["Trapezium", "Equilateral triangle", "Regular pentagon", "Kite"], ans: "Trapezium", exp: "A trapezium can have one pair of parallel sides, with the other two sides not parallel." },
+                            { q: "Two straight lines cross at 90°. What kind of lines are they?", opts: ["Perpendicular lines", "Parallel lines", "Coincident lines", "Slanting parallel lines"], ans: "Perpendicular lines", exp: "Lines that meet at a right angle are perpendicular." }
+                        ];
+                        let item = types[(i - 1) % types.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200 font-bold text-emerald-800">Properties of 2D Shapes</div>`;
+                    } else { // SUKAR
+                        const types = [
+                            { q: "A cuboid has 12 edges. How many pairs of parallel edges are on its top face?", opts: ["2 pairs", "4 pairs", "6 pairs", "1 pair"], ans: "2 pairs", exp: "The rectangular top face has two pairs of parallel edges." },
+                            { q: "Line AB is parallel to line CD. Line CD is perpendicular to line EF. How are AB and EF related?", opts: ["EF is perpendicular to AB", "EF is parallel to AB", "EF meets AB at 45°", "EF and AB coincide"], ans: "EF is perpendicular to AB", exp: "A line perpendicular to CD is also perpendicular to any line parallel to CD." },
+                            { q: "One line joins (2, 3) to (2, 8). Another joins (5, 3) to (5, 8). How are the two lines related?", opts: ["Vertical parallel lines", "Perpendicular lines", "Slanting intersecting lines", "Horizontal parallel lines"], ans: "Vertical parallel lines", exp: "Each has a constant x-coordinate, so both lines are vertical and parallel." },
+                            { q: "At a rectangular room's corner, two walls meet the floor. How are the three edges at that corner related?", opts: ["All three pairs of edges are perpendicular", "All three edges are parallel", "Two edges are parallel and the third is perpendicular to them", "Slanting lines"], ans: "All three pairs of edges are perpendicular", exp: "Each pair of edges meets at a right angle." }
+                        ];
+                        let item = types[(i - 1) % types.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200 font-bold text-emerald-800">Lines and Edges</div>`;
+                    }
+                } else if (topic === 3) { // PERIMETER
+                    if (diff === 'mudah') {
+                        let side = 4 + (i % 6);
+                        let perim = side * 4;
+                        qObj.question = `Find the perimeter of a square with sides ${side} cm long.`;
+                        qObj.options = [`${perim} cm`, `${side * 2} cm`, `${perim + 4} cm`, `${side * 3} cm`];
+                        qObj.answer = `${perim} cm`;
+                        qObj.explanation = `A square has four equal sides. Its perimeter is 4 × ${side} cm = ${perim} cm.`;
+                        qObj.diagram = `<div class="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 font-bold text-amber-800">Side = ${side} cm</div>`;
+                    } else if (diff === 'sederhana') {
+                        let p = 8 + (i % 5);
+                        let l = 4 + (i % 3);
+                        let perim = 2 * (p + l);
+                        qObj.question = `A rectangle is ${p} cm long and ${l} cm wide. Find its perimeter.`;
+                        qObj.options = [`${perim} cm`, `${p + l} cm`, `${2 * p} cm`, `${perim + 2} cm`];
+                        qObj.answer = `${perim} cm`;
+                        qObj.explanation = `Perimeter = 2 × (length + width) = 2 × (${p} + ${l}) = ${perim} cm.`;
+                        qObj.diagram = `<div class="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 font-bold text-amber-800">Length = ${p} cm, Width = ${l} cm</div>`;
+                    } else {
+                        let side1 = 10 + i;
+                        let side2 = 6 + i;
+                        let side3 = 8;
+                        let perim = side1 + side2 + side3;
+                        qObj.question = `A triangle has sides of ${side1} cm, ${side2} cm and ${side3} cm. Find its perimeter.`;
+                        qObj.options = [`${perim} cm`, `${perim + 5} cm`, `${side1 * side2} cm`, `${perim - 4} cm`];
+                        qObj.answer = `${perim} cm`;
+                        qObj.explanation = `Add the three side lengths: ${side1} + ${side2} + ${side3} = ${perim} cm.`;
+                        qObj.diagram = `<div class="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 font-bold text-amber-800">Sides: ${side1}cm, ${side2}cm, ${side3}cm</div>`;
+                    }
+                } else if (topic === 4) { // LUAS
+                    if (diff === 'mudah') {
+                        let s = 3 + (i % 5);
+                        let area = s * s;
+                        qObj.question = `Find the area of a square with sides ${s} cm long.`;
+                        qObj.options = [`${area} cm²`, `${area + 5} cm²`, `${area + 2} cm²`, `${s * 2} cm²`];
+                        qObj.answer = `${area} cm²`;
+                        qObj.explanation = `Area = side × side = ${s} × ${s} = ${area} cm².`;
+                        qObj.diagram = `<div class="bg-purple-50 px-4 py-2 rounded-xl border border-purple-200 font-bold text-purple-800">Side = ${s} cm</div>`;
+                    } else if (diff === 'sederhana') {
+                        let p = 6 + (i % 4);
+                        let l = 3 + (i % 3);
+                        let area = p * l;
+                        qObj.question = `A rectangle is ${p} cm long and ${l} cm wide. Find its area.`;
+                        qObj.options = [`${area} cm²`, `${area - 3} cm²`, `${area + 4} cm²`, `${p*l + 2} cm²`];
+                        qObj.answer = `${area} cm²`;
+                        qObj.explanation = `Area = length × width = ${p} × ${l} = ${area} cm².`;
+                        qObj.diagram = `<div class="bg-purple-50 px-4 py-2 rounded-xl border border-purple-200 font-bold text-purple-800">Length = ${p} cm, Width = ${l} cm</div>`;
+                    } else {
+                        let area = 48 + (i * 4);
+                        let p = 8;
+                        let l = area / p;
+                        qObj.question = `A rectangle has area ${area} cm² and length ${p} cm. What is its width?`;
+                        qObj.options = [`${l} cm`, `${l + 2} cm`, `${l + 3} cm`, `${l - 1} cm`];
+                        qObj.answer = `${l} cm`;
+                        qObj.explanation = `Width = area ÷ length = ${area} ÷ ${p} = ${l} cm.`;
+                        qObj.diagram = `<div class="bg-purple-50 px-4 py-2 rounded-xl border border-purple-200 font-bold text-purple-800">Area = ${area} cm², Length = ${p} cm</div>`;
+                    }
+                } else if (topic === 5) { // ISIPADU
+                    if (diff === 'mudah') {
+                        let s = 2 + (i % 3);
+                        let vol = s * s * s;
+                        qObj.question = `Find the volume of a cube with edges ${s} cm long.`;
+                        qObj.options = [`${vol} cm³`, `${vol + 7} cm³`, `${vol + 4} cm³`, `${s * s} cm³`];
+                        qObj.answer = `${vol} cm³`;
+                        qObj.explanation = `Volume = edge × edge × edge = ${s} × ${s} × ${s} = ${vol} cm³.`;
+                        qObj.diagram = `<div class="bg-rose-50 px-4 py-2 rounded-xl border border-rose-200 font-bold text-rose-800">Cube edge = ${s} cm</div>`;
+                    } else if (diff === 'sederhana') {
+                        let p = 4, l = 3, t = 2 + (i % 3);
+                        let vol = p * l * t;
+                        qObj.question = `A cuboid is ${p} cm long, ${l} cm wide and ${t} cm high. Find its volume.`;
+                        qObj.options = [`${vol} cm³`, `${vol + 6} cm³`, `${p*l} cm³`, `${vol - 2} cm³`];
+                        qObj.answer = `${vol} cm³`;
+                        qObj.explanation = `Volume = length × width × height = ${p} × ${l} × ${t} = ${vol} cm³.`;
+                        qObj.diagram = `<div class="bg-rose-50 px-4 py-2 rounded-xl border border-rose-200 font-bold text-rose-800">Length = ${p} cm, width = ${l} cm, height = ${t} cm</div>`;
+                    } else {
+                        let vol = (5 + i) * 24;
+                        let tapak = 24;
+                        let tinggi = vol / tapak;
+                        qObj.question = `A cuboid has a volume of ${vol} cm³ and a base area of ${tapak} cm². What is its height?`;
+                        qObj.options = [`${tinggi} cm`, `${tinggi + 2} cm`, `${tinggi * 2} cm`, `${tinggi - 1} cm`];
+                        qObj.answer = `${tinggi} cm`;
+                        qObj.explanation = `Height = volume ÷ base area = ${vol} ÷ ${tapak} = ${tinggi} cm.`;
+                        qObj.diagram = `<div class="bg-rose-50 px-4 py-2 rounded-xl border border-rose-200 font-bold text-rose-800">Volume = ${vol} cm³, Base area = ${tapak} cm²</div>`;
+                    }
+                } else if (topic === 6) { // PENYELESAIAN MASALAH
+                    if (diff === 'mudah') {
+                        const probList = [
+                            { q: "A square picture frame has sides 15 cm long. What is its perimeter?", opts: ["60 cm", "30 cm", "45 cm", "75 cm"], ans: "60 cm", exp: "Perimeter = 4 × 15 cm = 60 cm." },
+                            { q: "A rectangular piece of card is 12 cm long and 5 cm wide. What is its area?", opts: ["60 cm²", "34 cm²", "17 cm²", "30 cm²"], ans: "60 cm²", exp: "Area = 12 cm × 5 cm = 60 cm²." },
+                            { q: "A cube has edges 3 cm long. What is its volume?", opts: ["27 cm³", "9 cm³", "18 cm³", "12 cm³"], ans: "27 cm³", exp: "Volume = 3 × 3 × 3 = 27 cm³." },
+                            { q: "Two distinct straight lines on a sheet of paper never meet, no matter how far they are extended. What are they called?", opts: ["Parallel lines", "Perpendicular lines", "Intersecting lines", "Slanting lines"], ans: "Parallel lines", exp: "Parallel lines stay the same distance apart and never intersect." }
+                        ];
+                        let item = probList[(i - 1) % probList.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-indigo-50 px-4 py-2 rounded-xl border border-indigo-200 font-bold text-indigo-800">Basic Problem Solving (Easy)</div>`;
+                    } else if (diff === 'sederhana') {
+                        const probList = [
+                            { q: "A classroom floor is 9 m long and 7 m wide. What is its area?", opts: ["63 m²", "32 m²", "56 m²", "48 m²"], ans: "63 m²", exp: "Area = 9 m × 7 m = 63 m²." },
+                            { q: "Amin walks twice around a rectangular football pitch that is 40 m long and 25 m wide. How far does he walk?", opts: ["260 m", "130 m", "100 m", "200 m"], ans: "260 m", exp: "One lap is 2 × (40 + 25) = 130 m. Two laps total 260 m." },
+                            { q: "A cuboid box is 10 cm long, 4 cm wide and 5 cm high. What is its volume?", opts: ["200 cm³", "19 cm³", "90 cm³", "150 cm³"], ans: "200 cm³", exp: "Volume = 10 × 4 × 5 = 200 cm³." },
+                            { q: "A straight angle is split into two parts. One part measures 65°. How large is the other?", opts: ["115°", "125°", "95°", "110°"], ans: "115°", exp: "A straight angle measures 180°. The other part measures 180° − 65° = 115°." }
+                        ];
+                        let item = probList[(i - 1) % probList.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-indigo-50 px-4 py-2 rounded-xl border border-indigo-200 font-bold text-indigo-800">Everyday Problem Solving (Medium)</div>`;
+                    } else { // SUKAR
+                        const probList = [
+                            { q: "A rectangular pool is 20 m long and 12 m wide. A fence around it costs RM10 per metre. How much does the fence cost?", opts: ["RM640", "RM320", "RM480", "RM240"], ans: "RM640", exp: "The perimeter is 2 × (20 + 12) = 64 m. The cost is 64 × RM10 = RM640." },
+                            { q: "A cuboid container has a base area of 30 cm² and is 8 cm high. It contains 150 cm³ of water. What volume is still empty?", opts: ["90 cm³", "240 cm³", "120 cm³", "60 cm³"], ans: "90 cm³", exp: "The container holds 30 × 8 = 240 cm³. The empty space is 240 − 150 = 90 cm³." },
+                            { q: "Siti covers a floor of area 48 m² with square tiles whose sides are 2 m long. How many tiles are needed if they fit exactly?", opts: ["12 tiles", "24 tiles", "8 tiles", "16 tiles"], ans: "12 tiles", exp: "Each tile covers 2 × 2 = 4 m². 48 ÷ 4 = 12 tiles." },
+                            { q: "Two adjacent angles on a straight line measure (3x)° and (2x + 30)°. What is x?", opts: ["30", "25", "35", "40"], ans: "30", exp: "Their sum is 180°. 3x + 2x + 30 = 180, so 5x = 150 and x = 30." }
+                        ];
+                        let item = probList[(i - 1) % probList.length];
+                        qObj.question = item.q;
+                        qObj.options = item.opts;
+                        qObj.answer = item.ans;
+                        qObj.explanation = item.exp;
+                        qObj.diagram = `<div class="bg-indigo-50 px-4 py-2 rounded-xl border border-indigo-200 font-bold text-indigo-800">Multi-Step Problem Solving (Hard)</div>`;
+                    }
+                }
+
+                // Shuffle options to ensure randomness
+                qObj.options = shuffleArray(qObj.options);
+                questions.push(qObj);
+            }
+            return questions;
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // --- SCREEN NAVIGATION MANAGER ---
+        function showScreen(screenId) {
+            playSound('click');
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.add('hidden'));
+            
+            const target = document.getElementById('screen-' + screenId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            if (currentUser) {
+                document.getElementById('user-nav-info').classList.remove('hidden');
+                updateNavbarInfo();
+            } else {
+                document.getElementById('user-nav-info').classList.add('hidden');
+            }
+
+            if (screenId === 'dashboard') {
+                updateDashboard();
+            } else if (screenId === 'progress') {
+                updateProgressScreen();
+            } else if (screenId === 'leaderboard') {
+                updateLeaderboardScreen();
+            } else if (screenId === 'achievements') {
+                updateAchievementsScreen();
+            } else if (screenId === 'profile') {
+                updateProfileScreen();
+            }
+        }
+
+        // --- ACCOUNT & AUTHENTICATION ---
+        let playersDb = JSON.parse(schoolStorage.getItem('edu_kidz_players')) || {};
+
+        function selectAvatar(avatar) {
+            selectedAvatarChoice = avatar;
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                el.classList.remove('border-sky-400', 'bg-sky-50');
+                el.classList.add('border-slate-200', 'bg-slate-50');
+            });
+            event.currentTarget.classList.remove('border-slate-200', 'bg-slate-50');
+            event.currentTarget.classList.add('border-sky-400', 'bg-sky-50');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const pass = document.getElementById('reg-password').value;
+
+            if (playersDb[username]) {
+                alertUser("That username is taken. Choose another or log in.");
+                return;
+            }
+
+            playersDb[username] = {
+                username: username,
+                password: pass,
+                avatar: selectedAvatarChoice,
+                score: 0,
+                totalGames: 0,
+                totalAnswered: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                badges: [],
+                topicProgress: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+            };
+
+            schoolStorage.setItem('edu_kidz_players', JSON.stringify(playersDb));
+            currentUser = username;
+            playSound('correct');
+            showScreen('dashboard');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value;
+
+            if (!playersDb[username] || playersDb[username].password !== pass) {
+                alertUser("Incorrect username or password.");
+                return;
+            }
+
+            currentUser = username;
+            playSound('correct');
+            showScreen('dashboard');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            showScreen('welcome');
+        }
+
+        function updateNavbarInfo() {
+            if (!currentUser) return;
+            const p = playersDb[currentUser];
+            document.getElementById('nav-username').innerText = p.username;
+            document.getElementById('nav-score').innerText = p.score;
+            document.getElementById('nav-avatar').innerText = p.avatar;
+        }
+
+        function updateDashboard() {
+            if (!currentUser) return;
+            const p = playersDb[currentUser];
+            document.getElementById('dash-username').innerText = p.username;
+            document.getElementById('dash-score').innerText = p.score;
+            document.getElementById('dash-avatar').innerText = p.avatar;
+            document.getElementById('dash-rank-title').innerText = p.score > 200 ? 'Master Edu Kidz' : 'Young Mathematician';
+        }
+
+        function alertUser(msg) {
+            alert(msg); // Fallback custom style alert could be a modal, but standard alert used for simplicity
+        }
+
+        // --- GAMEFLOW FUNCTIONS ---
+        function startQuickGame() {
+            currentTopic = 1;
+            showScreen('difficulty-select');
+        }
+
+        function selectTopic(topicNum) {
+            currentTopic = topicNum;
+            document.getElementById('selected-topic-badge').innerText = `Topic ${topicNum}`;
+            showScreen('difficulty-select');
+        }
+
+        function selectDifficulty(diff) {
+            currentDifficulty = diff;
+            showScreen('time-select');
+        }
+
+        function startGameWithTime(timeSec) {
+            currentTimeLimit = timeSec;
+            
+            // Generate 20 questions
+            gameSession.questions = generateQuestionBank(currentTopic, currentDifficulty);
+            gameSession.currentIndex = 0;
+            gameSession.score = 0;
+            gameSession.correctCount = 0;
+            gameSession.wrongCount = 0;
+            gameSession.usedQuestionIds = [];
+            gameSession.startTime = Date.now();
+
+            showScreen('game');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            document.getElementById('feedback-panel').classList.add('hidden');
+            if (gameSession.currentIndex >= gameSession.questions.length) {
+                endGame();
+                return;
+            }
+
+            let q = gameSession.questions[gameSession.currentIndex];
+            document.getElementById('current-q-num').innerText = gameSession.currentIndex + 1;
+            document.getElementById('current-game-score').innerText = gameSession.score;
+            document.getElementById('game-topic-badge').innerText = `Topic ${currentTopic}`;
+            document.getElementById('game-diff-badge').innerText = ({ mudah: 'EASY', sederhana: 'MEDIUM', sukar: 'HARD' })[currentDifficulty];
+            document.getElementById('cognitive-badge').innerText = `[${q.cognitive}]`;
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('diagram-container').innerHTML = q.diagram || '<div class="text-xs text-slate-400">No diagram</div>';
+
+            let optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                let btn = document.createElement('button');
+                btn.className = "bg-sky-50 hover:bg-eduBlue hover:text-white border-2 border-sky-200 text-slate-700 font-bold p-3.5 rounded-2xl transition text-left flex items-center justify-between shadow-sm";
+                btn.innerHTML = `<span><span class="inline-block w-6 h-6 bg-white text-eduBlue rounded-full text-center mr-2 text-xs leading-6 font-extrabold shadow-sm">${String.fromCharCode(65 + idx)}</span> ${opt}</span> <i class="fa-solid fa-chevron-right text-xs opacity-50"></i>`;
+                btn.onclick = () => submitAnswer(opt);
+                optContainer.appendChild(btn);
+            });
+
+            // Timer setup
+            if (currentTimeLimit > 0) {
+                document.getElementById('timer-box').classList.remove('hidden');
+                gameSession.timeLeft = currentTimeLimit;
+                document.getElementById('timer-display').innerText = gameSession.timeLeft;
+                clearInterval(gameSession.timerInterval);
+                gameSession.timerInterval = setInterval(() => {
+                    gameSession.timeLeft--;
+                    document.getElementById('timer-display').innerText = gameSession.timeLeft;
+                    if (gameSession.timeLeft <= 0) {
+                        clearInterval(gameSession.timerInterval);
+                        submitAnswer(null); // Time out = wrong
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timer-box').classList.add('hidden');
+            }
+        }
+
+        function submitAnswer(selectedOpt) {
+            const feedbackPanel = document.getElementById('feedback-panel');
+            if (!feedbackPanel.classList.contains('hidden')) return;
+            clearInterval(gameSession.timerInterval);
+            let q = gameSession.questions[gameSession.currentIndex];
+            let isCorrect = (selectedOpt === q.answer);
+
+            let feedbackIcon = document.getElementById('feedback-icon');
+            let feedbackTitle = document.getElementById('feedback-title');
+            let feedbackScoreGain = document.getElementById('feedback-score-gain');
+            let feedbackExp = document.getElementById('feedback-explanation');
+
+            if (isCorrect) {
+                playSound('correct');
+                gameSession.score += 5;
+                gameSession.correctCount++;
+                feedbackIcon.innerText = "🎉";
+                feedbackTitle.innerText = "CORRECT!";
+                feedbackTitle.className = "text-2xl font-extrabold text-emerald-600 mb-1";
+                feedbackScoreGain.innerText = "+5 marks";
+                createFireworks();
+            } else {
+                playSound('incorrect');
+                gameSession.wrongCount++;
+                feedbackIcon.innerText = "💡";
+                feedbackTitle.innerText = selectedOpt === null ? "TIME’S UP!" : "INCORRECT";
+                feedbackTitle.className = "text-2xl font-extrabold text-rose-500 mb-1";
+                feedbackScoreGain.innerText = `Correct answer: ${q.answer}`;
+            }
+
+            feedbackExp.innerText = q.explanation;
+            feedbackPanel.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-panel').classList.add('hidden');
+            gameSession.currentIndex++;
+            loadQuestion();
+        }
+
+        function createFireworks() {
+            for (let i = 0; i < 20; i++) {
+                let p = document.createElement('div');
+                p.className = 'firework-particle';
+                p.style.backgroundColor = ['#f59e0b', '#10b981', '#0284c7', '#ec4899'][Math.floor(Math.random() * 4)];
+                p.style.left = '50%';
+                p.style.top = '50%';
+                let angle = Math.random() * Math.PI * 2;
+                let dist = 50 + Math.random() * 100;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function quitGame() {
+            if (confirm("End this quiz? Your progress in this round will be lost.")) {
+                clearInterval(gameSession.timerInterval);
+                showScreen('dashboard');
+            }
+        }
+
+        function endGame() {
+            clearInterval(gameSession.timerInterval);
+            let p = playersDb[currentUser];
+            p.score += gameSession.score;
+            p.totalGames++;
+            p.totalAnswered += 20;
+            p.correctCount += gameSession.correctCount;
+            p.wrongCount += gameSession.wrongCount;
+            p.topicProgress[currentTopic] = Math.min(100, p.topicProgress[currentTopic] + 20);
+
+            // Check badges
+            if (p.totalGames === 1 && !p.badges.includes('first_win')) p.badges.push('first_win');
+            if (gameSession.correctCount >= 10 && !p.badges.includes('perfect_10')) p.badges.push('perfect_10');
+            if (gameSession.score === 100 && !p.badges.includes('score_100')) p.badges.push('score_100');
+            if (p.totalAnswered >= 300 && !p.badges.includes('total_300')) p.badges.push('total_300');
+
+            schoolStorage.setItem('edu_kidz_players', JSON.stringify(playersDb));
+
+            // Populate Result Screen
+            document.getElementById('res-username').innerText = p.username;
+            document.getElementById('res-total-score').innerText = `${gameSession.score}/100`;
+            document.getElementById('res-correct-count').innerText = `${gameSession.correctCount}/20`;
+            let accuracy = Math.round((gameSession.correctCount / 20) * 100);
+            document.getElementById('res-accuracy').innerText = `${accuracy}%`;
+            
+            let timeTakenSec = Math.round((Date.now() - gameSession.startTime) / 1000);
+            let mins = Math.floor(timeTakenSec / 60);
+            let secs = timeTakenSec % 60;
+            document.getElementById('res-time-taken').innerText = `${mins < 10 ? '0' + mins : mins}:${secs < 10 ? '0' + secs : secs}`;
+
+            let evalMsg = "Excellent work. Keep it up!";
+            if (accuracy < 50) evalMsg = "Keep practising and review the explanations.";
+            else if (accuracy < 80) evalMsg = "Well done. Try another round to improve your score.";
+            document.getElementById('res-evaluation-msg').innerText = evalMsg;
+
+            showScreen('result');
+        }
+
+        function restartGame() {
+            startGameWithTime(currentTimeLimit);
+        }
+
+        // --- PROGRESS & OTHER SCREENS ---
+        function updateProgressScreen() {
+            if (!currentUser) return;
+            let p = playersDb[currentUser];
+            document.getElementById('prog-total-games').innerText = p.totalGames;
+            let totalQ = p.totalAnswered || 1;
+            let avgAcc = Math.round((p.correctCount / totalQ) * 100);
+            document.getElementById('prog-avg-accuracy').innerText = `${avgAcc}%`;
+            document.getElementById('prog-total-answered').innerText = p.totalAnswered;
+
+            let topicNames = {
+                1: "Topic 1: Identifying Angles",
+                2: "Topic 2: Parallel and Perpendicular Lines",
+                3: "Topic 3: Perimeter",
+                4: "Topic 4: Area",
+                5: "Topic 5: Volume",
+                6: "Topic 6: Problem Solving"
+            };
+
+            let list = document.getElementById('topic-progress-list');
+            list.innerHTML = '';
+            for (let t = 1; t <= 6; t++) {
+                let prog = p.topicProgress[t] || 0;
+                let div = document.createElement('div');
+                div.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                        <span>${topicNames[t]}</span>
+                        <span>${prog}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                        <div class="bg-gradient-to-r from-sky-400 to-eduBlue h-full rounded-full transition-all duration-500" style="width: ${prog}%"></div>
+                    </div>
+                `;
+                list.appendChild(div);
+            }
+        }
+
+        function updateLeaderboardScreen() {
+            let tbody = document.getElementById('leaderboard-tbody');
+            tbody.innerHTML = '';
+
+            let sorted = Object.values(playersDb).sort((a, b) => b.score - a.score);
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">There are no player records yet.</td></tr>`;
+                return;
+            }
+
+            sorted.forEach((pl, idx) => {
+                let tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                let acc = pl.totalAnswered > 0 ? Math.round((pl.correctCount / pl.totalAnswered) * 100) : 0;
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-eduBlue">#${idx + 1}</td>
+                    <td class="p-4 flex items-center space-x-2"><span class="text-2xl">${pl.avatar}</span> <span class="font-bold text-slate-800">${pl.username}</span></td>
+                    <td class="p-4 text-right font-extrabold text-amber-500">${pl.score}</td>
+                    <td class="p-4 text-right font-semibold text-slate-600">${acc}%</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateAchievementsScreen() {
+            if (!currentUser) return;
+            let p = playersDb[currentUser];
+            let grid = document.getElementById('badges-grid');
+            grid.innerHTML = '';
+
+            badgesList.forEach(b => {
+                let unlocked = p.badges && p.badges.includes(b.id);
+                let card = document.createElement('div');
+                card.className = `p-5 rounded-3xl border-2 flex items-center space-x-4 transition ${unlocked ? 'bg-amber-50/50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-60'}`;
+                card.innerHTML = `
+                    <div class="text-4xl w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm border border-slate-100 flex-shrink-0">${b.icon}</div>
+                    <div>
+                        <h4 class="font-extrabold text-slate-800 text-base">${b.name}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">${b.desc}</p>
+                        <span class="inline-block mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${unlocked ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}">
+                            ${unlocked ? '✓ Unlocked' : '🔒 Locked'}
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateProfileScreen() {
+            if (!currentUser) return;
+            let p = playersDb[currentUser];
+            document.getElementById('profile-username').innerText = p.username;
+            document.getElementById('profile-avatar-display').innerText = p.avatar;
+        }
+
+        function updateProfileAvatar(avatar) {
+            if (!currentUser) return;
+            playersDb[currentUser].avatar = avatar;
+            schoolStorage.setItem('edu_kidz_players', JSON.stringify(playersDb));
+            updateProfileScreen();
+            playSound('correct');
+        }
+
+        function resetPlayerStats() {
+            if (!currentUser) return;
+            if (confirm("Reset all statistics for this account?")) {
+                let p = playersDb[currentUser];
+                p.score = 0;
+                p.totalGames = 0;
+                p.totalAnswered = 0;
+                p.correctCount = 0;
+                p.wrongCount = 0;
+                p.badges = [];
+                p.topicProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+                schoolStorage.setItem('edu_kidz_players', JSON.stringify(playersDb));
+                showScreen('dashboard');
+            }
+        }
+    </script>
+</body>
+</html>

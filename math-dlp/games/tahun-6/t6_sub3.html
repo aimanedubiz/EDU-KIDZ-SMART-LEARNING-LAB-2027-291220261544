@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Edu Kidz: Year 6 Money</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Poppins', sans-serif;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(99, 102, 241, 0.8); }
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <div id="app" class="flex-1 flex flex-col max-w-5xl mx-auto w-full p-3 sm:p-6 justify-between">
+        
+        <!-- Header Banner -->
+        <header class="bg-white/90 backdrop-blur-md shadow-lg rounded-2xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between border border-indigo-100">
+            <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+                <div class="bg-gradient-to-tr from-amber-400 to-yellow-300 p-3 rounded-2xl shadow-md text-white text-2xl flex items-center justify-center w-12 h-12">
+                    💰
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">MATH KIDS – EDU KIDZ</h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Year 6 Mathematics • Money</p>
+                </div>
+            </div>
+            
+            <div id="user-badge" class="hidden flex items-center space-x-3 bg-indigo-50 px-4 py-2 rounded-xl border border-indigo-100">
+                <div class="w-9 h-9 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow" id="user-initials">M</div>
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">Player:</div>
+                    <div class="text-sm font-bold text-indigo-900 truncate max-w-[120px] sm:max-w-[150px]" id="current-username-display">-</div>
+                </div>
+                <button onclick="openAccountModal()" class="text-xs bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white px-2.5 py-1 rounded-lg border border-indigo-200 transition font-semibold">
+                    <i class="fa-solid fa-user-gear"></i> Account
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dynamic View Container -->
+        <main id="main-view" class="flex-1 flex flex-col">
+            <!-- Dynamic Content Injected Here via JavaScript -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-6 text-center text-xs text-slate-500 py-2 border-t border-slate-200/60">
+            <p>Year 6 KSSR Mathematics</p>
+            <p class="mt-1">Math Kids – Edu Kidz © 2026 • All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <!-- Modals & Overlay Containers -->
+    <div id="modal-container"></div>
+
+    <script>
+        function triggerFireworks() {
+            const container = document.body;
+            for(let i=0; i<30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'fixed pointer-events-none rounded-full z-50';
+                const size = Math.random() * 8 + 6;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.backgroundColor = ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#3b82f6'][Math.floor(Math.random()*5)];
+                
+                const startX = window.innerWidth / 2;
+                const startY = window.innerHeight / 2;
+                particle.style.left = startX + 'px';
+                particle.style.top = startY + 'px';
+                
+                container.appendChild(particle);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 150 + 50;
+                const destX = startX + Math.cos(angle) * speed;
+                const destY = startY + Math.sin(angle) * speed;
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${destX - startX}px, ${destY - startY}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 800 + Math.random() * 400,
+                    easing: 'cubic-bezier(0, .9, .57, 1)'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        function showModal(title, htmlContent, buttons = []) {
+            const container = document.getElementById('modal-container');
+            let buttonsHtml = buttons.map(b => `
+                <button onclick="${b.onclick}" class="w-full py-2.5 px-4 rounded-xl font-bold shadow-md transition ${b.class || 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                    ${b.text}
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+                    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-indigo-100 transform transition-all">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-slate-800 font-title">${title}</h3>
+                            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+                        <div class="mb-6 text-slate-600 text-sm leading-relaxed">${htmlContent}</div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">${buttonsHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-white font-semibold flex items-center space-x-3 transform transition-all duration-300 translate-y-20 opacity-0 ${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'}`;
+            notif.innerHTML = `
+                <i class="fa-solid ${type === 'success' ? 'fa-circle-check text-xl' : 'fa-circle-exclamation text-xl'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notif);
+            setTimeout(() => {
+                notif.classList.remove('translate-y-20', 'opacity-0');
+            }, 50);
+            setTimeout(() => {
+                notif.classList.add('translate-y-20', 'opacity-0');
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        const GameState = {
+            currentUser: null,
+            users: JSON.parse(schoolStorage.getItem('edu_kidz_users') || '[]'),
+            currentTopic: 1,
+            currentLevel: 'mudah',
+            timeLimit: 60,
+            activeSession: null,
+            
+            init() {
+                const savedUser = schoolStorage.getItem('edu_kidz_active_user');
+                if (savedUser) {
+                    this.currentUser = JSON.parse(savedUser);
+                    document.getElementById('user-badge').classList.remove('hidden');
+                    document.getElementById('current-username-display').innerText = this.currentUser.username;
+                    document.getElementById('user-initials').innerText = this.currentUser.username.charAt(0).toUpperCase();
+                    this.renderMainMenu();
+                } else {
+                    this.renderAuthScreen();
+                }
+            },
+
+            saveUsers() {
+                schoolStorage.setItem('edu_kidz_users', JSON.stringify(this.users));
+                if (this.currentUser) {
+                    schoolStorage.setItem('edu_kidz_active_user', JSON.stringify(this.currentUser));
+                    const index = this.users.findIndex(u => u.username === this.currentUser.username);
+                    if (index !== -1) {
+                        this.users[index] = this.currentUser;
+                    } else {
+                        this.users.push(this.currentUser);
+                    }
+                    schoolStorage.setItem('edu_kidz_users', JSON.stringify(this.users));
+                }
+            },
+
+            login(username, password) {
+                const user = this.users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    this.currentUser = user;
+                    this.saveUsers();
+                    this.init();
+                    showNotification(`Welcome back, ${user.name}!`, 'success');
+                } else {
+                    showNotification('Check your username and password.', 'error');
+                }
+            },
+
+            register(username, name, password) {
+                if (!username || !name || !password) {
+                    showNotification('Complete all fields.', 'error');
+                    return;
+                }
+                if (this.users.some(u => u.username === username)) {
+                    showNotification('That username is taken. Choose another one.', 'error');
+                    return;
+                }
+                const newUser = {
+                    username,
+                    name,
+                    password,
+                    totalScore: 0,
+                    totalAnswered: 0,
+                    correctAnswers: 0,
+                    wrongAnswers: 0,
+                    topicProgress: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+                    levelStars: { 
+                        1: { mudah: 0, sederhana: 0, sukar: 0 },
+                        2: { mudah: 0, sederhana: 0, sukar: 0 },
+                        3: { mudah: 0, sederhana: 0, sukar: 0 },
+                        4: { mudah: 0, sederhana: 0, sukar: 0 },
+                        5: { mudah: 0, sederhana: 0, sukar: 0 },
+                        6: { mudah: 0, sederhana: 0, sukar: 0 }
+                    },
+                    history: []
+                };
+                this.users.push(newUser);
+                this.currentUser = newUser;
+                this.saveUsers();
+                this.init();
+                showNotification('Account created.', 'success');
+            },
+
+            logout() {
+                schoolStorage.removeItem('edu_kidz_active_user');
+                this.currentUser = null;
+                document.getElementById('user-badge').classList.add('hidden');
+                this.renderAuthScreen();
+                showNotification('You have logged out.', 'success');
+            }
+        };
+
+        const levelLabels = { mudah: 'Easy', sederhana: 'Medium', sukar: 'Hard' };
+        const TopicNames = {
+            1: "Cost Price, Selling Price, Profit and Loss",
+            2: "Discounts, Rebates and Vouchers",
+            3: "Invoices, Bills, Receipts and Service Tax",
+            4: "Interest and Dividends",
+            5: "Assets, Liabilities, Insurance and Takaful",
+            6: "Money Problems"
+        };
+
+        const QuestionBank = {};
+
+        // --- UNIFIED QUESTION BANK GENERATOR FOR ALL TOPICS (1-6) ---
+        function generateAllQuestions() {
+            for (let t = 1; t <= 6; t++) {
+                QuestionBank[t] = { mudah: [], sederhana: [], sukar: [] };
+                
+                if (t === 2) {
+                    generateTopic2Questions();
+                } else if (t === 5) {
+                    generateTopic5Questions();
+                } else if (t === 6) {
+                    generateTopic6Questions();
+                } else {
+                    for (let levelKey of ['mudah', 'sederhana', 'sukar']) {
+                        for (let i = 1; i <= 20; i++) {
+                            QuestionBank[t][levelKey].push(generateSingleOtherQuestion(t, levelKey, i));
+                        }
+                    }
+                }
+            }
+        }
+
+        function generateSingleOtherQuestion(topic, level, index) {
+            let qId = `WANG-T${topic}-${({ mudah: "M", sederhana: "S", sukar: "K" })[level]}-${String(index).padStart(3, '0')}`;
+            let cognitive = level === 'mudah' ? 'Remembering' : (level === 'sederhana' ? 'Understanding' : 'Applying');
+            let names = ['Amir', 'Siti', 'Raju', 'Mei Ling', 'Aiman', 'Zack', 'Nurul', 'David', 'Farah', 'Kumar'];
+            let name = names[(index + topic) % names.length];
+            let qText = "", options = [], answer = "", explanation = "", visualType = "wang", type = "objektif";
+
+            if (topic === 1) {
+                visualType = "kedai";
+                let cost = 10 + (index * 4) + (level === 'mudah' ? 5 : (level === 'sederhana' ? 20 : 60));
+                let profit = 4 + (index * 2);
+                let sell = cost + profit;
+                qText = `A bag costs RM${cost}. ${name} sells it for RM${sell}. What is the profit?`;
+                answer = `RM${profit}`;
+                options = [`RM${profit - 2}`, `RM${profit}`, `RM${profit + 5}`, `RM${profit + 10}`].sort(() => Math.random() - 0.5);
+                explanation = `Profit = selling price − cost price = RM${sell} − RM${cost} = RM${profit}.`;
+            } else if (topic === 3) {
+                visualType = "resit";
+                let item1 = 12 + index + ({ mudah: 0, sederhana: 20, sukar: 40 })[level];
+                let item2 = 18 + (index * 2);
+                let total = item1 + item2;
+                qText = `${name} buys a pen for RM${item1}.00 and a notebook for RM${item2}.00. What is the total before tax?`;
+                answer = `RM${total}.00`;
+                options = [`RM${total}.00`, `RM${total - 5}.00`, `RM${total + 5}.00`, `RM${total + 10}.00`].sort(() => Math.random() - 0.5);
+                explanation = `Total = RM${item1} + RM${item2} = RM${total}.00.`;
+            } else if (topic === 4) {
+                visualType = "bank";
+                let principal = 1000 + (index * 200);
+                let rate = level === 'mudah' ? 2 : level === 'sederhana' ? 3 : 4;
+                let interest = (principal * rate) / 100;
+                qText = `${name} deposits RM${principal} in a bank that pays ${rate}% interest per year. How much interest is earned in one year?`;
+                answer = `RM${interest.toFixed(2)}`;
+                options = [`RM${interest.toFixed(2)}`, `RM${(interest * 2).toFixed(2)}`, `RM${(principal + interest).toFixed(2)}`, `RM${(interest + 5).toFixed(2)}`].sort(() => Math.random() - 0.5);
+                explanation = `Interest for one year = RM${principal} × ${rate}% = RM${interest.toFixed(2)}.`;
+            }
+
+            return { id: qId, topic, level, cognitive, type, question: qText, options, correctAnswer: answer, explanation, visual: visualType };
+        }
+
+        // --- TOPIK 2 GENERATOR (Diskaun, Rebat dan Baucar) ---
+        function generateTopic2Questions() {
+            const mudah2 = [
+                { q: "What is a discount?", ans: "A reduction in the original price.", opts: ["A reduction in the original price.", "An extra payment.", "A tax charged by the government.", "Interest earned on bank savings."] },
+                { q: "What is a voucher used for?", ans: "To obtain a discount or a free item.", opts: ["To obtain a discount or a free item.", "To prove a payment has been made.", "To request payment of a debt.", "To show a bank balance."] },
+                { q: "A shirt costs RM50 before a 10% discount. How much is the discount?", ans: "RM5.00", opts: ["RM5.00", "RM10.00", "RM15.00", "RM2.00"] },
+                { q: "Mrs Aminah receives an RM10 rebate on a RM100 appliance. What is the net cost?", ans: "RM90.00", opts: ["RM90.00", "RM110.00", "RM95.00", "RM80.00"] },
+                { q: "Which business might offer a cash voucher during a promotion?", ans: "A supermarket.", opts: ["A supermarket.", "A police station.", "A health clinic.", "A public library."] },
+                { q: "Shoes costing RM80 are reduced by RM20. What is the sale price?", ans: "RM60.00", opts: ["RM60.00", "RM70.00", "RM50.00", "RM65.00"] },
+                { q: "What does a discount do to the price?", ans: "It reduces the price.", opts: ["It reduces the price.", "It increases the price.", "It leaves the price unchanged.", "It increases the cost to the seller."] },
+                { q: "Siti uses an RM5 cash voucher to buy an RM18 book. How much does she pay?", ans: "RM13.00", opts: ["RM13.00", "RM15.00", "RM23.00", "RM12.00"] },
+                { q: "What is a partial refund given after payment called?", ans: "Rebate", opts: ["Rebate", "Interest", "Invoice", "Tax"] },
+                { q: "A game costs RM40 before a 50% discount. What is its sale price?", ans: "RM20.00", opts: ["RM20.00", "RM25.00", "RM15.00", "RM30.00"] }
+            ];
+
+            mudah2.forEach((item, idx) => {
+                QuestionBank[2].mudah.push({
+                    id: `WANG-T2-M-${String(idx + 1).padStart(3, '0')}`, topic: 2, level: 'mudah', cognitive: 'Remembering', type: 'objektif',
+                    question: item.q, options: [...item.opts].sort(() => Math.random() - 0.5), correctAnswer: item.ans, explanation: `Correct answer: ${item.ans}`, visual: 'troli'
+                });
+            });
+
+            for (let i = 11; i <= 20; i++) {
+                let cost = i * 10;
+                let disc = 10;
+                let ansVal = cost - (cost * (disc / 100));
+                QuestionBank[2].mudah.push({
+                    id: `WANG-T2-M-${String(i).padStart(3, '0')}`, topic: 2, level: 'mudah', cognitive: 'Understanding', type: 'objektif',
+                    question: `A watch costs RM${cost} before a ${disc}% discount. What is its sale price?`,
+                    options: [`RM${ansVal.toFixed(2)}`, `RM${(ansVal + 5).toFixed(2)}`, `RM${(ansVal - 2).toFixed(2)}`, `RM${(cost + 5).toFixed(2)}`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${ansVal.toFixed(2)}`, explanation: `A 10% discount on RM${cost} = RM${cost * 0.1}. Sale price = RM${ansVal.toFixed(2)}.`, visual: 'troli'
+                });
+            }
+
+            for (let i = 1; i <= 20; i++) {
+                let orig = 100 + (i * 15);
+                let disc = 20;
+                let discAmount = (orig * disc) / 100;
+                let finalPrice = orig - discAmount;
+                QuestionBank[2].sederhana.push({
+                    id: `WANG-T2-S-${String(i).padStart(3, '0')}`, topic: 2, level: 'sederhana', cognitive: 'Understanding', type: 'objektif',
+                    question: `A jacket costs RM${orig} before a ${disc}% discount. How much does the customer save?`,
+                    options: [`RM${discAmount.toFixed(2)}`, `RM${finalPrice.toFixed(2)}`, `RM${(discAmount + 10).toFixed(2)}`, `RM${(discAmount - 5).toFixed(2)}`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${discAmount.toFixed(2)}`, explanation: `Saving = ${disc}% × RM${orig} = RM${discAmount.toFixed(2)}.`, visual: 'troli'
+                });
+
+                let pOrig = 200 + (i * 20);
+                let pDisc = (pOrig * 0.25);
+                let pVoucher = 15;
+                let pFinal = pOrig - pDisc - pVoucher;
+                QuestionBank[2].sukar.push({
+                    id: `WANG-T2-K-${String(i).padStart(3, '0')}`, topic: 2, level: 'sukar', cognitive: 'Applying', type: 'objektif',
+                    question: `A bicycle costs RM${pOrig}. The shop applies a 25% discount, then accepts a cash voucher worth RM${pVoucher}. What is the final price?`,
+                    options: [`RM${pFinal.toFixed(2)}`, `RM${(pFinal + 5).toFixed(2)}`, `RM${(pOrig - pDisc).toFixed(2)}`, `RM${(pFinal - 10).toFixed(2)}`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${pFinal.toFixed(2)}`, explanation: `1. Price after the 25% discount = RM${pOrig - pDisc}. 2. Subtract the voucher value RM${pVoucher} = RM${pFinal.toFixed(2)}.`, visual: 'troli'
+                });
+            }
+        }
+
+        // --- TOPIK 5 GENERATOR (Aset, Liabiliti, Insurans dan Takaful) ---
+        function generateTopic5Questions() {
+            const mudah5 = [
+                { q: "What is an asset?", ans: "Something you own that has value.", opts: ["Something you own that has value.", "A debt you must repay.", "A tax charged by the government.", "A late payment charge."] },
+                { q: "Which of these is a liability?", ans: "Credit card debt", opts: ["Credit card debt", "Bank savings", "A home owned outright", "Gold savings"] },
+                { q: "What is the main purpose of insurance or takaful?", ans: "To provide financial protection against certain risks.", opts: ["To provide financial protection against certain risks.", "To guarantee high profits.", "To require yearly savings.", "To avoid income tax."] },
+                { q: "What is a central principle of takaful?", ans: "Mutual assistance based on Shariah principles.", opts: ["Mutual assistance based on Shariah principles.", "High-risk share trading.", "Interest-bearing lending.", "Gambling."] },
+                { q: "Which of these is an asset?", ans: "A fixed deposit", opts: ["A fixed deposit", "Unpaid car instalments", "A personal loan balance", "Money owed to a shop"] }
+            ];
+
+            mudah5.forEach((item, idx) => {
+                QuestionBank[5].mudah.push({
+                    id: `WANG-T5-M-${String(idx + 1).padStart(3, '0')}`, topic: 5, level: 'mudah', cognitive: 'Remembering', type: 'objektif',
+                    question: item.q, options: [...item.opts].sort(() => Math.random() - 0.5), correctAnswer: item.ans, explanation: `Explanation: ${item.ans}`, visual: 'bank'
+                });
+            });
+
+            for (let i = 6; i <= 20; i++) {
+                QuestionBank[5].mudah.push({
+                    id: `WANG-T5-M-${String(i).padStart(3, '0')}`, topic: 5, level: 'mudah', cognitive: 'Remembering', type: 'objektif',
+                    question: `Mr Kamal has RM${i * 1000} in cash savings. Are his savings an asset or a liability?`,
+                    options: ["Asset", "Liability", "Tax", "Interest"].sort(() => Math.random() - 0.5),
+                    correctAnswer: "Asset", explanation: "Cash savings are an asset because the saver owns them.", visual: 'bank'
+                });
+            }
+
+            for (let i = 1; i <= 20; i++) {
+                let asset = 50000 + (i * 2000);
+                let liab = 10000 + (i * 500);
+                let netWorth = asset - liab;
+                QuestionBank[5].sederhana.push({
+                    id: `WANG-T5-S-${String(i).padStart(3, '0')}`, topic: 5, level: 'sederhana', cognitive: 'Understanding', type: 'objektif',
+                    question: `Mrs Rahmah has assets worth RM${asset} and liabilities of RM${liab}. What is her net worth?`,
+                    options: [`RM${netWorth}`, `RM${asset + liab}`, `RM${netWorth - 2000}`, `RM${netWorth + 5000}`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${netWorth}`, explanation: `Net worth = total assets − total liabilities = RM${asset} − RM${liab} = RM${netWorth}.`, visual: 'bank'
+                });
+
+                QuestionBank[5].sukar.push({
+                    id: `WANG-T5-K-${String(i).padStart(3, '0')}`, topic: 5, level: 'sukar', cognitive: 'Applying', type: 'objektif',
+                    question: `Mr Ali has RM${asset}. He pays RM${1200 + (i * 100)} per year for takaful medical cover for his family. How can this help him manage financial risk?`,
+                    options: [
+                        "It can reduce the financial impact of a medical emergency.",
+                        "It increases monthly debts without providing cover.",
+                        "It ensures that all savings are spent.",
+                        "It removes the obligation to pay zakat."
+                    ].sort(() => Math.random() - 0.5),
+                    correctAnswer: "It can reduce the financial impact of a medical emergency.",
+                    explanation: "Takaful can help cover expenses covered by the policy and reduce the need to draw on savings.", visual: 'bank'
+                });
+            }
+        }
+
+        // --- REFINED TOPIK 6 GENERATOR (Money Problems) ---
+        function generateTopic6Questions() {
+            const mudahList6 = [
+                { q: "Mr Ahmad buys three books at RM12.50 each. How much does he pay?", ans: "RM37.50", opts: ["RM37.50", "RM35.00", "RM39.00", "RM32.50"] },
+                { q: "Siti has RM150.00 and buys school shoes for RM58.90. How much is left?", ans: "RM91.10", opts: ["RM91.10", "RM92.10", "RM90.10", "RM95.10"] },
+                { q: "Four identical pens cost RM16.80. How much does one pen cost?", ans: "RM4.20", opts: ["RM4.20", "RM4.00", "RM4.50", "RM3.80"] },
+                { q: "Raju saves RM25.50 each week. How much does he save in four weeks?", ans: "RM102.00", opts: ["RM102.00", "RM100.00", "RM105.00", "RM98.00"] },
+                { q: "Mrs Lim spends RM84.60 on groceries and RM35.40 on fruit. How much does she spend altogether?", ans: "RM120.00", opts: ["RM120.00", "RM119.00", "RM125.00", "RM115.00"] }
+            ];
+
+            mudahList6.forEach((item, idx) => {
+                QuestionBank[6].mudah.push({
+                    id: `WANG-T6-M-${String(idx + 1).padStart(3, '0')}`, topic: 6, level: 'mudah', cognitive: 'Remembering', type: 'objektif',
+                    question: item.q, options: [...item.opts].sort(() => Math.random() - 0.5),
+                    correctAnswer: item.ans, explanation: `Answer: ${item.ans}.`, visual: 'troli'
+                });
+            });
+
+            for (let i = 6; i <= 20; i++) {
+                let cost = i * 15;
+                let sell = cost + 25;
+                QuestionBank[6].mudah.push({
+                    id: `WANG-T6-M-${String(i).padStart(3, '0')}`, topic: 6, level: 'mudah', cognitive: 'Remembering', type: 'objektif',
+                    question: `An item costs RM${cost} and sells for RM${sell}. What is the profit?`,
+                    options: [`RM25.00`, `RM30.00`, `RM20.00`, `RM15.00`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM25.00`, explanation: `Profit = RM${sell} − RM${cost} = RM25.00.`, visual: 'troli'
+                });
+            }
+
+            for (let i = 1; i <= 20; i++) {
+                let baseAmt = 300 + (i * 20);
+                let spendAmt = 120 + (i * 10);
+                let saveAmt = baseAmt - spendAmt;
+                QuestionBank[6].sederhana.push({
+                    id: `WANG-T6-S-${String(i).padStart(3, '0')}`, topic: 6, level: 'sederhana', cognitive: 'Understanding', type: 'objektif',
+                    question: `Aiman has RM${baseAmt}.00 in savings and spends RM${spendAmt}.00. How much does he have left?`,
+                    options: [`RM${saveAmt}.00`, `RM${saveAmt + 20}.00`, `RM${spendAmt}.00`, `RM${saveAmt - 10}.00`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${saveAmt}.00`, explanation: `Savings remaining = RM${baseAmt} − RM${spendAmt} = RM${saveAmt}.00.`, visual: 'troli'
+                });
+
+                let capital = 1000 + (i * 100);
+                let profitVal = (capital * 15) / 100;
+                let totalVal = capital + profitVal;
+                let taxVal = (totalVal * 6) / 100;
+                let finalVal = (totalVal - taxVal).toFixed(2);
+                QuestionBank[6].sukar.push({
+                    id: `WANG-T6-K-${String(i).padStart(3, '0')}`, topic: 6, level: 'sukar', cognitive: 'Applying', type: 'objektif',
+                    question: `Siti invests RM${capital}.00 and earns a 15% return. She pays 6% tax on the total value after the return. How much remains after tax?`,
+                    options: [`RM${finalVal}`, `RM${(Number(finalVal) + 50).toFixed(2)}`, `RM${(capital + profitVal).toFixed(2)}`, `RM${(Number(finalVal) - 30).toFixed(2)}`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `RM${finalVal}`, explanation: `After the 15% return, the value is RM${totalVal.toFixed(2)}. Subtract RM${taxVal.toFixed(2)} in tax to get RM${finalVal}.`, visual: 'troli'
+                });
+            }
+        }
+
+        // Initialize question bank completely
+        generateAllQuestions();
+
+        GameState.renderAuthScreen = function() {
+            const main = document.getElementById('main-view');
+            main.innerHTML = `
+                <div class="flex-1 flex items-center justify-center p-4">
+                    <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-2xl max-w-md w-full border border-indigo-100 animate-bounce-subtle">
+                        <div class="text-center mb-6">
+                            <div class="inline-flex bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-4 rounded-3xl text-3xl shadow-lg mb-3">
+                                🎓
+                            </div>
+                            <h2 class="text-2xl font-extrabold text-slate-800 font-title">Player Account</h2>
+                            <p class="text-sm text-slate-500 mt-1">Log in or register to play.</p>
+                        </div>
+
+                        <div class="flex rounded-xl bg-slate-100 p-1 mb-6">
+                            <button id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow transition">Log In</button>
+                            <button id="tab-reg-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-indigo-600 transition">Register</button>
+                        </div>
+
+                        <!-- Login Form -->
+                        <div id="form-login" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username</label>
+                                <input type="text" id="login-username" placeholder="e.g. amir2026" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+                                <input type="password" id="login-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm bg-slate-50">
+                            </div>
+                            <button onclick="handleLoginSubmit()" class="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl font-bold shadow-lg transition transform active:scale-95">
+                                <i class="fa-solid fa-right-to-bracket mr-2"></i> Log In Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Register Form -->
+                        <div id="form-register" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Username</label>
+                                <input type="text" id="reg-username" placeholder="e.g. siti6" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pupil’s Full Name</label>
+                                <input type="text" id="reg-name" placeholder="e.g. Siti Aminah" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+                                <input type="password" id="reg-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm bg-slate-50">
+                            </div>
+                            <button onclick="handleRegisterSubmit()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold shadow-lg transition transform active:scale-95">
+                                <i class="fa-solid fa-user-plus mr-2"></i> Register and Play
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-reg-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.className = "flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow transition";
+                regBtn.className = "flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-indigo-600 transition";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.className = "flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow transition";
+                loginBtn.className = "flex-1 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-indigo-600 transition";
+            }
+        }
+
+        function handleLoginSubmit() {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            if(!u || !p) {
+                showNotification('Enter your username and password.', 'error');
+                return;
+            }
+            GameState.login(u, p);
+        }
+
+        function handleRegisterSubmit() {
+            const u = document.getElementById('reg-username').value.trim();
+            const n = document.getElementById('reg-name').value.trim();
+            const p = document.getElementById('reg-password').value.trim();
+            GameState.register(u, n, p);
+        }
+
+        GameState.renderMainMenu = function() {
+            const main = document.getElementById('main-view');
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center p-4">
+                    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-2xl max-w-2xl w-full border border-indigo-100 text-center animate-fade-in">
+                        <div class="inline-flex bg-gradient-to-tr from-amber-400 to-yellow-300 text-white p-5 rounded-3xl text-4xl shadow-xl mb-4 animate-bounce-subtle">
+                            💎
+                        </div>
+                        <h2 class="text-3xl font-extrabold text-slate-800 font-title mb-1">Welcome, ${GameState.currentUser.name}!</h2>
+                        <p class="text-slate-500 font-medium mb-8">Choose an activity to practise money problems.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="GameState.renderTopicSelection()" class="p-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-2xl font-bold shadow-lg flex items-center space-x-4 transition transform hover:-translate-y-1">
+                                <div class="bg-white/20 p-3 rounded-xl text-2xl"><i class="fa-solid fa-play"></i></div>
+                                <div class="text-left">
+                                    <div class="text-lg">Start Playing</div>
+                                    <div class="text-xs text-indigo-200">Practise six money topics</div>
+                                </div>
+                            </button>
+
+                            <button onclick="GameState.renderTopicSelection()" class="p-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-2xl font-bold shadow-lg flex items-center space-x-4 transition transform hover:-translate-y-1">
+                                <div class="bg-white/20 p-3 rounded-xl text-2xl"><i class="fa-solid fa-book-open"></i></div>
+                                <div class="text-left">
+                                    <div class="text-lg">Choose a Topic</div>
+                                    <div class="text-xs text-emerald-200">6 Kategori Pembelajaran</div>
+                                </div>
+                            </button>
+
+                            <button onclick="GameState.renderLeaderboard()" class="p-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-2xl font-bold shadow-lg flex items-center space-x-4 transition transform hover:-translate-y-1">
+                                <div class="bg-white/20 p-3 rounded-xl text-2xl"><i class="fa-solid fa-trophy"></i></div>
+                                <div class="text-left">
+                                    <div class="text-lg">Leaderboard</div>
+                                    <div class="text-xs text-amber-100">Highest Scores</div>
+                                </div>
+                            </button>
+
+                            <button onclick="GameState.renderProgress()" class="p-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-2xl font-bold shadow-lg flex items-center space-x-4 transition transform hover:-translate-y-1">
+                                <div class="bg-white/20 p-3 rounded-xl text-2xl"><i class="fa-solid fa-chart-pie"></i></div>
+                                <div class="text-left">
+                                    <div class="text-lg">My Progress</div>
+                                    <div class="text-xs text-sky-100">Your Scores and Statistics</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="mt-6 flex flex-wrap justify-center gap-3">
+                            <button onclick="GameState.renderHowToPlay()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition flex items-center space-x-2">
+                                <i class="fa-solid fa-circle-question text-indigo-600"></i> <span>How to Play</span>
+                            </button>
+                            <button onclick="openAccountModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition flex items-center space-x-2">
+                                <i class="fa-solid fa-user text-indigo-600"></i> <span>Account Settings</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        GameState.renderTopicSelection = function() {
+            const topics = [
+                { id: 1, title: TopicNames[1], icon: "💰" },
+                { id: 2, title: TopicNames[2], icon: "🏷️" },
+                { id: 3, title: TopicNames[3], icon: "🧾" },
+                { id: 4, title: TopicNames[4], icon: "🏦" },
+                { id: 5, title: TopicNames[5], icon: "🏠" },
+                { id: 6, title: TopicNames[6], icon: "🧠" }
+            ];
+
+            const main = document.getElementById('main-view');
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col p-4 max-w-4xl mx-auto w-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="GameState.renderMainMenu()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl font-bold shadow-sm border border-slate-200 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Main Menu</span>
+                        </button>
+                        <h2 class="text-2xl font-extrabold text-slate-800 font-title">Choose a Topic</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        ${topics.map(t => `
+                            <div class="bg-white rounded-2xl p-5 shadow-md border border-indigo-100 hover:shadow-xl transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="text-3xl bg-indigo-50 p-3 rounded-xl">${t.icon}</div>
+                                        <div>
+                                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Topic ${t.id}</span>
+                                            <h3 class="font-bold text-slate-800 text-base">${t.title}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <div class="flex space-x-1">
+                                        <span class="px-2 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg">🟢 Easy</span>
+                                        <span class="px-2 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-lg">🟡 Medium</span>
+                                        <span class="px-2 py-1 bg-rose-50 text-rose-700 text-xs font-bold rounded-lg">🔴 Hard</span>
+                                    </div>
+                                    <button onclick="GameState.setupGame(${t.id})" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow transition">
+                                        Choose <i class="fa-solid fa-chevron-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        };
+
+        GameState.setupGame = function(topicId) {
+            this.currentTopic = topicId;
+            showModal(`Game Settings • Topic ${topicId}`, `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Choose a Difficulty Level</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setGameLevel('mudah')" id="lvl-mudah" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-emerald-500 bg-emerald-50 text-emerald-700 transition">🟢 Easy</button>
+                            <button onclick="setGameLevel('sederhana')" id="lvl-sederhana" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition">🟡 Medium</button>
+                            <button onclick="setGameLevel('sukar')" id="lvl-sukar" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition">🔴 Hard</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Choose a Time Limit per Question</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setGameTime(30)" id="time-30" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition">⏱️ 30 Seconds</button>
+                            <button onclick="setGameTime(60)" id="time-60" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition">⏱️ 1 Minute</button>
+                            <button onclick="setGameTime(0)" id="time-0" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition">♾️ No Time Limit</button>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                { text: "Start Playing 🚀", onclick: "GameState.startGame()", class: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white" }
+            ]);
+        };
+
+        window.setGameLevel = function(lvl) {
+            GameState.currentLevel = lvl;
+            ['mudah', 'sederhana', 'sukar'].forEach(l => {
+                const btn = document.getElementById(`lvl-${l}`);
+                if (l === lvl) {
+                    btn.className = `py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-${l === 'mudah' ? 'emerald' : (l === 'sederhana' ? 'amber' : 'rose')}-500 bg-${l === 'mudah' ? 'emerald' : (l === 'sederhana' ? 'amber' : 'rose')}-50 text-${l === 'mudah' ? 'emerald' : (l === 'sederhana' ? 'amber' : 'rose')}-700 transition`;
+                } else {
+                    btn.className = "py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition";
+                }
+            });
+        };
+
+        window.setGameTime = function(t) {
+            GameState.timeLimit = t;
+            [30, 60, 0].forEach(sec => {
+                const btn = document.getElementById(`time-${sec}`);
+                if (sec === t) {
+                    btn.className = "py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition";
+                } else {
+                    btn.className = "py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-slate-50 text-slate-600 transition";
+                }
+            });
+        };
+
+        GameState.startGame = function() {
+            closeModal();
+            const questions = QuestionBank[this.currentTopic][this.currentLevel];
+            const shuffled = [...questions].sort(() => 0.5 - Math.random()).slice(0, 20);
+            
+            this.activeSession = {
+                questions: shuffled,
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                timer: this.timeLimit,
+                timerInterval: null
+            };
+
+            this.renderGameQuestion();
+        };
+
+        GameState.renderGameQuestion = function() {
+            const session = this.activeSession;
+            if (!session || session.currentIndex >= session.questions.length) {
+                this.renderGameSummary();
+                return;
+            }
+
+            session.answered = false;
+            const q = session.questions[session.currentIndex];
+            const main = document.getElementById('main-view');
+
+            if (session.timerInterval) clearInterval(session.timerInterval);
+            let timeLeft = this.timeLimit;
+
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col max-w-2xl mx-auto w-full">
+                    <div class="bg-white rounded-2xl p-4 shadow-md border border-indigo-100 mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 uppercase">Topic ${q.topic} • ${levelLabels[q.level]}</span>
+                            <div class="text-lg font-extrabold text-slate-800">Question ${session.currentIndex + 1} / 20</div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 text-amber-800 font-bold text-sm">
+                                ⭐ Marks: ${session.score}
+                            </div>
+                            ${this.timeLimit > 0 ? `
+                                <div id="timer-badge" class="bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 font-bold text-sm flex items-center space-x-1">
+                                    <i class="fa-solid fa-clock"></i> <span id="timer-val">${timeLeft}s</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full mb-4 overflow-hidden">
+                        <div class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: ${((session.currentIndex + 1) / 20) * 100}%"></div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <span class="px-3 py-1 bg-indigo-50 text-indigo-700 font-bold rounded-lg text-xs uppercase"><i class="fa-solid fa-tag mr-1"></i> ${q.cognitive}</span>
+                                <span class="px-3 py-1 bg-violet-50 text-violet-700 font-bold rounded-lg text-xs uppercase"><i class="fa-solid fa-coins mr-1"></i> Malaysian Currency</span>
+                            </div>
+
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-6 leading-relaxed">
+                                ${q.question}
+                            </h3>
+
+                            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                                ${q.options.map((opt, idx) => `
+                                    <button onclick="GameState.submitAnswer('${opt.replace(/'/g, "\\'")}')" class="option-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-600 hover:bg-indigo-50/50 text-slate-700 font-bold text-left transition transform active:scale-95 flex items-center justify-between">
+                                        <span>${opt}</span>
+                                        <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div id="feedback-area" class="hidden"></div>
+                    </div>
+                </div>
+            `;
+
+            if (this.timeLimit > 0) {
+                session.timerInterval = setInterval(() => {
+                    timeLeft--;
+                    const timerEl = document.getElementById('timer-val');
+                    if (timerEl) timerEl.innerText = timeLeft + 's';
+                    if (timeLeft <= 0) {
+                        clearInterval(session.timerInterval);
+                        GameState.handleTimeout();
+                    }
+                }, 1000);
+            }
+        };
+
+        GameState.handleTimeout = function() {
+            const session = this.activeSession;
+            if (session.answered) return;
+            session.answered = true;
+            const q = session.questions[session.currentIndex];
+            session.wrongCount++;
+
+            showModal('Time’s up! ⏰', `
+                <div class="text-center space-y-3">
+                    <div class="text-rose-600 font-bold text-lg">The time limit for this question has expired.</div>
+                    <p class="text-slate-600">Correct answer:</p>
+                    <div class="text-xl font-extrabold text-emerald-600 bg-emerald-50 py-2 rounded-xl border border-emerald-200">${q.correctAnswer}</div>
+                    <p class="text-xs text-slate-500 mt-2">${q.explanation}</p>
+                </div>
+            `, [
+                { text: "Next Question ➡️", onclick: "closeModal(); GameState.nextQuestion();", class: "bg-indigo-600 hover:bg-indigo-700 text-white" }
+            ]);
+        };
+
+        GameState.submitAnswer = function(selectedOption) {
+            const session = this.activeSession;
+            if (session.answered) return;
+            session.answered = true;
+            if (session.timerInterval) clearInterval(session.timerInterval);
+            
+            const q = session.questions[session.currentIndex];
+            const isCorrect = selectedOption === q.correctAnswer;
+
+            if (isCorrect) {
+                session.score += 5;
+                session.correctCount++;
+                triggerFireworks();
+                showModal('🎉 WELL DONE! CORRECT ANSWER!', `
+                    <div class="text-center space-y-3">
+                        <div class="text-3xl font-extrabold text-emerald-600">+5 MARKS ⭐</div>
+                        <p class="text-slate-600">Your answer is correct.</p>
+                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs text-emerald-800 text-left">
+                            <strong>Explanation:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `, [
+                    { text: "Next Question ➡️", onclick: "closeModal(); GameState.nextQuestion();", class: "bg-emerald-600 hover:bg-emerald-700 text-white" }
+                ]);
+            } else {
+                session.wrongCount++;
+                showModal('❌ INCORRECT ANSWER', `
+                    <div class="space-y-3">
+                        <p class="text-slate-600">Correct answer:</p>
+                        <div class="text-lg font-extrabold text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-200">${q.correctAnswer}</div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700">
+                            <strong>Worked explanation:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `, [
+                    { text: "Continue ➡️", onclick: "closeModal(); GameState.nextQuestion();", class: "bg-indigo-600 hover:bg-indigo-700 text-white" }
+                ]);
+            }
+        };
+
+        GameState.nextQuestion = function() {
+            const session = this.activeSession;
+            session.currentIndex++;
+            this.renderGameQuestion();
+        };
+
+        GameState.renderGameSummary = function() {
+            const session = this.activeSession;
+            const accuracy = Math.round((session.correctCount / 20) * 100);
+
+            this.currentUser.totalScore += session.score;
+            this.currentUser.totalAnswered += 20;
+            this.currentUser.correctAnswers += session.correctCount;
+            this.currentUser.wrongAnswers += session.wrongCount;
+
+            const currentTopicStars = this.currentUser.levelStars[this.currentTopic][this.currentLevel];
+            const earnedStars = accuracy >= 80 ? 3 : (accuracy >= 50 ? 2 : 1);
+            if (earnedStars > currentTopicStars) {
+                this.currentUser.levelStars[this.currentTopic][this.currentLevel] = earnedStars;
+            }
+
+            this.currentUser.topicProgress[this.currentTopic] = Math.min(100, (this.currentUser.topicProgress[this.currentTopic] || 0) + 20);
+            
+            this.currentUser.history.push({
+                topic: this.currentTopic,
+                level: this.currentLevel,
+                score: session.score,
+                correct: session.correctCount,
+                date: new Date().toLocaleDateString('ms-MY')
+            });
+
+            this.saveUsers();
+            triggerFireworks();
+
+            const main = document.getElementById('main-view');
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center p-4">
+                    <div class="bg-white rounded-3xl p-8 shadow-2xl max-w-lg w-full border border-indigo-100 text-center animate-fade-in">
+                        <div class="text-5xl mb-3">🎉</div>
+                        <h2 class="text-2xl font-extrabold text-slate-800 font-title mb-1">GAME COMPLETE!</h2>
+                        <p class="text-sm text-slate-500 mb-6">Topic ${this.currentTopic} • ${levelLabels[this.currentLevel]}</p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                                <div class="text-xs text-slate-500 font-bold uppercase">Marks Earned</div>
+                                <div class="text-2xl font-extrabold text-indigo-600">${session.score} / 100</div>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                                <div class="text-xs text-slate-500 font-bold uppercase">Accuracy</div>
+                                <div class="text-2xl font-extrabold text-emerald-600">${accuracy}%</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 mb-6 text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between text-sm font-semibold text-slate-700">
+                                <span>Questions:</span>
+                                <span>20</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-semibold text-emerald-600">
+                                <span>Correct Answers:</span>
+                                <span>${session.correctCount}</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-semibold text-rose-600">
+                                <span>Incorrect Answers:</span>
+                                <span>${session.wrongCount}</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button onclick="GameState.setupGame(${this.currentTopic})" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl font-bold shadow-lg transition">
+                                🔄 Main Lagi Topik Ini
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="GameState.renderTopicSelection()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition">
+                                    📚 Choose a Topic Lain
+                                </button>
+                                <button onclick="GameState.renderLeaderboard()" class="py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl font-bold text-sm transition">
+                                    🏆 Leaderboard
+                                </button>
+                            </div>
+                            <button onclick="GameState.renderMainMenu()" class="w-full py-2.5 bg-white hover:bg-slate-50 text-indigo-600 rounded-xl font-bold text-sm border border-indigo-200 transition">
+                                🏠 Main Menu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        GameState.renderLeaderboard = function() {
+            const sorted = [...this.users].sort((a, b) => b.totalScore - a.totalScore);
+            const main = document.getElementById('main-view');
+
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col p-4 max-w-2xl mx-auto w-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="GameState.renderMainMenu()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl font-bold shadow-sm border border-slate-200 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Main Menu</span>
+                        </button>
+                        <h2 class="text-2xl font-extrabold text-slate-800 font-title">🏆 Player Leaderboard</h2>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 space-y-3">
+                        ${sorted.length === 0 ? '<p class="text-center text-slate-500 py-6">No players on the leaderboard yet.</p>' : ''}
+                        ${sorted.map((u, idx) => `
+                            <div class="flex items-center justify-between p-4 rounded-2xl ${idx === 0 ? 'bg-amber-50 border border-amber-200' : (idx === 1 ? 'bg-slate-100' : (idx === 2 ? 'bg-amber-50/50' : 'bg-slate-50'))}">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-9 h-9 rounded-xl ${idx === 0 ? 'bg-amber-500 text-white' : (idx === 1 ? 'bg-slate-400 text-white' : (idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-700'))} font-extrabold flex items-center justify-center text-sm shadow">
+                                        ${idx + 1}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-800 text-base">${u.name}</div>
+                                        <div class="text-xs text-slate-500">@${u.username}</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-extrabold text-indigo-600">${u.totalScore} marks</div>
+                                    <div class="text-xs text-slate-500">${u.correctAnswers} correct answers</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        };
+
+        GameState.renderProgress = function() {
+            const u = this.currentUser;
+            const main = document.getElementById('main-view');
+
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col p-4 max-w-2xl mx-auto w-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="GameState.renderMainMenu()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl font-bold shadow-sm border border-slate-200 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Main Menu</span>
+                        </button>
+                        <h2 class="text-2xl font-extrabold text-slate-800 font-title">📊 My Progress</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 flex items-center space-x-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold text-2xl flex items-center justify-center shadow-lg">
+                                ${u.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800">${u.name}</h3>
+                                <p class="text-xs text-slate-500">Username: @${u.username}</p>
+                                <div class="mt-2 flex space-x-2">
+                                    <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">⭐ Total Marks: ${u.totalScore}</span>
+                                    <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold">✅ Correct: ${u.correctAnswers}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base mb-2">Progress by Money Topic</h3>
+                            ${[1, 2, 3, 4, 5, 6].map(tId => `
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold text-slate-700">
+                                        <span>Topic ${tId}: ${TopicNames[tId].substring(0, 35)}...</span>
+                                        <span>${u.topicProgress[tId] || 0}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-indigo-500 to-violet-600 h-full rounded-full" style="width: ${u.topicProgress[tId] || 0}%"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        GameState.renderHowToPlay = function() {
+            const main = document.getElementById('main-view');
+            main.innerHTML = `
+                <div class="flex-1 flex flex-col p-4 max-w-2xl mx-auto w-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="GameState.renderMainMenu()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl font-bold shadow-sm border border-slate-200 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Main Menu</span>
+                        </button>
+                        <h2 class="text-2xl font-extrabold text-slate-800 font-title">❓ How to Play</h2>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-xl border border-indigo-100 space-y-4 text-slate-600 text-sm leading-relaxed">
+                        <div class="flex items-start space-x-3">
+                            <div class="bg-indigo-50 p-2 rounded-xl text-indigo-600 font-bold">1</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Choose a Topic and Level</h4>
+                                <p>There are six Year 6 topics and three difficulty levels.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="bg-emerald-50 p-2 rounded-xl text-emerald-600 font-bold">2</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Answer Questions</h4>
+                                <p>Each session has 20 questions. Every correct answer earns 5 marks. Check the timer if you choose a time limit.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="bg-amber-50 p-2 rounded-xl text-amber-600 font-bold">3</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Earn Marks and Improve Your Ranking</h4>
+                                <p>Earn marks to improve your leaderboard ranking.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.openAccountModal = function() {
+            const u = GameState.currentUser;
+            showModal('Player Account Settings', `
+                <div class="space-y-4">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-xs text-slate-500 font-bold">Current Player:</div>
+                        <div class="font-bold text-slate-800">${u.name} (@${u.username})</div>
+                    </div>
+                    <button onclick="closeModal(); GameState.logout();" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold text-sm transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Log Out</span>
+                    </button>
+                    <button onclick="closeModal(); resetUserProgress();" class="w-full py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl font-bold text-sm transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-rotate-left"></i> <span>Reset My Progress</span>
+                    </button>
+                </div>
+            `, [
+                { text: "Close", onclick: "closeModal()", class: "bg-slate-200 hover:bg-slate-300 text-slate-700" }
+            ]);
+        };
+
+        window.resetUserProgress = function() {
+            GameState.currentUser.totalScore = 0;
+            GameState.currentUser.totalAnswered = 0;
+            GameState.currentUser.correctAnswers = 0;
+            GameState.currentUser.wrongAnswers = 0;
+            GameState.currentUser.topicProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+            GameState.saveUsers();
+            showNotification('Progress has been reset.', 'success');
+            GameState.renderMainMenu();
+        };
+
+        window.onload = function() {
+            GameState.init();
+        };
+    </script>
+</body>
+</html>

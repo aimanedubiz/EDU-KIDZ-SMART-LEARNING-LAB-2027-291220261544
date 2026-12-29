@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids - Edu Kidz Year 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #fae8ff 100%);
+            min-height: 100vh;
+        }
+        .bouncy-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bouncy-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .bouncy-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.15);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .floating {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-700">
+
+    <div id="app" class="flex-1 flex flex-col w-full max-w-6xl mx-auto p-3 sm:p-6 justify-between">
+        
+        <!-- HEADER / TOP NAV -->
+        <header id="main-header" class="hidden flex-wrap items-center justify-between bg-white/80 backdrop-blur-md px-4 py-3 rounded-2xl shadow-sm mb-4 border border-slate-100">
+            <div class="flex items-center space-x-3">
+                <div id="header-avatar" class="w-11 h-11 rounded-2xl bg-indigo-500 flex items-center justify-center text-white text-xl font-bold shadow-inner">
+                    🐱
+                </div>
+                <div>
+                    <h2 id="header-username" class="font-bold text-slate-800 text-sm sm:text-base">Player</h2>
+                    <p class="text-xs text-slate-500">Year 4 • Time</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 sm:space-x-4 mt-2 sm:mt-0">
+                <div class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold flex items-center shadow-xs">
+                    <i class="fa-solid fa-star text-amber-500 mr-1.5 animate-spin"></i>
+                    <span id="header-score">0</span> Marks
+                </div>
+                <button onclick="goToHome()" class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    <i class="fa-solid fa-house mr-1"></i> Home
+                </button>
+                <button onclick="logout()" class="bg-rose-50 text-rose-600 hover:bg-rose-100 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Log Out
+                </button>
+            </div>
+        </header>
+
+        <main id="screen-container" class="flex-1 flex flex-col justify-center items-center w-full relative">
+            <!-- Dynamic screens injected here by JS -->
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="mt-4 text-center text-xs text-slate-400">
+            MATH KIDS – EDU KIDZ YEAR 4 • KSSR Mathematics • 2026
+        </footer>
+    </div>
+
+    <script>
+        // --- Web Audio API Sound Synthesizer ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                const now = audioCtx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                }
+            } catch (e) { console.error("Audio error:", e); }
+        }
+
+        // --- Helper Function for Time String Formatting ---
+        function formatTimeStr(h, m, isSec = false) {
+            if (isSec) {
+                if (h > 0 && m > 0) return `${h} minutes ${m} seconds`;
+                if (h > 0) return `${h} minutes`;
+                return `${m} seconds`;
+            } else {
+                if (h > 0 && m > 0) return `${h} hours ${m} minutes`;
+                if (h > 0) return `${h} hours`;
+                return `${m} minutes`;
+            }
+        }
+
+        function formatClock12(hour, minute) {
+            return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
+        }
+
+        const difficultyLabels = { senang: 'Easy', sederhana: 'Medium', susah: 'Hard' };
+
+        // --- Application State & Curriculum Data ---
+        let appState = {
+            currentScreen: 'auth',
+            currentUser: null,
+            profiles: JSON.parse(schoolStorage.getItem('edu_kidz_profiles')) || [
+                { id: '1', name: 'Amirul', avatar: '👦', score: 120, completedTopics: [], answeredQuestionIds: [], badges: ['master-masa'], history: [] },
+                { id: '2', name: 'Siti Sarah', avatar: '👧', score: 180, completedTopics: [], answeredQuestionIds: [], badges: ['master-masa', 'pakar-12-24'], history: [] }
+            ],
+            selectedTopic: 1,
+            selectedGameMode: 'objektif',
+            selectedDifficulty: 'senang',
+            selectedTimer: 30,
+            currentQuestions: [],
+            currentQuestionIndex: 0,
+            sessionScore: 0,
+            sessionCorrect: 0,
+            sessionWrong: 0,
+            sessionStartTime: null,
+            timerInterval: null,
+            timeLeft: 0
+        };
+
+        const AVATARS = ['👦', '👧', '🤖', '🐱', '🐶', '🦊', '🐼', '🦁', '🚀', '⭐'];
+
+        const TOPICS_DATA = [
+            { id: 1, title: '12-Hour and 24-Hour Time', icon: 'fa-solid fa-clock', desc: 'Read and convert between 12-hour and 24-hour times.' },
+            { id: 2, title: 'Duration', icon: 'fa-solid fa-hourglass-half', desc: 'Find start times, finish times and durations.' },
+            { id: 3, title: 'Estimating Time and Relating Units', icon: 'fa-solid fa-calendar-days', desc: 'Explore units of time and estimate durations.' },
+            { id: 4, title: 'Converting Units of Time', icon: 'fa-solid fa-arrows-rotate', desc: 'Convert between units of time.' },
+            { id: 5, title: 'Adding Time', icon: 'fa-solid fa-plus', desc: 'Add durations and regroup when needed.' },
+            { id: 6, title: 'Subtracting Time', icon: 'fa-solid fa-minus', desc: 'Subtract durations and regroup when needed.' },
+            { id: 7, title: 'Multiplying Time', icon: 'fa-solid fa-xmark', desc: 'Multiply durations by whole numbers.' },
+            { id: 8, title: 'Dividing Time', icon: 'fa-solid fa-divide', desc: 'Divide durations into equal parts.' },
+            { id: 9, title: 'Problem Solving', icon: 'fa-solid fa-puzzle-piece', desc: 'Solve everyday problems involving time and money.' }
+        ];
+
+        // --- Question Bank Generator ---
+        function generateQuestionBank() {
+            const bank = {};
+            TOPICS_DATA.forEach(topic => {
+                bank[topic.id] = { senang: [], sederhana: [], susah: [] };
+                ['senang', 'sederhana', 'susah'].forEach(diff => {
+                    for (let i = 1; i <= 20; i++) {
+                        let qObj = buildQuestion(topic.id, diff, i);
+                        const singular = text => text.replace(/\b1 (hours|minutes|seconds|days|weeks|months|years|centuries|millennia)\b/g, (_, unit) =>
+                            unit === 'centuries' ? '1 century' : unit === 'millennia' ? '1 millennium' : '1 ' + unit.slice(0, -1));
+                        qObj.question = singular(qObj.question);
+                        qObj.explanation = singular(qObj.explanation);
+                        qObj.correct = singular(qObj.correct);
+                        qObj.options = qObj.options.map(singular);
+                        bank[topic.id][diff].push(qObj);
+                    }
+                });
+            });
+            return bank;
+        }
+
+        function buildQuestion(topicId, diff, index) {
+            let id = `T${topicId}-${diff.toUpperCase()}-${index < 10 ? '0' + index : index}`;
+            let modes = ['objektif', 'isikosong', 'padanan', 'dragdrop'];
+            let mode = modes[(index - 1) % modes.length];
+            
+            if (topicId === 1) {
+                if (diff === 'senang') {
+                    if (index <= 10) {
+                        let hours = ((index - 1) % 11) + 1;
+                        let isPM = index % 2 === 0;
+                        let h24 = isPM ? (hours === 12 ? 12 : hours + 12) : (hours === 12 ? 0 : hours);
+                        let h24Str = String(h24).padStart(2, '0') + ":" + (index % 2 === 0 ? "15" : "00");
+                        const ans12 = formatClock12(h24, index % 2 === 0 ? 15 : 0);
+
+                        let wrong1 = `${(hours%12)+1}:00 ${isPM ? 'am' : 'pm'}`;
+                        let wrong2 = `${hours}:45 ${isPM ? 'am' : 'pm'}`;
+                        let wrong3 = `${Math.max(1, hours-1)}:30 ${isPM ? 'pm' : 'am'}`;
+
+                        return {
+                            id, topic: topicId, diff, aras: 'Remembering', mode: 'objektif',
+                            question: `Convert this 24-hour time to the 12-hour format: ${h24Str}.`,
+                            options: [ans12, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5),
+                            correct: ans12,
+                            explanation: `The 12-hour equivalent of ${h24Str} is ${ans12}.`
+                        };
+                    } else {
+                        let hours12 = ((index - 11) % 11) + 1;
+                        let isPM = index % 2 !== 0;
+                        let h24 = isPM ? (hours12 === 12 ? 12 : hours12 + 12) : (hours12 === 12 ? 0 : hours12);
+                        let h24Correct = `${String(h24).padStart(2,'0')}:30`;
+                        return {
+                            id, topic: topicId, diff, aras: 'Remembering', mode: 'isikosong',
+                            question: `Write ${hours12}:30 ${isPM ? 'pm' : 'am'} in the 24-hour format (HH:MM).`,
+                            options: [],
+                            correct: h24Correct,
+                            explanation: `The 24-hour equivalent is ${h24Correct}.`
+                        };
+                    }
+                } else if (diff === 'sederhana') {
+                    let min = (index * 5) % 60;
+                    let h24 = 10 + (index % 12);
+                    let h12Val = h24 > 12 ? h24 - 12 : h24;
+                    const timeOfDay = h24 < 12 ? 'am' : 'pm';
+
+                    return {
+                        id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                        question: `An express bus leaves at ${String(h24).padStart(2,'0')}:${String(min).padStart(2,'0')}. What time is this in the 12-hour format?`,
+                        options: [
+                            `${h12Val}:${String(min).padStart(2,'0')} ${timeOfDay}`,
+                            `${h12Val === 12 ? 1 : h12Val + 1}:${String(min).padStart(2,'0')} ${timeOfDay}`,
+                            `${h12Val}:${String((min+15)%60).padStart(2,'0')} ${timeOfDay}`,
+                            `${h12Val > 1 ? h12Val - 1 : 12}:${String(min).padStart(2,'0')} am`
+                        ].sort(() => Math.random() - 0.5),
+                        correct: `${h12Val}:${String(min).padStart(2,'0')} ${timeOfDay}`,
+                        explanation: `The 12-hour equivalent of ${h24}:${String(min).padStart(2,'0')} is ${h12Val}:${String(min).padStart(2,'0')} ${timeOfDay}.`
+                    };
+                } else {
+                    let flightNo = 200 + index;
+                    let totalMin = index * 5;
+                    let extraH = Math.floor(totalMin / 60);
+                    let m = totalMin % 60;
+                    let h12 = 6 + extraH;
+                    let h24 = 18 + extraH;
+                    return {
+                        id, topic: topicId, diff, aras: 'Applying', mode: 'objektif',
+                        question: `Flight MH${flightNo} departs at ${h12}:${String(m).padStart(2,'0')} pm. What is the departure time in the 24-hour format?`,
+                        options: [
+                            `${h24}:${String(m).padStart(2,'0')}`,
+                            `${h24 === 23 ? 0 : h24 + 1}:${String(m).padStart(2,'0')}`,
+                            `${h24}:${String((m+15)%60).padStart(2,'0')}`,
+                            `${h24 > 0 ? h24 - 1 : 23}:${String(m).padStart(2,'0')}`
+                        ].sort(() => Math.random() - 0.5),
+                        correct: `${h24}:${String(m).padStart(2,'0')}`,
+                        explanation: `Add 12 to the hour: ${h12}:${String(m).padStart(2,'0')} pm becomes ${h24}:${String(m).padStart(2,'0')}.`
+                    };
+                }
+            } else if (topicId === 2) {
+                let startH = 8, startM = 10, durationM = index * 10;
+                let endMTotal = startM + durationM;
+                let endH = startH + Math.floor(endMTotal / 60);
+                let endM = endMTotal % 60;
+                return {
+                    id, topic: topicId, diff, aras: 'Applying', mode: 'objektif',
+                    question: `An activity starts at 8:10 am and finishes at ${endH}:${String(endM).padStart(2,'0')} am. How long does it last?`,
+                    options: [`${durationM} minutes`, `${durationM + 15} minutes`, `${durationM - 10} minutes`, `${durationM + 30} minutes`],
+                    correct: `${durationM} minutes`,
+                    explanation: `The elapsed time from 8:10 am to ${endH}:${String(endM).padStart(2,'0')} am is ${durationM} minutes.`
+                };
+            } else if (topicId === 3) {
+                let subType = index % 5;
+                if (subType === 0) {
+                    let centuries = ((index - 1) % 5) + 1;
+                    let years = centuries * 100;
+                    return {
+                        id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                        question: `How many years are there in ${centuries} centuries?`,
+                        options: [`${years} years`, `${years + 50} years`, `${years / 2} years`, `${years + 100} years`].sort(() => Math.random() - 0.5),
+                        correct: `${years} years`,
+                        explanation: `One century is 100 years. ${centuries} × 100 = ${years} years.`
+                    };
+                } else if (subType === 1) {
+                    let alaf = 1;
+                    let abadVal = alaf * 10;
+                    return {
+                        id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                        question: `How many centuries are there in ${alaf} millennia?`,
+                        options: [`${abadVal} centuries`, `${abadVal + 5} centuries`, `${abadVal * 2} centuries`, `${abadVal - 2} centuries`].sort(() => Math.random() - 0.5),
+                        correct: `${abadVal} centuries`,
+                        explanation: `One millennium is 10 centuries or 1,000 years.`
+                    };
+                } else if (subType === 2) {
+                    let tahunVal = ((index - 1) % 4) + 1;
+                    let bulanVal = tahunVal * 12;
+                    return {
+                        id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                        question: `How many months are there in ${tahunVal} years?`,
+                        options: [`${bulanVal} months`, `${bulanVal + 6} months`, `${bulanVal - 3} months`, `${bulanVal + 12} months`].sort(() => Math.random() - 0.5),
+                        correct: `${bulanVal} months`,
+                        explanation: `One year is 12 months. ${tahunVal} × 12 = ${bulanVal} months.`
+                    };
+                } else if (subType === 3) {
+                    let mingguVal = ((index - 1) % 4) + 2;
+                    let hariVal = mingguVal * 7;
+                    return {
+                        id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                        question: `How many days are there in ${mingguVal} weeks?`,
+                        options: [`${hariVal} days`, `${hariVal + 2} days`, `${hariVal - 1} days`, `${hariVal + 7} days`].sort(() => Math.random() - 0.5),
+                        correct: `${hariVal} days`,
+                        explanation: `One week is 7 days. ${mingguVal} × 7 = ${hariVal} days.`
+                    };
+                } else {
+                    return {
+                        id, topic: topicId, diff, aras: 'Applying', mode: 'objektif',
+                        question: `Which is the most reasonable estimate for the time it takes to bake a cake?`,
+                        options: [`45 minutes`, `45 seconds`, `45 hours`, `45 days`].sort(() => Math.random() - 0.5),
+                        correct: `45 minutes`,
+                        explanation: `About 45 minutes is a reasonable estimate for baking a cake.`
+                    };
+                }
+            } else if (topicId === 4) {
+                let hours = (index % 5) + 1;
+                let minutes = hours * 60;
+                return {
+                    id, topic: topicId, diff, aras: 'Remembering', mode: 'isikosong',
+                    question: `${hours} hours = _____ minutes`,
+                    options: [],
+                    correct: `${minutes}`,
+                    explanation: `One hour is 60 minutes. ${hours} × 60 = ${minutes} minutes.`
+                };
+            } else if (topicId === 5) {
+                let h1 = 1, m1 = 15, h2 = 2, m2 = (index * 5) % 55;
+                let totalM = m1 + m2;
+                let extraH = Math.floor(totalM / 60);
+                let finalM = totalM % 60;
+                let finalH = h1 + h2 + extraH;
+                return {
+                    id, topic: topicId, diff, aras: 'Understanding', mode: 'objektif',
+                    question: `Work out: ${h1} hours ${m1} minutes + ${h2} hours ${m2} minutes.`,
+                    options: [`${finalH} hours ${finalM} minutes`, `${finalH + 1} hours ${finalM} minutes`, `${finalH} hours ${finalM + 10} minutes`, `${finalH - 1} hours ${finalM} minutes`],
+                    correct: `${finalH} hours ${finalM} minutes`,
+                    explanation: `Add the hours and minutes and regroup if needed. The total is ${formatTimeStr(finalH, finalM)}.`
+                };
+            } else if (topicId === 6) {
+                let h1, m1, h2, m2;
+                if (index % 3 === 0) {
+                    h1 = 5 + (index % 4);
+                    m1 = 35 + (index % 20);
+                    h2 = 1 + (index % 3);
+                    m2 = 10 + (index % 15);
+                    if (m1 < m2) { let t = m1; m1 = m2; m2 = t; }
+                } else if (index % 3 === 1) {
+                    h1 = 4 + (index % 3);
+                    m1 = 10 + (index % 15);
+                    h2 = 1 + (index % 2);
+                    m2 = 35 + (index % 20);
+                } else {
+                    h1 = 6 + (index % 3);
+                    m1 = 50;
+                    h2 = 2 + (index % 2);
+                    m2 = 25;
+                }
+
+                let totalMin1 = h1 * 60 + m1;
+                let totalMin2 = h2 * 60 + m2;
+                if (totalMin2 > totalMin1) {
+                    let tempH = h1; h1 = h2 + 3; h2 = tempH;
+                }
+
+                let diffMinTotal = (h1 * 60 + m1) - (h2 * 60 + m2);
+                let resH = Math.floor(diffMinTotal / 60);
+                let resM = diffMinTotal % 60;
+                let correctAns = resM > 0 ? `${resH} hours ${resM} minutes` : `${resH} hours`;
+
+                let wrong1 = `${resH + 1} hours ${resM} minutes`;
+                let wrong2 = `${resH} hours ${resM > 15 ? resM - 15 : resM + 15} minutes`;
+                let wrong3 = `${resH > 0 ? resH - 1 : 0} hours ${resM} minutes`;
+
+                return {
+                    id, topic: topicId, diff, aras: m1 < m2 ? 'Understanding' : 'Remembering', mode: 'objektif',
+                    question: `Work out: ${h1} hours ${m1} minutes − ${h2} hours ${m2} minutes.`,
+                    options: [correctAns, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5),
+                    correct: correctAns,
+                    explanation: m1 < m2 ? `Since ${m1} minutes is less than ${m2} minutes, exchange one hour for 60 minutes. The difference is ${correctAns}.` : `Subtract the hours and minutes separately to get ${correctAns}.`
+                };
+            } else if (topicId === 7) {
+                // --- TOPIC 7: DARAB MASA ---
+                let h, m, s, multiplier, totalMin, resH, resM, ansStr, qText, expl, wrong1, wrong2, wrong3;
+                
+                if (diff === 'senang') {
+                    h = (index % 3) + 1;
+                    m = ((index * 7) % 50) + 5;
+                    multiplier = (index % 3) + 2;
+                    totalMin = (h * 60 + m) * multiplier;
+                    resH = Math.floor(totalMin / 60);
+                    resM = totalMin % 60;
+                    ansStr = formatTimeStr(resH, resM);
+                    qText = `Work out: ${h} hours ${m} minutes × ${multiplier}.`;
+                    expl = `Multiply the hours and minutes by ${multiplier} and regroup. The result is ${ansStr}.`;
+                    wrong1 = `${resH + 1} hours ${resM} minutes`;
+                    wrong2 = `${resH} hours ${resM > 10 ? resM - 10 : resM + 15} minutes`;
+                    wrong3 = `${resH > 0 ? resH - 1 : resH + 2} hours ${resM} minutes`;
+                } else if (diff === 'sederhana') {
+                    let isSec = index % 2 === 0;
+                    if (isSec) {
+                        m = (index % 4) + 1;
+                        s = ((index * 9) % 45) + 5;
+                        multiplier = (index % 4) + 3;
+                        let totalSec = (m * 60 + s) * multiplier;
+                        let resMin = Math.floor(totalSec / 60);
+                        let resSec = totalSec % 60;
+                        ansStr = formatTimeStr(resMin, resSec, true);
+                        qText = `Work out: ${m} minutes ${s} seconds × ${multiplier}.`;
+                        expl = `Multiply the minutes and seconds by ${multiplier} and regroup to get ${ansStr}.`;
+                        wrong1 = `${resMin + 1} minutes ${resSec} seconds`;
+                        wrong2 = `${resMin} minutes ${resSec > 15 ? resSec - 15 : resSec + 15} seconds`;
+                        wrong3 = `${resMin > 0 ? resMin - 1 : resMin + 2} minutes ${resSec} seconds`;
+                    } else {
+                        h = (index % 4) + 2;
+                        m = ((index * 11) % 40) + 10;
+                        multiplier = (index % 3) + 3;
+                        totalMin = (h * 60 + m) * multiplier;
+                        resH = Math.floor(totalMin / 60);
+                        resM = totalMin % 60;
+                        ansStr = formatTimeStr(resH, resM);
+                        qText = `Multiply: ${h} hours ${m} minutes × ${multiplier}.`;
+                        expl = `Multiply the duration by ${multiplier} to get ${ansStr}.`;
+                        wrong1 = `${resH + 1} hours ${resM} minutes`;
+                        wrong2 = `${resH} hours ${resM > 20 ? resM - 20 : resM + 20} minutes`;
+                        wrong3 = `${resH > 0 ? resH - 1 : resH + 2} hours ${resM} minutes`;
+                    }
+                } else {
+                    let activityName = ['robotics', 'art', 'football training', 'maths revision', 'transport training', 'science', 'aerobics'][index % 7];
+                    h = (index % 3) + 1;
+                    m = ((index * 13) % 45) + 5;
+                    multiplier = (index % 4) + 6;
+                    totalMin = (h * 60 + m) * multiplier;
+                    resH = Math.floor(totalMin / 60);
+                    resM = totalMin % 60;
+                    ansStr = formatTimeStr(resH, resM);
+                    qText = `Each ${activityName} session lasts ${h} hours ${m} minutes. How long do ${multiplier} sessions take in total?`;
+                    expl = `Multiply the time for one session by ${multiplier}. The total is ${ansStr}.`;
+                    wrong1 = `${resH + 1} hours ${resM} minutes`;
+                    wrong2 = `${resH} hours ${resM > 15 ? resM - 15 : resM + 15} minutes`;
+                    wrong3 = `${resH > 0 ? resH - 1 : resH + 2} hours ${resM} minutes`;
+                }
+
+                return {
+                    id, topic: topicId, diff, aras: diff === 'senang' ? 'Remembering' : (diff === 'sederhana' ? 'Understanding' : 'Applying'), mode: 'objektif',
+                    question: qText,
+                    options: [ansStr, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5),
+                    correct: ansStr,
+                    explanation: expl
+                };
+            } else if (topicId === 8) {
+                // --- REFINED TOPIC 8: BAHAGI MASA (Diverse, non-repeating questions across all 20 indices) ---
+                let h, m, s, divisor, totalMin, resH, resM, ansStr, qText, expl, wrong1, wrong2, wrong3;
+
+                if (diff === 'senang') {
+                    // Senang: Clean hours & minutes division by 2 or 3
+                    let hoursInput = (index % 3) + 2; // 2, 3, 4
+                    let minInput = ((index * 10) % 50); // 0, 10, 20...
+                    divisor = (index % 2 === 0) ? 2 : 3;
+                    
+                    let totalMInput = hoursInput * 60 + minInput;
+                    totalMInput = Math.ceil(totalMInput / divisor) * divisor; // ensure clean division
+                    let resTotalM = Math.floor(totalMInput / divisor);
+                    resH = Math.floor(resTotalM / 60);
+                    resM = resTotalM % 60;
+                    let origH = Math.floor(totalMInput / 60);
+                    let origM = totalMInput % 60;
+                    
+                    ansStr = formatTimeStr(resH, resM);
+                    qText = `Work out: ${formatTimeStr(origH, origM)} ÷ ${divisor}.`;
+                    expl = `Divide ${formatTimeStr(origH, origM)} by ${divisor} to get ${ansStr}.`;
+                    
+                    wrong1 = `${resH + 1} hours ${resM} minutes`;
+                    wrong2 = `${resH} hours ${resM > 10 ? resM - 10 : resM + 15} minutes`;
+                    wrong3 = `${resH > 0 ? resH - 1 : resH + 2} hours ${resM} minutes`;
+                } else if (diff === 'sederhana') {
+                    // Sederhana: Minutes and seconds division with remainder conversion
+                    let minInput = (index % 4) + 2; // 2 to 5 minutes
+                    let secInput = ((index * 7) % 45) + 10;
+                    divisor = (index % 3) + 2; // 2, 3, 4
+                    
+                    let totalSec = minInput * 60 + secInput;
+                    totalSec = Math.ceil(totalSec / divisor) * divisor;
+                    let resTotalSec = Math.floor(totalSec / divisor);
+                    let resMin = Math.floor(resTotalSec / 60);
+                    let resSec = resTotalSec % 60;
+                    let origMin = Math.floor(totalSec / 60);
+                    let origSec = totalSec % 60;
+                    
+                    ansStr = formatTimeStr(resMin, resSec, true);
+                    qText = `Work out: ${formatTimeStr(origMin, origSec, true)} ÷ ${divisor}.`;
+                    expl = `Divide ${formatTimeStr(origMin, origSec, true)} by ${divisor} to get ${ansStr}.`;
+                    
+                    wrong1 = `${resMin + 1} minutes ${resSec} seconds`;
+                    wrong2 = `${resMin} minutes ${resSec > 15 ? resSec - 15 : resSec + 15} seconds`;
+                    wrong3 = `${resMin > 0 ? resMin - 1 : resMin + 2} minutes ${resSec} seconds`;
+                } else {
+                    // Susah: Word problems / Situasi harian division
+                    let scenario = ['mentoring', 'science project', 'sports day', 'skills training', 'group revision', 'design workshop'][index % 6];
+                    let totalH = (index % 3) + 2; // 2, 3, 4 hours
+                    let totalM = ((index * 11) % 40) + 10;
+                    divisor = (index % 3) + 2; // 2, 3, 4 equal sessions
+                    
+                    let totalMins = totalH * 60 + totalM;
+                    totalMins = Math.ceil(totalMins / divisor) * divisor;
+                    let resTotalMins = Math.floor(totalMins / divisor);
+                    resH = Math.floor(resTotalMins / 60);
+                    resM = resTotalMins % 60;
+                    let origH = Math.floor(totalMins / 60);
+                    let origM = totalMins % 60;
+                    
+                    ansStr = formatTimeStr(resH, resM);
+                    qText = `A total of ${formatTimeStr(origH, origM)} is shared equally across ${divisor} ${scenario} sessions. How long is each session?`;
+                    expl = `Divide the total time by ${divisor}. Each session lasts ${ansStr}.`;
+                    
+                    wrong1 = `${resH + 1} hours ${resM} minutes`;
+                    wrong2 = `${resH} hours ${resM > 15 ? resM - 15 : resM + 15} minutes`;
+                    wrong3 = `${resH > 0 ? resH - 1 : resH + 2} hours ${resM} minutes`;
+                }
+
+                return {
+                    id, topic: topicId, diff, aras: diff === 'senang' ? 'Remembering' : (diff === 'sederhana' ? 'Understanding' : 'Applying'), mode: 'objektif',
+                    question: qText,
+                    options: [ansStr, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5),
+                    correct: ansStr,
+                    explanation: expl
+                };
+            } else {
+                // --- REFINED TOPIC 9: PENYELESAIAN MASALAH (Diverse & Non-repeating) ---
+                let qText, correctAns, expl, wrong1, wrong2, wrong3;
+                let subType = index % 5;
+                
+                if (subType === 0) {
+                    let startH = 8 + (index % 3);
+                    let startM = (index * 10) % 50;
+                    let durationM = 45 + (index * 5);
+                    let totalM = startM + durationM;
+                    let endH = startH + Math.floor(totalM / 60);
+                    let endM = totalM % 60;
+                    correctAns = formatClock12(endH, endM);
+                    qText = `A class revision session starts at ${formatClock12(startH, startM)} and lasts ${durationM} minutes. What time does it finish?`;
+                    expl = `Add ${durationM} minutes to the start time to get ${correctAns}.`;
+                    wrong1 = formatClock12(endH + 1, endM);
+                    wrong2 = formatClock12(endH, (endM + 15) % 60);
+                    wrong3 = formatClock12(endH - 1, endM);
+                } else if (subType === 1) {
+                    let hours = 1 + (index % 3);
+                    let mins = 15 + ((index * 5) % 35);
+                    let multiplier = 2 + (index % 3);
+                    let totalMins = (hours * 60 + mins) * multiplier;
+                    let resH = Math.floor(totalMins / 60);
+                    let resM = totalMins % 60;
+                    correctAns = formatTimeStr(resH, resM);
+                    qText = `Each football training session lasts ${formatTimeStr(hours, mins)}. How long do ${multiplier} sessions take altogether?`;
+                    expl = `Multiply the time for one session by ${multiplier}. The total is ${correctAns}.`;
+                    wrong1 = formatTimeStr(resH + 1, resM);
+                    wrong2 = formatTimeStr(resH, resM > 15 ? resM - 15 : resM + 15);
+                    wrong3 = formatTimeStr(resH > 0 ? resH - 1 : resH + 2, resM);
+                } else if (subType === 2) {
+                    let totalH = 2 + (index % 2);
+                    let totalM = 30 + ((index * 10) % 25);
+                    let divisor = 2 + (index % 2);
+                    let totalMins = totalH * 60 + totalM;
+                    totalMins = Math.ceil(totalMins / divisor) * divisor;
+                    let resTotalM = Math.floor(totalMins / divisor);
+                    let resH = Math.floor(resTotalM / 60);
+                    let resM = resTotalM % 60;
+                    let origH = Math.floor(totalMins / 60);
+                    let origM = totalMins % 60;
+                    correctAns = formatTimeStr(resH, resM);
+                    qText = `A total of ${formatTimeStr(origH, origM)} is shared equally across ${divisor} design workshops. How long is each workshop?`;
+                    expl = `Divide the total duration by ${divisor}. Each workshop lasts ${correctAns}.`;
+                    wrong1 = formatTimeStr(resH + 1, resM);
+                    wrong2 = formatTimeStr(resH, resM > 10 ? resM - 10 : resM + 15);
+                    wrong3 = formatTimeStr(resH > 0 ? resH - 1 : resH + 2, resM);
+                } else if (subType === 3) {
+                    let price1 = 30 + (index * 5);
+                    let price2 = 15 + (index * 2);
+                    let totalRM = price1 + price2;
+                    let duration = 30 + (index * 10);
+                    qText = `Mum buys a maths reference book for RM${price1}.00 and stationery for RM${price2}.00. Her visit to the shop takes ${duration} minutes. How much does she spend altogether?`;
+                    correctAns = `RM${totalRM}.00`;
+                    expl = `Add RM${price1}.00 and RM${price2}.00 to get RM${totalRM}.00.`;
+                    wrong1 = `RM${totalRM + 10}.00`;
+                    wrong2 = `RM${Math.max(10, totalRM - 10)}.00`;
+                    wrong3 = `RM${totalRM + 20}.00`;
+                } else {
+                    let h1 = 1 + (index % 2);
+                    let m1 = 20 + (index % 20);
+                    let h2 = 1 + ((index + 1) % 2);
+                    let m2 = 30 + ((index * 3) % 25);
+                    let totalM = m1 + m2;
+                    let extraH = Math.floor(totalM / 60);
+                    let finalM = totalM % 60;
+                    let finalH = h1 + h2 + extraH;
+                    correctAns = formatTimeStr(finalH, finalM);
+                    qText = `Amirul spends ${formatTimeStr(h1, m1)} revising and ${formatTimeStr(h2, m2)} doing homework. How much time does he spend altogether?`;
+                    expl = `Add the time spent revising and doing homework to get ${correctAns}.`;
+                    wrong1 = formatTimeStr(finalH + 1, finalM);
+                    wrong2 = formatTimeStr(finalH, finalM > 15 ? finalM - 15 : finalM + 15);
+                    wrong3 = formatTimeStr(finalH > 0 ? finalH - 1 : finalH + 2, finalM);
+                }
+
+                return {
+                    id, topic: topicId, diff, aras: 'Applying', mode: 'objektif',
+                    question: qText,
+                    options: [correctAns, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5),
+                    correct: correctAns,
+                    explanation: expl
+                };
+            }
+        }
+
+        const QUESTION_BANK = generateQuestionBank();
+
+        // --- Navigation & Screen Controller ---
+        function setScreen(screenName) {
+            appState.currentScreen = screenName;
+            playSound('click');
+            render();
+        }
+
+        function goToHome() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            setScreen('home');
+        }
+
+        function render() {
+            const container = document.getElementById('screen-container');
+            const header = document.getElementById('main-header');
+            
+            if (appState.currentScreen === 'auth' || !appState.currentUser) {
+                header.classList.add('hidden');
+                container.innerHTML = renderAuthScreen();
+            } else {
+                header.classList.remove('hidden');
+                document.getElementById('header-avatar').innerText = appState.currentUser.avatar;
+                document.getElementById('header-username').innerText = appState.currentUser.name;
+                document.getElementById('header-score').innerText = appState.currentUser.score;
+
+                switch (appState.currentScreen) {
+                    case 'home': container.innerHTML = renderHomeScreen(); break;
+                    case 'topics': container.innerHTML = renderTopicsScreen(); break;
+                    case 'gamemode': container.innerHTML = renderGameModeScreen(); break;
+                    case 'difficulty': container.innerHTML = renderDifficultyScreen(); break;
+                    case 'timer': container.innerHTML = renderTimerScreen(); break;
+                    case 'game': container.innerHTML = renderGameScreen(); setupGameHandlers(); break;
+                    case 'result': container.innerHTML = renderResultScreen(); break;
+                    case 'progress': container.innerHTML = renderProgressScreen(); break;
+                    case 'leaderboard': container.innerHTML = renderLeaderboardScreen(); break;
+                    case 'account': container.innerHTML = renderAccountScreen(); break;
+                    case 'settings': container.innerHTML = renderSettingsScreen(); break;
+                    default: container.innerHTML = renderHomeScreen();
+                }
+            }
+        }
+
+        // --- Auth Screen ---
+        function renderAuthScreen() {
+            return `
+            <div class="game-card w-full max-w-md p-8 rounded-3xl text-center mx-auto my-auto floating">
+                <div class="w-20 h-20 bg-gradient-to-tr from-indigo-500 to-pink-500 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg mb-6 text-white">
+                    ⏰
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-1">MATH KIDS</h1>
+                <p class="text-indigo-600 font-bold mb-6 text-sm sm:text-base">EDU KIDZ YEAR 4 • TIME</p>
+                
+                <div class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wider">Choose an Avatar</label>
+                        <div id="avatar-selector" class="flex justify-center gap-2 overflow-x-auto py-2">
+                            ${AVATARS.map((av, idx) => `
+                                <button onclick="selectAvatar('${av}')" class="avatar-opt w-10 h-10 rounded-xl bg-slate-100 hover:bg-indigo-100 flex items-center justify-center text-xl transition border-2 ${idx === 0 ? 'border-indigo-500 bg-indigo-50 scale-110' : 'border-transparent'}">
+                                    ${av}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1 uppercase tracking-wider">Pupil Username</label>
+                        <input type="text" id="username-input" placeholder="e.g. Amirul Hakim" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-sm">
+                    </div>
+
+                    <button onclick="handleLogin()" class="bouncy-btn w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-3.5 rounded-2xl font-bold shadow-lg shadow-indigo-500/30 text-base mt-2">
+                        <i class="fa-solid fa-play mr-2"></i> Log In and Play
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        let selectedAvatarSymbol = '👦';
+        function selectAvatar(av) {
+            selectedAvatarSymbol = av;
+            document.querySelectorAll('#avatar-selector button').forEach(b => {
+                b.classList.remove('border-indigo-500', 'bg-indigo-50', 'scale-110');
+                if (b.innerText.trim() === av) {
+                    b.classList.add('border-indigo-500', 'bg-indigo-50', 'scale-110');
+                }
+            });
+            playSound('click');
+        }
+
+        function handleLogin() {
+            const nameInput = document.getElementById('username-input');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+                showModalMessage('Enter your name to continue.');
+                return;
+            }
+            let existing = appState.profiles.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if (!existing) {
+                existing = {
+                    id: Date.now().toString(),
+                    name: name,
+                    avatar: selectedAvatarSymbol,
+                    score: 0,
+                    completedTopics: [],
+                    answeredQuestionIds: [],
+                    badges: ['master-masa'],
+                    history: []
+                };
+                appState.profiles.push(existing);
+                schoolStorage.setItem('edu_kidz_profiles', JSON.stringify(appState.profiles));
+            } else {
+                if (!existing.answeredQuestionIds) existing.answeredQuestionIds = [];
+            }
+            appState.currentUser = existing;
+            setScreen('home');
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            setScreen('auth');
+        }
+
+        // --- Home Screen ---
+        function renderHomeScreen() {
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <span class="bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wide">Malaysian Primary School Standard Curriculum (KSSR)</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-800 mt-2">MATH KIDS – EDU KIDZ</h1>
+                    <p class="text-slate-500 font-semibold text-sm sm:text-base">Year 4 Mathematics • Time</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                    <button onclick="setScreen('topics')" class="bouncy-btn bg-gradient-to-br from-indigo-500 to-blue-600 text-white p-5 rounded-2xl text-left shadow-lg shadow-blue-500/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-play text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">Play Now</div>
+                            <div class="text-xs text-blue-100">Choose a topic and answer questions</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setScreen('topics')" class="bouncy-btn bg-gradient-to-br from-violet-500 to-purple-600 text-white p-5 rounded-2xl text-left shadow-lg shadow-purple-500/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-book-open text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">Choose a Topic</div>
+                            <div class="text-xs text-purple-100">9 Topics</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setScreen('leaderboard')" class="bouncy-btn bg-gradient-to-br from-amber-500 to-orange-600 text-white p-5 rounded-2xl text-left shadow-lg shadow-amber-500/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-trophy text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">Leaderboard</div>
+                            <div class="text-xs text-amber-100">High scores</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setScreen('progress')" class="bouncy-btn bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl text-left shadow-lg shadow-emerald-500/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-chart-line text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">My Progress</div>
+                            <div class="text-xs text-emerald-100">Achievements and statistics</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setScreen('account')" class="bouncy-btn bg-gradient-to-br from-pink-500 to-rose-600 text-white p-5 rounded-2xl text-left shadow-lg shadow-pink-500/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-user-gear text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">Account</div>
+                            <div class="text-xs text-pink-100">View or switch player profiles</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setScreen('settings')" class="bouncy-btn bg-gradient-to-br from-slate-600 to-slate-800 text-white p-5 rounded-2xl text-left shadow-lg shadow-slate-600/25 flex flex-col justify-between">
+                        <i class="fa-solid fa-gear text-2xl mb-3"></i>
+                        <div>
+                            <div class="font-bold text-lg">Settings</div>
+                            <div class="text-xs text-slate-300">Audio and game information</div>
+                        </div>
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- Topics Screen ---
+        function renderTopicsScreen() {
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="setScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Back
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">Choose a Topic</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto custom-scrollbar pr-2">
+                    ${TOPICS_DATA.map(t => {
+                        const isCompleted = appState.currentUser.completedTopics.includes(t.id);
+                        return `
+                        <div onclick="selectTopic(${t.id})" class="bouncy-btn bg-white border-2 border-slate-100 hover:border-indigo-500 p-5 rounded-2xl cursor-pointer flex flex-col justify-between shadow-sm relative overflow-hidden group">
+                            ${isCompleted ? '<span class="absolute top-3 right-3 bg-emerald-100 text-emerald-700 text-xs px-2.5 py-1 rounded-full font-bold"><i class="fa-solid fa-check mr-1"></i> Completed</span>' : ''}
+                            <div>
+                                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                    <i class="${t.icon}"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base mb-1">Topic ${t.id}:${t.title}</h3>
+                                <p class="text-slate-500 text-xs">${t.desc}</p>
+                            </div>
+                            <div class="mt-4 text-xs font-bold text-indigo-600 flex items-center">
+                                Choose a Topic <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        }
+
+        function selectTopic(id) {
+            appState.selectedTopic = id;
+            setScreen('gamemode');
+        }
+
+        // --- Game Mode & Difficulty ---
+        function renderGameModeScreen() {
+            const modes = [
+                { id: 'objektif', title: '🎯 Multiple Choice', desc: 'Choose the correct answer from four options.' },
+                { id: 'padanan', title: '🧩 Matching', desc: 'Match the question to the correct answer.' },
+                { id: 'dragdrop', title: '🖱 Drag and Drop', desc: 'Drag an answer to the answer box or select it.' },
+                { id: 'isikosong', title: '✏ Fill in the Blank', desc: 'Type your answer using the requested format.' },
+                { id: 'campuran', title: '🔀 Mixed Modes', desc: 'Play a mix of question formats.' }
+            ];
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="setScreen('topics')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Back
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">Choose a Game Mode</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${modes.map(m => `
+                        <div onclick="selectGameMode('${m.id}')" class="bouncy-btn bg-white border-2 border-slate-100 hover:border-violet-500 p-5 rounded-2xl cursor-pointer flex flex-col justify-between shadow-sm group">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg mb-2">${m.title}</h3>
+                                <p class="text-slate-500 text-xs">${m.desc}</p>
+                            </div>
+                            <div class="mt-4 text-xs font-bold text-violet-600 flex items-center">
+                                Choose This Mode <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function selectGameMode(mode) {
+            appState.selectedGameMode = mode;
+            setScreen('difficulty');
+        }
+
+        function renderDifficultyScreen() {
+            const difficulties = [
+                { id: 'senang', title: '🟢 Easy', aras: 'Level: Remembering', desc: 'Practise with basic numbers and one-step questions.' },
+                { id: 'sederhana', title: '🟡 Medium', aras: 'Level: Understanding', desc: 'Interpret information and work through two steps.' },
+                { id: 'susah', title: '🔴 Hard', aras: 'Level: Applying', desc: 'Solve everyday problems involving several steps.' }
+            ];
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="setScreen('gamemode')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Back
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">Choose a Difficulty Level</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    ${difficulties.map(d => `
+                        <div onclick="selectDifficulty('${d.id}')" class="bouncy-btn bg-white border-2 border-slate-100 hover:border-indigo-500 p-6 rounded-2xl cursor-pointer flex flex-col justify-between shadow-sm text-center">
+                            <div>
+                                <span class="bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded-full font-bold">${d.aras}</span>
+                                <h3 class="font-bold text-slate-800 text-xl mt-3 mb-2">${d.title}</h3>
+                                <p class="text-slate-500 text-xs">${d.desc}</p>
+                            </div>
+                            <button class="mt-6 w-full bg-indigo-50 text-indigo-600 py-2 rounded-xl text-xs font-bold">Choose a Level</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function selectDifficulty(diff) {
+            appState.selectedDifficulty = diff;
+            setScreen('timer');
+        }
+
+        function renderTimerScreen() {
+            const timers = [
+                { seconds: 30, title: '⏱ 30 Seconds', desc: 'Answer each question within 30 seconds.' },
+                { seconds: 60, title: '⏱ 1 Minute', desc: 'Take up to one minute per question.' },
+                { seconds: 0, title: '♾ No Time Limit', desc: 'Practise at your own pace.' }
+            ];
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto text-center">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="setScreen('difficulty')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Back
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">Choose a Time Limit</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    ${timers.map(t => `
+                        <div onclick="startGameSession(${t.seconds})" class="bouncy-btn bg-white border-2 border-slate-100 hover:border-emerald-500 p-6 rounded-2xl cursor-pointer flex flex-col justify-between shadow-sm">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg mb-2">${t.title}</h3>
+                                <p class="text-slate-500 text-xs">${t.desc}</p>
+                            </div>
+                            <button class="mt-6 w-full bg-emerald-50 text-emerald-600 py-2.5 rounded-xl text-xs font-bold">Start Quiz 🚀</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        // --- Game Play Session ---
+        function startGameSession(timerSeconds) {
+            appState.selectedTimer = timerSeconds;
+            const fullBank = QUESTION_BANK[appState.selectedTopic][appState.selectedDifficulty];
+            
+            if (!appState.currentUser.answeredQuestionIds) {
+                appState.currentUser.answeredQuestionIds = [];
+            }
+
+            let unasked = fullBank.filter(q => !appState.currentUser.answeredQuestionIds.includes(q.id));
+            
+            if (unasked.length < 5) {
+                const prefix = `T${appState.selectedTopic}-${appState.selectedDifficulty.toUpperCase()}`;
+                appState.currentUser.answeredQuestionIds = appState.currentUser.answeredQuestionIds.filter(id => !id.startsWith(prefix));
+                unasked = fullBank.filter(q => !appState.currentUser.answeredQuestionIds.includes(q.id));
+            }
+
+            const shuffledUnasked = [...unasked].sort(() => Math.random() - 0.5);
+            let selected = shuffledUnasked.slice(0, 20);
+
+            if (selected.length < 20) {
+                const remainingNeeded = 20 - selected.length;
+                const otherPool = fullBank.filter(q => !selected.some(s => s.id === q.id));
+                const shuffledOther = [...otherPool].sort(() => Math.random() - 0.5).slice(0, remainingNeeded);
+                selected = [...selected, ...shuffledOther];
+            }
+
+            appState.currentQuestions = selected.sort(() => Math.random() - 0.5);
+            appState.currentQuestionIndex = 0;
+            appState.sessionScore = 0;
+            appState.sessionCorrect = 0;
+            appState.sessionWrong = 0;
+            appState.sessionStartTime = Date.now();
+            
+            setScreen('game');
+        }
+
+        function renderGameScreen() {
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            const topicInfo = TOPICS_DATA.find(t => t.id === appState.selectedTopic);
+            
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto relative">
+                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">${topicInfo.title}</span>
+                        <div class="text-xs text-slate-400 font-semibold">Difficulty: <span class="capitalize text-slate-700">${difficultyLabels[appState.selectedDifficulty]}</span> • Level: ${q.aras}</div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div id="game-timer-display" class="bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold text-xs ${appState.selectedTimer > 0 ? '' : 'hidden'}">
+                            <i class="fa-solid fa-stopwatch mr-1"></i> <span id="timer-val">${appState.timeLeft}</span>s
+                        </div>
+                        <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-xs">
+                            Marks: <span id="live-session-score">${appState.sessionScore}</span> / 100
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="text-xs font-bold text-slate-400 mb-1">QUESTION ${appState.currentQuestionIndex + 1} / ${appState.currentQuestions.length} (ID: ${q.id})</div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">${q.question}</h3>
+                </div>
+
+                <div id="question-interactive-area" class="mb-8">
+                    ${renderQuestionInputArea(q)}
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="goToHome()" class="text-slate-400 hover:text-slate-600 text-xs font-bold">
+                        <i class="fa-solid fa-house mr-1"></i> Home
+                    </button>
+                    <button id="submit-ans-btn" onclick="checkAnswer()" class="bouncy-btn bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-md shadow-indigo-500/25">
+                        Submit Answer <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderQuestionInputArea(q) {
+            if (appState.selectedGameMode === 'isikosong' || q.mode === 'isikosong') {
+                return `
+                <div class="space-y-4">
+                    <input type="text" id="user-input-answer" placeholder="Type your answer here…" class="w-full px-5 py-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-bold text-lg text-slate-700">
+                    <p class="text-xs text-slate-400"><i class="fa-solid fa-circle-info mr-1"></i> Use the answer format shown in the question.</p>
+                </div>`;
+            } else {
+                const mode = appState.selectedGameMode === 'campuran' ? q.mode : appState.selectedGameMode;
+                const drag = mode === 'dragdrop';
+                return `
+                ${drag ? '<div ondragover="event.preventDefault()" ondrop="dropTimeAnswer(event)" class="mb-3 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50 p-3 text-center text-sm font-semibold" id="time-drop-zone">Drag an answer here or select it below</div>' : ''}
+                ${mode === 'padanan' ? '<p class="mb-3 text-sm font-semibold">Match the question to the correct answer.</p>' : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="options-container">
+                    ${q.options.map((opt, idx) => `
+                        <button ${drag ? `draggable="true" ondragstart="event.dataTransfer.setData('text/plain', this.dataset.value)"` : ''} data-value="${opt}" onclick="selectOption(this.dataset.value)" class="option-btn text-left p-4 rounded-2xl border-2 border-slate-100 hover:border-indigo-500 hover:bg-indigo-50/50 font-semibold text-slate-700 transition flex items-center justify-between group">
+                            <span><span class="inline-block w-7 h-7 rounded-xl bg-slate-100 text-slate-600 font-bold text-center leading-7 mr-3 group-hover:bg-indigo-600 group-hover:text-white transition">${String.fromCharCode(65 + idx)}</span>${opt}</span>
+                            <div class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></div>
+                        </button>
+                    `).join('')}
+                </div>`;
+            }
+        }
+
+        let selectedUserChoice = null;
+        function dropTimeAnswer(event) {
+            event.preventDefault();
+            const answer = event.dataTransfer.getData('text/plain');
+            const question = appState.currentQuestions[appState.currentQuestionIndex];
+            if (question.options.includes(answer)) selectOption(answer);
+        }
+
+        function selectOption(opt) {
+            selectedUserChoice = opt;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'bg-indigo-50');
+                if (btn.dataset.value === opt) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50');
+                }
+            });
+            const dropZone = document.getElementById('time-drop-zone');
+            if (dropZone) dropZone.textContent = opt;
+            playSound('click');
+        }
+
+        function setupGameHandlers() {
+            if (appState.selectedTimer > 0) {
+                appState.timeLeft = appState.selectedTimer;
+                if (appState.timerInterval) clearInterval(appState.timerInterval);
+                appState.timerInterval = setInterval(() => {
+                    appState.timeLeft--;
+                    const tEl = document.getElementById('timer-val');
+                    if (tEl) tEl.innerText = appState.timeLeft;
+                    if (appState.timeLeft <= 0) {
+                        clearInterval(appState.timerInterval);
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+        }
+
+        function handleTimeOut() {
+            if (document.getElementById('feedback-modal')) return;
+            playSound('wrong');
+            appState.sessionWrong++;
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            markQuestionAsAnswered(q.id);
+            showFeedbackModal(false, "Time’s Up!", q.correct, q.explanation);
+        }
+
+        function checkAnswer() {
+            if (document.getElementById('feedback-modal')) return;
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            let userAns = null;
+
+            if (q.mode === 'isikosong' || appState.selectedGameMode === 'isikosong') {
+                const inp = document.getElementById('user-input-answer');
+                userAns = inp ? inp.value.trim() : '';
+            } else {
+                userAns = selectedUserChoice;
+            }
+
+            if (!userAns) {
+                showModalMessage('Choose or enter an answer first.');
+                return;
+            }
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+            const normalise = value => {
+                const text = value.toLowerCase().trim().replace(/\s+/g, ' ');
+                if (/^\d{2}:\d{2}$/.test(q.correct)) {
+                    return text.replace(/^(?:jam|hours)\s+/, '').replace(/:/, '');
+                }
+                if (/^\d+$/.test(q.correct)) return text.replace(/\s+minutes?$/, '');
+                return text;
+            };
+            const isCorrect = normalise(userAns) === normalise(q.correct);
+            markQuestionAsAnswered(q.id);
+
+            if (isCorrect) {
+                playSound('correct');
+                appState.sessionCorrect++;
+                appState.sessionScore += 5;
+                showFeedbackModal(true, "Correct!", q.correct, q.explanation);
+            } else {
+                playSound('wrong');
+                appState.sessionWrong++;
+                showFeedbackModal(false, "Incorrect", q.correct, q.explanation);
+            }
+        }
+
+        function markQuestionAsAnswered(qid) {
+            if (!appState.currentUser.answeredQuestionIds.includes(qid)) {
+                appState.currentUser.answeredQuestionIds.push(qid);
+                const idx = appState.profiles.findIndex(p => p.id === appState.currentUser.id);
+                if (idx !== -1) {
+                    appState.profiles[idx] = appState.currentUser;
+                    schoolStorage.setItem('edu_kidz_profiles', JSON.stringify(appState.profiles));
+                }
+            }
+        }
+
+        function showFeedbackModal(isCorrect, title, correctAns, explanation) {
+            const existingModal = document.getElementById('feedback-modal');
+            if (existingModal) existingModal.remove();
+
+            const modalHTML = `
+            <div id="feedback-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div class="game-card bg-white p-6 sm:p-8 rounded-3xl w-full max-w-md text-center">
+                    <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl mb-4 ${isCorrect ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}">
+                        ${isCorrect ? '🎉' : '❌'}
+                    </div>
+                    <h3 class="text-2xl font-extrabold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'} mb-2">${title}</h3>
+                    ${!isCorrect ? `<p class="text-slate-600 text-sm font-semibold mb-1">Correct answer: <span class="text-indigo-600 font-bold">${correctAns}</span></p>` : ''}
+                    <p class="text-slate-500 text-xs mb-6 bg-slate-50 p-3 rounded-xl border border-slate-100">${explanation}</p>
+                    
+                    <button onclick="nextQuestion()" class="bouncy-btn w-full bg-indigo-600 text-white py-3 rounded-2xl font-bold text-sm shadow-lg shadow-indigo-500/25">
+                        Next Question <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            selectedUserChoice = null;
+        }
+
+        function nextQuestion() {
+            const modal = document.getElementById('feedback-modal');
+            if (modal) modal.remove();
+
+            appState.currentQuestionIndex++;
+            if (appState.currentQuestionIndex < appState.currentQuestions.length) {
+                setScreen('game');
+            } else {
+                finishGameSession();
+            }
+        }
+
+        function finishGameSession() {
+            if (!appState.currentUser.completedTopics.includes(appState.selectedTopic)) {
+                appState.currentUser.completedTopics.push(appState.selectedTopic);
+            }
+            appState.currentUser.score += appState.sessionScore;
+            
+            const idx = appState.profiles.findIndex(p => p.id === appState.currentUser.id);
+            if (idx !== -1) {
+                appState.profiles[idx] = appState.currentUser;
+                schoolStorage.setItem('edu_kidz_profiles', JSON.stringify(appState.profiles));
+            }
+
+            setScreen('result');
+        }
+
+        // --- Result, Progress, Leaderboard, Account, Settings Screens ---
+        function renderResultScreen() {
+            const timeTakenSec = Math.floor((Date.now() - appState.sessionStartTime) / 1000);
+            const minutes = String(Math.floor(timeTakenSec / 60)).padStart(2, '0');
+            const seconds = String(timeTakenSec % 60).padStart(2, '0');
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-md mx-auto text-center">
+                <div class="w-20 h-20 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-lg mb-6 text-white">
+                    🏆
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-1">WELL DONE!</h2>
+                <p class="text-indigo-600 font-bold mb-6 text-sm">Quiz Complete</p>
+
+                <div class="bg-slate-50 p-4 rounded-2xl space-y-3 mb-6 text-left border border-slate-100">
+                    <div class="flex justify-between font-semibold text-sm">
+                        <span class="text-slate-500">Total Marks:</span>
+                        <span class="text-indigo-600 font-extrabold">${appState.sessionScore} / 100</span>
+                    </div>
+                    <div class="flex justify-between font-semibold text-sm">
+                        <span class="text-slate-500">Correct:</span>
+                        <span class="text-emerald-600 font-extrabold">${appState.sessionCorrect} / 20</span>
+                    </div>
+                    <div class="flex justify-between font-semibold text-sm">
+                        <span class="text-slate-500">Incorrect:</span>
+                        <span class="text-rose-600 font-extrabold">${appState.sessionWrong} / 20</span>
+                    </div>
+                    <div class="flex justify-between font-semibold text-sm">
+                        <span class="text-slate-500">Time Taken:</span>
+                        <span class="text-slate-700 font-extrabold">${minutes}:${seconds}</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="setScreen('topics')" class="bouncy-btn w-full bg-indigo-600 text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-indigo-500/25">
+                        Choose Another Topic <i class="fa-solid fa-book ml-2"></i>
+                    </button>
+                    <button onclick="goToHome()" class="bouncy-btn w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3.5 rounded-2xl font-bold text-sm transition">
+                        Back to Home <i class="fa-solid fa-house ml-2"></i>
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderProgressScreen() {
+            const completedCount = appState.currentUser.completedTopics.length;
+            const percent = Math.round((completedCount / 9) * 100);
+            const answeredTotal = appState.currentUser.answeredQuestionIds.length;
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="goToHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Home
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">My Progress</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-6 rounded-2xl mb-6 shadow-md flex items-center justify-between">
+                    <div>
+                        <div class="text-indigo-200 text-xs font-bold uppercase tracking-wider">Overall Progress</div>
+                        <div class="text-3xl font-extrabold mt-1">${percent}% Complete</div>
+                        <div class="text-xs text-indigo-100 mt-1">${completedCount} of 9 topics • ${answeredTotal} questions answered</div>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">
+                        📈
+                    </div>
+                </div>
+
+                <div class="space-y-3 max-h-[40vh] overflow-y-auto custom-scrollbar pr-2">
+                    ${TOPICS_DATA.map(t => {
+                        const done = appState.currentUser.completedTopics.includes(t.id);
+                        return `
+                        <div class="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-100 shadow-xs">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
+                                    <i class="${t.icon}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Topic ${t.id}:${t.title}</h4>
+                                    <p class="text-slate-400 text-xs">${t.desc}</p>
+                                </div>
+                            </div>
+                            <div>
+                                ${done ? '<span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Completed</span>' : '<span class="bg-slate-100 text-slate-400 px-3 py-1 rounded-full text-xs font-bold">Not Started</span>'}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        }
+
+        function renderLeaderboardScreen() {
+            const sortedProfiles = [...appState.profiles].sort((a, b) => b.score - a.score);
+
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-3xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="goToHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Home
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">🏆 Edu Kidz Leaderboard</h2>
+                    <div class="w-20"></div>
+                </div>
+
+                <div class="space-y-3 max-h-[55vh] overflow-y-auto custom-scrollbar pr-2">
+                    ${sortedProfiles.map((p, idx) => `
+                        <div class="flex items-center justify-between p-4 bg-white rounded-2xl border ${p.id === appState.currentUser.id ? 'border-indigo-500 bg-indigo-50/30' : 'border-slate-100'} shadow-xs">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-8 h-8 rounded-full ${idx === 0 ? 'bg-amber-400 text-white' : idx === 1 ? 'bg-slate-300 text-white' : idx === 2 ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600'} font-bold flex items-center justify-center text-xs">
+                                    ${idx + 1}
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-xl">
+                                    ${p.avatar}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">${p.name}${p.id === appState.currentUser.id ? ' (You)' : ''}</h4>
+                                    <p class="text-slate-400 text-xs">${p.completedTopics.length} Topics Completed</p>
+                                </div>
+                            </div>
+                            <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-xs">
+                                <i class="fa-solid fa-star text-amber-500 mr-1"></i> ${p.score} Marks
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function renderAccountScreen() {
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-md mx-auto text-center">
+                <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-inner mb-4">
+                    ${appState.currentUser.avatar}
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-1">${appState.currentUser.name}</h2>
+                <p class="text-indigo-600 font-bold text-xs mb-6">Year 4 Pupil • Active Account</p>
+
+                <div class="bg-slate-50 p-4 rounded-2xl text-left space-y-2 mb-6 border border-slate-100 text-sm">
+                    <div class="flex justify-between font-semibold"><span class="text-slate-500">Total Marks:</span> <span class="text-amber-600">${appState.currentUser.score}</span></div>
+                    <div class="flex justify-between font-semibold"><span class="text-slate-500">Topics Completed:</span> <span class="text-emerald-600">${appState.currentUser.completedTopics.length} / 9</span></div>
+                    <div class="flex justify-between font-semibold"><span class="text-slate-500">Questions Answered:</span> <span class="text-indigo-600">${appState.currentUser.answeredQuestionIds.length}</span></div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="logout()" class="bouncy-btn w-full bg-rose-50 text-rose-600 hover:bg-rose-100 py-3 rounded-2xl font-bold text-sm transition">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i> Log Out / Switch Account
+                    </button>
+                    <button onclick="goToHome()" class="bouncy-btn w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-2xl font-bold text-sm transition">
+                        Back to Home
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderSettingsScreen() {
+            return `
+            <div class="game-card p-6 sm:p-8 rounded-3xl w-full max-w-md mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="goToHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Home
+                    </button>
+                    <h2 class="text-xl font-extrabold text-slate-800">Game Settings</h2>
+                    <div class="w-16"></div>
+                </div>
+
+                <div class="space-y-4 text-left text-sm">
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-slate-800">Sound Effects</h4>
+                            <p class="text-slate-400 text-xs">Sound when answering questions</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold">Active</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                        <h4 class="font-bold text-slate-800 mb-1">Multiplying and Dividing Time</h4>
+                        <p class="text-slate-500 text-xs leading-relaxed">
+                            Practise multiplying and dividing durations in hours, minutes and seconds.
+                        </p>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function showModalMessage(msg) {
+            const m = document.createElement('div');
+            m.className = 'fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50';
+            m.innerHTML = `
+                <div class="bg-white p-6 rounded-2xl shadow-xl max-w-sm w-full text-center">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl mx-auto flex items-center justify-center text-xl mb-3">⚠️</div>
+                    <p class="font-bold text-slate-800 text-sm mb-4">${msg}</p>
+                    <button onclick="this.parentElement.parentElement.remove()" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-bold text-xs">OK</button>
+                </div>`;
+            document.body.appendChild(m);
+        }
+
+        window.onload = function() {
+            setScreen('auth');
+        };
+    </script>
+</body>
+</html>

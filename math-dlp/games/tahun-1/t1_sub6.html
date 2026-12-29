@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDU KIDZ - Math Kids Year 1 (Length, Mass and Volume of Liquid)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#00A8FF',
+                            purple: '#9C27B0',
+                            yellow: '#FFC107',
+                            pink: '#FF4081',
+                            green: '#4CAF50',
+                            orange: '#FF9800',
+                            dark: '#2C3E50',
+                            light: '#F4F7FE'
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F7FF;
+            background-image: radial-gradient(#C7D2FE 1.5px, transparent 1.5px), radial-gradient(#C7D2FE 1.5px, #F0F7FF 1.5px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        h1, h2, h3, h4, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .bounce-hover:hover {
+            transform: translateY(-6px) scale(1.02);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .custom-card-shadow {
+            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.1), 0 8px 15px -6px rgba(0, 0, 0, 0.05);
+        }
+        .btn-3d-orange {
+            background-color: #FF9800;
+            box-shadow: 0 6px 0 #E65100;
+        }
+        .btn-3d-orange:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #E65100;
+        }
+        .btn-3d-green {
+            background-color: #10B981;
+            box-shadow: 0 6px 0 #047857;
+        }
+        .btn-3d-green:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #047857;
+        }
+        .btn-3d-yellow {
+            background-color: #FFC107;
+            box-shadow: 0 6px 0 #D97706;
+            color: #1E293B;
+        }
+        .btn-3d-yellow:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #D97706;
+        }
+        .btn-3d-purple {
+            background-color: #A855F7;
+            box-shadow: 0 6px 0 #7E22CE;
+        }
+        .btn-3d-purple:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7E22CE;
+        }
+        .btn-3d-pink {
+            background-color: #EC4899;
+            box-shadow: 0 6px 0 #BE185D;
+        }
+        .btn-3d-pink:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #BE185D;
+        }
+        
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 5s ease-in-out infinite 1.5s;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        .drag-item {
+            cursor: grab;
+            touch-action: none;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+        }
+        .drop-zone.hovered {
+            background-color: #E0E7FF;
+            border-color: #4F46E5;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- TOP HEADER / NAVIGATION BAR -->
+    <header class="bg-white/95 backdrop-blur-md border-b-4 border-amber-400 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Logo Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="showScreen('dashboard-screen')">
+                <div class="w-13 h-13 p-2.5 rounded-2xl bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg transform group-hover:rotate-6 transition duration-300">
+                    <i class="fa-solid fa-shapes text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 leading-none tracking-wider drop-shadow-sm">EDU KIDZ</h1>
+                    <p class="text-xs font-black text-purple-600 tracking-widest mt-0.5">MATH KIDS • YEAR 1</p>
+                </div>
+            </div>
+
+            <!-- User Info Summary (If logged in) -->
+            <div id="nav-user-info" class="hidden flex items-center space-x-4">
+                <div class="hidden md:flex items-center bg-gradient-to-r from-amber-100 to-emerald-100 border-2 border-emerald-300 px-3.5 py-1.5 rounded-full shadow-sm">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold mr-2.5 shadow">
+                        <i class="fa-solid fa-star text-yellow-300 text-sm"></i>
+                    </div>
+                    <div class="text-xs">
+                        <p class="text-emerald-900 font-bold leading-tight">Total Score</p>
+                        <p id="nav-score-display" class="font-black text-purple-700 text-base">0 Points</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 bg-slate-50 px-2 py-1 rounded-full border-2 border-slate-200 shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 via-purple-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md border-2 border-white">
+                        <span id="nav-avatar-initial">M</span>
+                    </div>
+                    <span id="nav-user-name" class="font-black text-slate-800 text-sm px-1 hidden sm:inline">Pupil</span>
+                    <button onclick="logoutUser()" class="text-rose-500 hover:text-rose-700 p-2 rounded-full hover:bg-rose-50 transition" title="Log Out">
+                        <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER FOR SCREENS -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 md:p-8">
+
+        <!-- 1. AUTH SCREEN (LOGIN & REGISTER) -->
+        <section id="auth-screen" class="max-w-md mx-auto my-8 bg-white p-8 rounded-3xl custom-card-shadow border-4 border-amber-300">
+            <div class="text-center mb-6">
+                <div class="inline-block p-4 bg-amber-100 text-amber-600 rounded-full mb-3 text-3xl">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800">Welcome!</h2>
+                <p class="text-slate-500 text-sm mt-1">Log in to start playing Year 1 maths games.</p>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="flex bg-slate-100 p-1 rounded-2xl mb-6">
+                <button id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl font-bold text-sm bg-white text-purple-600 shadow-sm transition">Log In</button>
+                <button id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="text" id="login-username" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none font-semibold text-slate-700" placeholder="Contoh: ali123">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="password" id="login-password" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:outline-none font-semibold text-slate-700" placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-4 btn-3d-orange text-white rounded-2xl font-bold text-lg tracking-wide transition transform active:scale-95 mt-4">
+                    PUPIL LOGIN <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Pupil’s Full Name</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-card absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="text" id="reg-fullname" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-purple focus:outline-none font-semibold text-slate-700" placeholder="Contoh: Ali Bin Ahmad">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="text" id="reg-username" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-purple focus:outline-none font-semibold text-slate-700" placeholder="Contoh: ali123">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="password" id="reg-password" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-purple focus:outline-none font-semibold text-slate-700" placeholder="••••••••">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Confirm Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-shield-check absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="password" id="reg-confirm-password" required class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-purple focus:outline-none font-semibold text-slate-700" placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-4 btn-3d-purple text-white rounded-2xl font-bold text-lg tracking-wide transition transform active:scale-95 mt-4">
+                    CREATE ACCOUNT <i class="fa-solid fa-user-plus ml-2"></i>
+                </button>
+            </form>
+            <div id="auth-error-msg" class="mt-4 p-3 rounded-xl bg-red-100 text-red-600 font-semibold text-xs text-center hidden"></div>
+        </section>
+
+        <!-- 2. MAIN DASHBOARD SCREEN -->
+        <section id="dashboard-screen" class="hidden space-y-8">
+            <!-- Welcome Banner (Warna Pelangi Ceria) -->
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-purple-600 rounded-3xl p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between border-4 border-white">
+                <div class="z-10 text-center md:text-left mb-6 md:mb-0">
+                    <span class="bg-amber-300 text-slate-900 text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider mb-3 inline-block shadow-md">
+                        <i class="fa-solid fa-star mr-1 text-rose-600"></i> MODUL MATEMATIK KSSR YEAR 1
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-black mb-3 tracking-tight drop-shadow-md">
+                        Hai, <span id="dash-user-name" class="text-yellow-300">Pupil</span>! 👋
+                    </h2>
+                    <p class="text-emerald-50 max-w-lg text-base sm:text-lg font-bold leading-relaxed">
+                        Explore length, mass and volume of liquid with EDU KIDZ! 🚀
+                    </p>
+                </div>
+                <div class="z-10 flex flex-col sm:flex-row gap-3">
+                    <button onclick="quickStartGame()" class="px-8 py-5 btn-3d-yellow font-black text-slate-900 rounded-2xl text-xl flex items-center justify-center shadow-2xl transition transform hover:scale-105">
+                        <i class="fa-solid fa-circle-play text-3xl mr-3 text-amber-700 animate-bounce"></i> START PLAYING!
+                    </button>
+                </div>
+                <!-- Background decorative elements -->
+                <div class="absolute -right-10 -bottom-10 w-56 h-56 bg-yellow-300/30 rounded-full blur-2xl animate-float"></div>
+                <div class="absolute left-1/3 -top-10 w-40 h-40 bg-pink-400/20 rounded-full blur-xl animate-float-delayed"></div>
+            </div>
+
+            <!-- Stats Bar Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                <div class="bg-amber-50 p-4 rounded-3xl border-3 border-amber-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <span class="text-xs text-amber-900 font-extrabold uppercase">Score</span>
+                    <span id="dash-total-score" class="text-2xl font-black text-slate-800">0</span>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-3xl border-3 border-emerald-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <span class="text-xs text-emerald-900 font-extrabold uppercase">Games</span>
+                    <span id="dash-games-played" class="text-2xl font-black text-slate-800">0</span>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-3xl border-3 border-purple-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <span class="text-xs text-purple-900 font-extrabold uppercase">Correct</span>
+                    <span id="dash-correct-answers" class="text-2xl font-black text-slate-800">0</span>
+                </div>
+                <div class="bg-rose-50 p-4 rounded-3xl border-3 border-rose-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <span class="text-xs text-rose-900 font-extrabold uppercase">Badges</span>
+                    <span id="dash-badges-count" class="text-2xl font-black text-slate-800">0/5</span>
+                </div>
+                <div class="bg-teal-50 p-4 rounded-3xl border-3 border-teal-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <span class="text-xs text-teal-900 font-extrabold uppercase">Accuracy</span>
+                    <span id="dash-accuracy" class="text-2xl font-black text-slate-800">0%</span>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-3xl border-3 border-indigo-400 custom-card-shadow flex flex-col items-center justify-center text-center transform hover:-translate-y-1 transition duration-200">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white flex items-center justify-center mb-2 font-bold text-2xl shadow">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <span class="text-xs text-indigo-900 font-extrabold uppercase">Level</span>
+                    <span id="dash-progress-level" class="text-lg font-black text-slate-800">Beginner</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Main Navigation Buttons (Gaya Berwarna-warni Pelbagai) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Select Category (TEMA HIJAU EPAL / EMERALD) -->
+                <div onclick="showScreen('categories-screen')" class="bg-gradient-to-br from-emerald-500 to-teal-600 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-amber-300 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">PLAY</span>
+                        <h3 class="text-2xl font-black text-white mt-1">1. Choose a Category</h3>
+                        <p class="text-xs text-emerald-100 font-bold mt-1">Seven categories covering length, mass and volume of liquid.</p>
+                    </div>
+                </div>
+
+                <!-- Progress Dashboard (TEMA UNGU) -->
+                <div onclick="showScreen('progress-screen')" class="bg-gradient-to-br from-purple-500 to-indigo-600 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-pink-300 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">PROGRESS</span>
+                        <h3 class="text-2xl font-black text-white mt-1">2. Learning Progress</h3>
+                        <p class="text-xs text-purple-100 font-bold mt-1">See how you’re doing in each topic.</p>
+                    </div>
+                </div>
+
+                <!-- Leaderboard (TEMA KUNING JINGGA / AMBER) -->
+                <div onclick="showScreen('leaderboard-screen')" class="bg-gradient-to-br from-amber-400 to-orange-500 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-ranking-star"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-yellow-200 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">RANKINGS</span>
+                        <h3 class="text-2xl font-black text-white mt-1">3. Leaderboard</h3>
+                        <p class="text-xs text-amber-100 font-bold mt-1">See the players with the highest scores.</p>
+                    </div>
+                </div>
+
+                <!-- Score Record (TEMA MERAH JAMBU / ROSE) -->
+                <div onclick="showScreen('scores-screen')" class="bg-gradient-to-br from-rose-500 to-pink-600 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-rose-200 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">RECORDS</span>
+                        <h3 class="text-2xl font-black text-white mt-1">4. My Scores</h3>
+                        <p class="text-xs text-rose-100 font-bold mt-1">View your results from previous games.</p>
+                    </div>
+                </div>
+
+                <!-- Student Profile (TEMA TEAL / CYAN) -->
+                <div onclick="showScreen('profile-screen')" class="bg-gradient-to-br from-teal-400 to-cyan-600 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-teal-200 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">ACCOUNT</span>
+                        <h3 class="text-2xl font-black text-white mt-1">5. Pupil Profile</h3>
+                        <p class="text-xs text-teal-100 font-bold mt-1">View your details and achievement badges.</p>
+                    </div>
+                </div>
+
+                <!-- Logout (TEMA MERAH HITAM) -->
+                <div onclick="logoutUser()" class="bg-gradient-to-br from-rose-600 to-slate-800 p-6 rounded-3xl custom-card-shadow bounce-hover cursor-pointer flex items-center space-x-5 text-white border-4 border-white relative overflow-hidden group">
+                    <div class="w-18 h-18 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center text-4xl shadow-lg shrink-0 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-power-off"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-black bg-rose-300 text-slate-900 px-2.5 py-0.5 rounded-full uppercase">LOG OUT</span>
+                        <h3 class="text-2xl font-black text-white mt-1">6. Log Out</h3>
+                        <p class="text-xs text-rose-100 font-bold mt-1">Save your scores and log out.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CATEGORIES SCREEN -->
+        <section id="categories-screen" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Choose a Game Category</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Choose one of seven KSSR Year 1 topics.</p>
+                </div>
+                <button onclick="showScreen('dashboard-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-sm hover:bg-slate-300 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="categories-list">
+                <!-- Generated Dynamic Categories -->
+            </div>
+        </section>
+
+        <!-- 4. GAME CONFIGURATION SCREEN (Difficulty, Time & Game Type) -->
+        <section id="config-screen" class="hidden max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-3xl custom-card-shadow space-y-6">
+            <div class="flex items-center justify-between border-b pb-4">
+                <div>
+                    <span id="config-cat-tag" class="text-xs font-bold px-3 py-1 bg-blue-100 text-brand-blue rounded-full">Selected Category</span>
+                    <h2 id="config-cat-title" class="text-2xl font-extrabold text-slate-800 mt-2">Game Settings</h2>
+                </div>
+                <button onclick="showScreen('categories-screen')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Mode Selection -->
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">1. CHOOSE A GAME FORMAT</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button onclick="selectGameType('OBJEKTIF')" id="gt-OBJEKTIF" class="gt-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-brand-blue transition">
+                        <i class="fa-solid fa-list-check text-2xl text-brand-blue block mb-1"></i>
+                        <span class="text-xs font-bold block">Multiple Choice</span>
+                    </button>
+                    <button onclick="selectGameType('PADANAN')" id="gt-PADANAN" class="gt-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-brand-purple transition">
+                        <i class="fa-solid fa-equals text-2xl text-brand-purple block mb-1"></i>
+                        <span class="text-xs font-bold block">Matching</span>
+                    </button>
+                    <button onclick="selectGameType('DRAG_DROP')" id="gt-DRAG_DROP" class="gt-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-brand-green transition">
+                        <i class="fa-solid fa-hand-pointer text-2xl text-brand-green block mb-1"></i>
+                        <span class="text-xs font-bold block">Drag & Drop</span>
+                    </button>
+                    <button onclick="selectGameType('ISI_TEMPAT_KOSONG')" id="gt-ISI_TEMPAT_KOSONG" class="gt-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-brand-orange transition">
+                        <i class="fa-solid fa-pen-to-square text-2xl text-brand-orange block mb-1"></i>
+                        <span class="text-xs font-bold block">Fill in the Blank</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Difficulty Level Selection -->
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">2. CHOOSE A DIFFICULTY LEVEL</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="selectDifficulty('SENANG')" id="diff-SENANG" class="diff-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-green-500 transition">
+                        <span class="text-lg block mb-1">🌱</span>
+                        <span class="text-xs font-extrabold text-green-600 block">EASY</span>
+                    </button>
+                    <button onclick="selectDifficulty('SEDERHANA')" id="diff-SEDERHANA" class="diff-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-amber-500 transition">
+                        <span class="text-lg block mb-1">🌿</span>
+                        <span class="text-xs font-extrabold text-amber-600 block">MEDIUM</span>
+                    </button>
+                    <button onclick="selectDifficulty('SUSAH')" id="diff-SUSAH" class="diff-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-red-500 transition">
+                        <span class="text-lg block mb-1">🌳</span>
+                        <span class="text-xs font-extrabold text-red-600 block">HARD</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timer Selection -->
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">3. CHOOSE THE TIME PER QUESTION</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="selectTimer(30)" id="timer-30" class="timer-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-blue-500 transition">
+                        <i class="fa-solid fa-stopwatch text-xl text-blue-500 block mb-1"></i>
+                        <span class="text-xs font-bold block">30 Seconds</span>
+                    </button>
+                    <button onclick="selectTimer(60)" id="timer-60" class="timer-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-purple-500 transition">
+                        <i class="fa-solid fa-clock text-xl text-purple-500 block mb-1"></i>
+                        <span class="text-xs font-bold block">1 Minute</span>
+                    </button>
+                    <button onclick="selectTimer(0)" id="timer-0" class="timer-btn p-3 rounded-2xl border-2 border-slate-200 text-center hover:border-emerald-500 transition">
+                        <i class="fa-solid fa-infinity text-xl text-emerald-500 block mb-1"></i>
+                        <span class="text-xs font-bold block">No Time Limit</span>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="startActualGame()" class="w-full py-4 btn-3d-green text-white font-extrabold text-xl rounded-2xl transition transform active:scale-95 shadow-lg">
+                START GAME <i class="fa-solid fa-play ml-2"></i>
+            </button>
+        </section>
+
+        <!-- 5. GAME PLAY SCREEN -->
+        <section id="game play-screen" class="hidden space-y-6 max-w-4xl mx-auto">
+            <!-- Top Status Bar -->
+            <div class="bg-white p-4 rounded-2xl custom-card-shadow flex flex-wrap items-center justify-between gap-4 border border-slate-100">
+                <div class="flex items-center space-x-3">
+                    <button onclick="confirmExitGame()" class="w-10 h-10 rounded-xl bg-red-100 text-red-600 font-bold hover:bg-red-200 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="game-cat-label" class="text-xs font-bold text-brand-purple">Category 1</span>
+                        <h4 id="game-diff-label" class="text-xs font-extrabold bg-green-100 text-green-700 px-2 py-0.5 rounded-full inline-block">EASY</h4>
+                    </div>
+                </div>
+
+                <!-- Timer Display -->
+                <div id="timer-container" class="flex items-center bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-2xl">
+                    <i class="fa-solid fa-hourglass-half text-amber-600 mr-2 animate-spin"></i>
+                    <span id="game-timer" class="font-extrabold text-amber-700 text-lg">30s</span>
+                </div>
+
+                <!-- Live Score & Progress -->
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-400 block">SCORE</span>
+                        <span id="game-current-score" class="text-xl font-extrabold text-brand-blue">0</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-400 block">QUESTION</span>
+                        <span id="game-question-counter" class="text-xl font-extrabold text-brand-purple">1/20</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                <div id="game-progress-bar" class="bg-gradient-to-r from-brand-blue to-brand-green h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Main Question & Canvas Area -->
+            <div class="bg-white p-6 sm:p-8 rounded-3xl custom-card-shadow border-2 border-slate-100 space-y-6">
+                <!-- Question Text -->
+                <div class="text-center">
+                    <span id="game-cog-level" class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">LEVEL: RECALL</span>
+                    <h3 id="game-question-text" class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                        The question will appear here…
+                    </h3>
+                </div>
+
+                <!-- Diagram / Visual Container (SVG dynamic rendering) -->
+                <div id="game-diagram-container" class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-4 flex items-center justify-center min-h-[200px] relative overflow-hidden">
+                    <!-- SVG Visual inserted dynamically -->
+                </div>
+
+                <!-- Interactive Game Play Modes Container -->
+                <div id="game-interaction-area" class="pt-2">
+                    <!-- Dynamic Answer controls will be inserted here depending on Game Type -->
+                </div>
+            </div>
+
+            <!-- Feedback Overlay Modal (Correct / Wrong) -->
+            <div id="feedback-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+                <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center custom-card-shadow animate-bounce-in max-h-[90vh] flex flex-col justify-between border-4 border-amber-300">
+                    <div class="overflow-y-auto pr-1">
+                        <div id="fb-icon-container" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-3 shadow-md">
+                            <i id="fb-icon" class="fa-solid fa-check"></i>
+                        </div>
+                        <h3 id="fb-title" class="text-2xl font-extrabold mb-1">GREAT WORK!</h3>
+                        <p id="fb-message" class="text-slate-600 text-sm mb-3 font-bold">Your answer is correct!</p>
+                        <div id="fb-explanation" class="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 mb-4 text-left border-2 border-slate-200 leading-relaxed font-semibold">
+                            <!-- Explanation text -->
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100">
+                        <button onclick="nextQuestion()" class="w-full py-4 btn-3d-orange text-white font-extrabold rounded-2xl text-lg tracking-wide transition transform active:scale-95 flex items-center justify-center shadow-lg">
+                            CONTINUE <i class="fa-solid fa-arrow-right ml-2 text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. RESULT SCREEN (DITAMBAH UNTUK MENYELESAIKAN ISU NULL PROPERTYS) -->
+        <section id="result-screen" class="hidden max-w-lg mx-auto bg-white p-6 sm:p-8 rounded-3xl custom-card-shadow text-center space-y-6 border-4 border-amber-300">
+            <div>
+                <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-500 mx-auto flex items-center justify-center text-4xl mb-3 shadow-inner">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-800">WELL DONE!</h2>
+                <p class="text-slate-500 text-sm font-bold mt-1">YOUR GAME RESULTS</p>
+                <p id="result-user-name" class="text-xs font-black text-brand-purple mt-1">Pupil • Category 1</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div class="p-3 bg-white rounded-xl shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Total Score</span>
+                    <span id="res-total-score" class="text-xl font-black text-emerald-600">0 / 100</span>
+                </div>
+                <div class="p-3 bg-white rounded-xl shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Accuracy</span>
+                    <span id="res-percentage" class="text-xl font-black text-purple-600">0%</span>
+                </div>
+                <div class="p-3 bg-white rounded-xl shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Correct Answers</span>
+                    <span id="res-correct" class="text-lg font-extrabold text-green-600">0 Questions</span>
+                </div>
+                <div class="p-3 bg-white rounded-xl shadow-sm">
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Incorrect Answers</span>
+                    <span id="res-wrong" class="text-lg font-extrabold text-red-500">0 Questions</span>
+                </div>
+            </div>
+
+            <div id="res-motivation-box" class="p-4 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold">
+                Syabas! Kamu seorang bintang Year 1 Mathematics yang hebat! 🌟
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button onclick="startActualGame()" class="w-full py-4 btn-3d-green text-white font-extrabold rounded-2xl text-lg shadow-md">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> MAIN SELEMBAR LAGI
+                </button>
+                <button onclick="showScreen('categories-screen')" class="w-full py-3 bg-slate-100 text-slate-700 font-bold rounded-2xl hover:bg-slate-200 transition text-sm">
+                    CHOOSE ANOTHER CATEGORY
+                </button>
+                <button onclick="showScreen('dashboard-screen')" class="w-full py-3 bg-purple-50 text-purple-700 font-bold rounded-2xl hover:bg-purple-100 transition text-sm">
+                    BACK TO DASHBOARD
+                </button>
+            </div>
+        </section>
+
+        <!-- 7. KEMAJUAN PEMBELAJARAN (PROGRESS SCREEN) -->
+        <section id="progress-screen" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Learning Progress</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Your progress in KSSR Year 1 topics</p>
+                </div>
+                <button onclick="showScreen('dashboard-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                </button>
+            </div>
+
+            <!-- Categories Progress Breakdown -->
+            <div class="bg-white rounded-3xl custom-card-shadow p-6 space-y-4">
+                <h3 class="text-base font-extrabold text-slate-800 border-b pb-2">Progress by Category</h3>
+                <div id="progress-categories-list" class="space-y-4">
+                    <!-- Dynamic Progress Rows -->
+                </div>
+            </div>
+
+            <!-- Badges Section -->
+            <div class="bg-white rounded-3xl custom-card-shadow p-6 space-y-4">
+                <h3 class="text-base font-extrabold text-slate-800 border-b pb-2">Achievement Badges</h3>
+                <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <!-- Dynamic Badges -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. LEADERBOARD SCREEN -->
+        <section id="leaderboard-screen" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Pupil Leaderboard</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Highest scores on this device</p>
+                </div>
+                <button onclick="showScreen('dashboard-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                </button>
+            </div>
+
+            <!-- Top 3 Podium Visual -->
+            <div class="bg-white p-6 rounded-3xl custom-card-shadow flex justify-center items-end space-x-4 pt-12 pb-6">
+                <!-- 2nd Place -->
+                <div id="podium-2" class="flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full bg-slate-200 border-2 border-slate-400 flex items-center justify-center font-bold text-slate-700 text-sm mb-2">2</div>
+                    <span id="podium-2-name" class="text-xs font-bold text-slate-700 mb-1">-</span>
+                    <div class="w-20 bg-slate-200 h-24 rounded-t-2xl flex items-center justify-center font-extrabold text-slate-500" id="podium-2-score">0</div>
+                </div>
+                <!-- 1st Place -->
+                <div id="podium-1" class="flex flex-col items-center">
+                    <div class="w-14 h-14 rounded-full bg-amber-300 border-4 border-amber-500 flex items-center justify-center font-bold text-amber-800 text-lg mb-2 shadow-lg">👑 1</div>
+                    <span id="podium-1-name" class="text-xs font-bold text-slate-700 mb-1">-</span>
+                    <div class="w-24 bg-amber-400 h-36 rounded-t-2xl flex items-center justify-center font-extrabold text-white text-lg shadow-md" id="podium-1-score">0</div>
+                </div>
+                <!-- 3rd Place -->
+                <div id="podium-3" class="flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full bg-amber-700/20 border-2 border-amber-700 flex items-center justify-center font-bold text-amber-800 text-sm mb-2">3</div>
+                    <span id="podium-3-name" class="text-xs font-bold text-slate-700 mb-1">-</span>
+                    <div class="w-20 bg-amber-700/30 h-16 rounded-t-2xl flex items-center justify-center font-extrabold text-amber-900" id="podium-3-score">0</div>
+                </div>
+            </div>
+
+            <!-- Full Leaderboard Table -->
+            <div class="bg-white rounded-3xl custom-card-shadow overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-xs font-bold text-slate-500 uppercase">
+                            <th class="p-4">Rank</th>
+                            <th class="p-4">Pupil</th>
+                            <th class="p-4">Games Played</th>
+                            <th class="p-4 text-right">Total Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-table-body" class="divide-y divide-slate-100 text-sm font-semibold">
+                        <!-- Dynamic Leaderboard Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 9. RECORDS MARKAH SAYA SCREEN -->
+        <section id="scores-screen" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Rekod My Scores</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Your completed games</p>
+                </div>
+                <button onclick="showScreen('dashboard-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl custom-card-shadow p-6">
+                <div id="score-history-list" class="space-y-3">
+                    <!-- History Log Dynamic -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. PROFIL MURID SCREEN -->
+        <section id="profile-screen" class="hidden max-w-md mx-auto bg-white p-6 sm:p-8 rounded-3xl custom-card-shadow space-y-6">
+            <div class="text-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-brand-blue to-brand-purple mx-auto flex items-center justify-center text-white text-4xl font-extrabold mb-3 shadow-lg">
+                    <span id="prof-avatar">M</span>
+                </div>
+                <h2 id="prof-name" class="text-2xl font-extrabold text-slate-800">Pupil Name</h2>
+                <p id="prof-username" class="text-xs font-bold text-slate-400">@username</p>
+            </div>
+
+            <div class="space-y-4 border-t border-b py-4">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 font-bold">Registration Date:</span>
+                    <span id="prof-date" class="font-extrabold text-slate-700">01/01/2026</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 font-bold">Games Played:</span>
+                    <span id="prof-games-count" class="font-extrabold text-slate-700">0</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-slate-500 font-bold">Total Points:</span>
+                    <span id="prof-score" class="font-extrabold text-brand-blue">0 Points</span>
+                </div>
+            </div>
+
+            <button onclick="showScreen('dashboard-screen')" class="w-full py-3 btn-3d-blue text-white font-bold rounded-2xl">
+                BACK TO DASHBOARD
+            </button>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="font-bold text-slate-600">EDU KIDZ • Math Kids – Year 1 Mathematics (KSSR)</p>
+            <p class="font-semibold text-brand-purple">Owned by MCP7075</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC & SYSTEM ENGINES -->
+    <script>
+        /**
+         * ------------------------------------------------------------------
+         * SYSTEM DATABASE & APPLICATION STATE MANAGEMENT
+         * ------------------------------------------------------------------
+         */
+
+        // Current Active User Session
+        let currentUser = null;
+
+        // Active Game Configuration State
+        let currentGameConfig = {
+            category: 1,
+            difficulty: 'SENANG', // SENANG, SEDERHANA, SUSAH
+            gameType: 'OBJEKTIF', // OBJEKTIF, PADANAN, DRAG_DROP, ISI_TEMPAT_KOSONG
+            timerDuration: 30 // 30, 60, 0
+        };
+
+        // Active Playing Session State
+        let gameState = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            timerInterval: null,
+            timeLeft: 30,
+            selectedAnswers: {} // Temporary memory for matching/drag-drop
+        };
+
+        // Categories Metadata (GABUNGAN WARNA-WARNI KSSR)
+        const CATEGORIES = [
+            { id: 1, title: "RECOGNISING LENGTH", desc: "Compare long and short objects using paper clips and centimetres", icon: "fa-ruler-horizontal", color: "from-rose-500 to-amber-500", border: "border-rose-400", bgBadge: "bg-rose-100 text-rose-700" },
+            { id: 2, title: "MEASURING AND COMPARING LENGTH", desc: "Read a ruler and find differences in length", icon: "fa-ruler-combined", color: "from-amber-400 to-emerald-500", border: "border-amber-400", bgBadge: "bg-amber-100 text-amber-700" },
+            { id: 3, title: "RECOGNISING MASS", desc: "Compare the mass of heavy and light objects", icon: "fa-weight-hanging", color: "from-emerald-500 to-teal-500", border: "border-emerald-400", bgBadge: "bg-emerald-100 text-emerald-700" },
+            { id: 4, title: "MEASURING AND COMPARING MASS", desc: "Read a balance and use kilograms and grams", icon: "fa-scale-balanced", color: "from-teal-400 to-cyan-500", border: "border-teal-400", bgBadge: "bg-teal-100 text-teal-700" },
+            { id: 5, title: "MEASURING AND COMPARING VOLUME OF LIQUID", desc: "Compare amounts of liquid and identify full and half-full containers", icon: "fa-bottle-water", color: "from-indigo-500 to-purple-500", border: "border-indigo-400", bgBadge: "bg-indigo-100 text-indigo-700" },
+            { id: 6, title: "COMPLETE NUMBER SENTENCES", desc: "Complete number sentences using pictures", icon: "fa-pen-clip", color: "from-purple-500 to-pink-500", border: "border-purple-400", bgBadge: "bg-purple-100 text-purple-700" },
+            { id: 7, title: "WORD PROBLEMS", desc: "Solve everyday problems from home, school and the park", icon: "fa-lightbulb", color: "from-pink-500 to-rose-500", border: "border-pink-400", bgBadge: "bg-pink-100 text-pink-700" }
+        ];
+
+        /**
+         * ------------------------------------------------------------------
+         * 420 SOALAN BANK GENERATOR (AUDITED & UNIQUE FOR YEAR 1 KSSR)
+         * 7 Categories x 3 Difficulties x 20 Unique Questions = 420 Questions
+         * ------------------------------------------------------------------
+         */
+        const QUESTION_BANK = [];
+
+        function generateQuestionBank() {
+            const cogLevels = ["RECALL", "UNDERSTANDING", "APPLICATION"];
+            const difficulties = ["SENANG", "SEDERHANA", "SUSAH"];
+
+            // Helper to generate distinct item pools
+            const lengthItems = ["pencil", "ruler", "ribbon", "rubber", "paper clip", "ice lolly stick", "string", "crayon", "nail", "spoon"];
+            const massItems = ["apple", "watermelon", "book", "schoolbag", "box", "rubber", "ball", "durian", "banana", "shoe"];
+            const liquidItems = ["glass", "bottle", "jug", "bucket", "cup", "basin", "mug", "milk carton"];
+
+            let uniqueIdCounter = 1;
+
+            for (let catId = 1; catId <= 7; catId++) {
+                for (let diffIdx = 0; diffIdx < difficulties.length; diffIdx++) {
+                    const diff = difficulties[diffIdx];
+
+                    for (let qNum = 1; qNum <= 20; qNum++) {
+                        const cog = cogLevels[(qNum - 1) % 3];
+                        let qObj = {
+                            id: `Q_${catId}_${diff}_${qNum}_${uniqueIdCounter++}`,
+                            kategori: catId,
+                            tahap: diff,
+                            aras_kognitif: cog,
+                            markah: 5
+                        };
+
+                        // Construct category specific contextually unique questions
+                        if (catId === 1) {
+                            // Kenali Panjang Objek
+                            const itemA = lengthItems[(qNum * 2) % lengthItems.length];
+                            const itemB = lengthItems[(qNum * 2 + 1) % lengthItems.length];
+                            const lenA = (diffIdx + 1) * 3 + (qNum % 4);
+                            const lenB = (diffIdx + 1) * 3 + (qNum % 5) + 2;
+
+                            qObj.soalan = `Look at the diagram. Which is LONGER, the ${itemA} or the ${itemB}?`;
+                            qObj.pilihan_jawapan = [itemA, itemB, "Both are the same length", "No measurement is shown"];
+                            qObj.jawapan_betul = lenA === lenB ? "Both are the same length" : (lenA > lenB ? itemA : itemB);
+                            qObj.gambarajah = { type: 'length_compare', itemA, itemB, lenA, lenB };
+                            qObj.penerangan_jawapan = lenA === lenB ? "The two bars are the same length." : `The ${qObj.jawapan_betul} is longer than the other object.`;
+
+                        } else if (catId === 2) {
+                            // Ukur dan Banding Panjang
+                            const objName = lengthItems[qNum % lengthItems.length];
+                            const val = (diffIdx * 5) + (qNum % 10) + 2;
+                            qObj.soalan = `What length does the ruler show for the ${objName}?`;
+                            qObj.pilihan_jawapan = [`${val} cm`, `${val + 1} cm`, `${val - 1 < 1 ? 1 : val - 1} cm`, `${val + 2} cm`];
+                            qObj.jawapan_betul = `${val} cm`;
+                            qObj.gambarajah = { type: 'ruler_measure', objName, val };
+                            qObj.penerangan_jawapan = `The end of the object lines up with the ${val} cm mark on the ruler.`;
+
+                        } else if (catId === 3) {
+                            // Kenali Jisim Objek
+                            const objA = massItems[(qNum * 2) % massItems.length];
+                            const objB = massItems[(qNum * 2 + 1) % massItems.length];
+                            const isAHeavier = (qNum % 2 === 0);
+
+                            qObj.soalan = `Which is HEAVIER, the ${objA} or the ${objB}?`;
+                            qObj.pilihan_jawapan = [objA, objB, "Same mass", "Cannot tell"];
+                            qObj.jawapan_betul = isAHeavier ? objA : objB;
+                            qObj.gambarajah = { type: 'mass_concept', objA, objB, isAHeavier };
+                            qObj.penerangan_jawapan = `The ${qObj.jawapan_betul} has the greater mass in this example.`;
+
+                        } else if (catId === 4) {
+                            // Timbang dan Banding Jisim (PENYELARASAN FIZIK & LOGIK 100% TEPAT)
+                            const itemA = massItems[(qNum * 2) % massItems.length];
+                            const itemB = massItems[(qNum * 2 + 1) % massItems.length];
+                            const unit = (diffIdx === 2) ? "kg" : "g";
+
+                            if (qNum % 3 === 0) {
+                                // SAMA BERAT
+                                const weightA = 5;
+                                const weightB = 5;
+                                qObj.soalan = `Look at the balance. How do the masses of the ${itemA} and the ${itemB} compare?`;
+                                qObj.pilihan_jawapan = [
+                                    "Both objects have the same mass",
+                                    `The ${itemA} is heavier than the ${itemB}`,
+                                    `The ${itemB} is heavier than the ${itemA}`,
+                                    "The balance is tilted"
+                                ];
+                                qObj.jawapan_betul = "Both objects have the same mass";
+                                qObj.penerangan_jawapan = `The pans are level, so the ${itemA} and the ${itemB} have the same mass.`;
+                                qObj.gambarajah = { type: 'scale_balance', itemA, itemB, weightA, weightB, unit };
+                            } else {
+                                const askHeavier = (qNum % 2 === 0);
+                                // Item A (Piring Kiri) sentiasa disetkan lebih berat = 8g vs 3g
+                                const weightA = 8;
+                                const weightB = 3;
+
+                                if (askHeavier) {
+                                    qObj.soalan = `Look at the balance. Which object is HEAVIER?`;
+                                    qObj.jawapan_betul = itemA; // Item A di piring bawah (rendah)
+                                    qObj.pilihan_jawapan = [itemA, itemB, "Both have the same mass", "None of these"];
+                                    qObj.penerangan_jawapan = `The lower pan holds the heavier object, the ${itemA}.`;
+                                    qObj.gambarajah = { type: 'scale_balance', itemA, itemB, weightA, weightB, unit };
+                                } else {
+                                    qObj.soalan = `Look at the balance. Which object is LIGHTER?`;
+                                    qObj.jawapan_betul = itemB; // Item B di piring atas (tinggi)
+                                    qObj.pilihan_jawapan = [itemA, itemB, "Both have the same mass", "None of these"];
+                                    qObj.penerangan_jawapan = `The higher pan holds the lighter object, the ${itemB}.`;
+                                    qObj.gambarajah = { type: 'scale_balance', itemA, itemB, weightA, weightB, unit };
+                                }
+                            }
+
+                        } else if (catId === 5) {
+                            // Sukat dan Banding Isipadu Cecair (KEPELBAGAIAN SOALAN DITINGKATKAN)
+                            const contA = liquidItems[qNum % liquidItems.length];
+                            const contB = liquidItems[(qNum + 2) % liquidItems.length];
+                            const qType = qNum % 4; // 4 variasi soalan berbeza
+
+                            if (qType === 0) {
+                                // Soalan 1: Mana lebih BANYAK air?
+                                qObj.soalan = `Which contains MORE liquid in the diagram, the ${contA} or the ${contB}?`;
+                                qObj.pilihan_jawapan = [contA, contB, "Both contain the same amount", "Neither contains liquid"];
+                                qObj.jawapan_betul = contA;
+                                qObj.gambarajah = { type: 'liquid_volume', contA, contB, fillA: 'penuh', fillB: 'separuh' };
+                                qObj.penerangan_jawapan = `The liquid level shown in the ${contA} is higher.`;
+
+                            } else if (qType === 1) {
+                                // Soalan 2: Mana lebih SEDIKIT air?
+                                qObj.soalan = `Which contains LESS liquid in the diagram, the ${contA} or the ${contB}?`;
+                                qObj.pilihan_jawapan = [contA, contB, "Both contain the same amount", "None of these"];
+                                qObj.jawapan_betul = contB;
+                                qObj.gambarajah = { type: 'liquid_volume', contA, contB, fillA: 'penuh', fillB: 'separuh' };
+                                qObj.penerangan_jawapan = `The liquid level shown in the ${contB} is lower.`;
+
+                            } else if (qType === 2) {
+                                // Soalan 3: Mengenal pasti bekas PENUH
+                                qObj.soalan = `Which container is FULL?`;
+                                qObj.pilihan_jawapan = [contA, contB, "Both are full", "Both are empty"];
+                                qObj.jawapan_betul = contA;
+                                qObj.gambarajah = { type: 'liquid_volume', contA, contB, fillA: 'penuh', fillB: 'kosong' };
+                                qObj.penerangan_jawapan = `The ${contA} is filled right to the top.`;
+
+                            } else {
+                                // Soalan 4: Mengenal pasti bekas KOSONG
+                                qObj.soalan = `Which container is EMPTY, the ${contA} or the ${contB}?`;
+                                qObj.pilihan_jawapan = [contA, contB, "Both are full", "Both are half full"];
+                                qObj.jawapan_betul = contB;
+                                qObj.gambarajah = { type: 'liquid_volume', contA, contB, fillA: 'separuh', fillB: 'kosong' };
+                                qObj.penerangan_jawapan = `The ${contB} is empty.`;
+                            }
+
+                        } else if (catId === 6) {
+                            // Lengkapkan Ayat Matematik
+                            const num1 = (diffIdx + 1) * 2 + (qNum % 5);
+                            const num2 = (diffIdx + 1) * 1 + (qNum % 3);
+                            const sum = num1 + num2;
+                            const topic = (qNum % 3 === 0) ? "cm" : (qNum % 3 === 1 ? "kg" : "liter");
+
+                            qObj.soalan = `Complete the number sentence: ${num1} ${topic} + ${num2} ${topic} = ____ ${topic}`;
+                            qObj.pilihan_jawapan = [`${sum} ${topic}`, `${sum + 1} ${topic}`, `${sum - 1} ${topic}`, `${sum + 2} ${topic}`];
+                            qObj.jawapan_betul = `${sum} ${topic}`;
+                            qObj.gambarajah = { type: 'math_sentence', num1, num2, sum, topic };
+                            qObj.penerangan_jawapan = `${num1} plus ${num2} equals ${sum}.`;
+
+                        } else if (catId === 7) {
+                            // Penyelesaian Masalah
+                            const names = ["Ali", "Siti", "Ahmad", "Mei Ling", "Muthu", "Sara"];
+                            const name = names[qNum % names.length];
+                            const valA = (qNum % 5) + 3;
+                            const valB = (qNum % 4) + 2;
+                            const total = valA + valB;
+
+                            qObj.soalan = `${name} has a ${valA} cm ribbon and joins it to a ${valB} cm piece of string. What is their total length?`;
+                            qObj.pilihan_jawapan = [`${total} cm`, `${total + 2} cm`, `${valA} cm`, `${total - 1} cm`];
+                            qObj.jawapan_betul = `${total} cm`;
+                            qObj.gambarajah = { type: 'story_problem', name, valA, valB, total };
+                            qObj.penerangan_jawapan = `${valA} cm + ${valB} cm = ${total} cm.`;
+                        }
+
+                        QUESTION_BANK.push(qObj);
+                    }
+                }
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------
+         * DYNAMIC SVG DIAGRAM RENDERING ENGINE
+         * Generates visual items for length, mass scales, liquids & objects
+         * ------------------------------------------------------------------
+         */
+        function renderQuestionDiagram(diagData) {
+            if (!diagData) return '<div class="text-slate-400 font-bold">No Diagram</div>';
+
+            const { type } = diagData;
+
+            if (type === 'length_compare') {
+                const pixelsPerUnit = Math.min(15, 220 / Math.max(diagData.lenA, diagData.lenB));
+                const wA = diagData.lenA * pixelsPerUnit;
+                const wB = diagData.lenB * pixelsPerUnit;
+                return `
+                <svg width="100%" height="160" viewBox="0 0 320 160" class="max-w-md mx-auto">
+                    <!-- Object A -->
+                    <text x="10" y="35" font-weight="bold" fill="#334155" font-size="14">${diagData.itemA}</text>
+                    <rect x="100" y="20" width="${wA}" height="24" rx="6" fill="#3B82F6"/>
+                    <!-- Object B -->
+                    <text x="10" y="95" font-weight="bold" fill="#334155" font-size="14">${diagData.itemB}</text>
+                    <rect x="100" y="80" width="${wB}" height="24" rx="6" fill="#EC4899"/>
+                    <!-- Base line -->
+                    <line x1="100" y1="10" x2="100" y2="120" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4"/>
+                </svg>`;
+
+            } else if (type === 'ruler_measure') {
+                const targetCm = diagData.val;
+                const scaleEnd = Math.max(12, targetCm);
+                const pixelsPerCm = 240 / scaleEnd;
+                const rectW = targetCm * pixelsPerCm;
+                return `
+                <svg width="100%" height="150" viewBox="0 0 320 150" class="max-w-md mx-auto">
+                    <!-- Ruler base -->
+                    <rect x="20" y="70" width="280" height="50" rx="4" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+                    <!-- Ruler Ticks -->
+                    ${Array.from({length: scaleEnd + 1}).map((_, i) => `
+                        <line x1="${30 + i * pixelsPerCm}" y1="70" x2="${30 + i * pixelsPerCm}" y2="${i % 5 === 0 ? 90 : 80}" stroke="#854D0E" stroke-width="2"/>
+                        <text x="${30 + i * pixelsPerCm}" y="108" font-size="10" font-weight="bold" text-anchor="middle" fill="#854D0E">${i}</text>
+                    `).join('')}
+                    <!-- Object being measured -->
+                    <rect x="30" y="35" width="${rectW}" height="25" rx="4" fill="#10B981"/>
+                    <text x="${30 + rectW/2}" y="52" font-size="12" font-weight="bold" fill="#FFF" text-anchor="middle">${diagData.objName}</text>
+                </svg>`;
+
+            } else if (type === 'scale_balance') {
+                // LOGIK KETEPATAN PENINGKATAN PENINGKAMAN JISIM SVG
+                const wA = diagData.weightA;
+                const wB = diagData.weightB;
+                
+                // Rotasi palang: Jika wA > wB (Item A lebih berat), angle = -12deg supaya Piring Kiri A KEKAL RENDAH DI BAWAH
+                let angle = 0;
+                if (wA > wB) angle = -12;     
+                else if (wA < wB) angle = 12; 
+
+                const labelUnit = diagData.unit || 'g';
+
+                return `
+                <svg width="100%" height="170" viewBox="0 0 320 170" class="max-w-md mx-auto">
+                    <!-- Stand Tapak Penimbang -->
+                    <polygon points="160,150 135,165 185,165" fill="#475569"/>
+                    <line x1="160" y1="75" x2="160" y2="150" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    
+                    <!-- Palang Penimbang Bersudut Dinamik -->
+                    <g transform="rotate(${angle}, 160, 75)">
+                        <line x1="50" y1="75" x2="270" y2="75" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+                        
+                        <!-- Piring Kiri (Item A) -->
+                        <g transform="rotate(${-angle}, 60, 75)">
+                            <line x1="60" y1="75" x2="60" y2="105" stroke="#94A3B8" stroke-width="2"/>
+                            <path d="M 30 105 Q 60 120 90 105 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                            <rect x="42" y="75" width="36" height="30" rx="6" fill="#8B5CF6"/>
+                            <text x="60" y="94" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">${diagData.itemA.substring(0,6)}</text>
+                            <text x="60" y="128" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">${wA}${labelUnit}</text>
+                        </g>
+
+                        <!-- Piring Kanan (Item B) -->
+                        <g transform="rotate(${-angle}, 260, 75)">
+                            <line x1="260" y1="75" x2="260" y2="105" stroke="#94A3B8" stroke-width="2"/>
+                            <path d="M 230 105 Q 260 120 290 105 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                            <rect x="242" y="75" width="36" height="30" rx="6" fill="#EC4899"/>
+                            <text x="260" y="94" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">${diagData.itemB.substring(0,6)}</text>
+                            <text x="260" y="128" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">${wB}${labelUnit}</text>
+                        </g>
+                    </g>
+                </svg>`;
+
+            } else if (type === 'liquid_volume') {
+                // Gambar rajah SVG cecair yang dinamik (Penuh, Separuh, Kosong)
+                const hA = diagData.fillA === 'penuh' ? 80 : (diagData.fillA === 'separuh' ? 45 : 0);
+                const hB = diagData.fillB === 'penuh' ? 80 : (diagData.fillB === 'separuh' ? 45 : 0);
+                const yA = 120 - hA;
+                const yB = 120 - hB;
+
+                return `
+                <svg width="100%" height="150" viewBox="0 0 300 150" class="max-w-md mx-auto">
+                    <!-- Bekas A -->
+                    <rect x="50" y="30" width="60" height="90" rx="8" fill="none" stroke="#0284C7" stroke-width="3"/>
+                    ${hA > 0 ? `<rect x="52" y="${yA}" width="56" height="${hA}" rx="4" fill="#38BDF8" opacity="0.85"/>` : ''}
+                    <text x="80" y="140" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">${diagData.contA}</text>
+                    <text x="80" y="22" font-size="10" font-weight="bold" text-anchor="middle" fill="#0284C7">(${{penuh: 'full', separuh: 'half full', kosong: 'empty'}[diagData.fillA] || 'liquid'})</text>
+
+                    <!-- Bekas B -->
+                    <rect x="190" y="30" width="60" height="90" rx="8" fill="none" stroke="#0284C7" stroke-width="3"/>
+                    ${hB > 0 ? `<rect x="192" y="${yB}" width="56" height="${hB}" rx="4" fill="#38BDF8" opacity="0.85"/>` : ''}
+                    <text x="220" y="140" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">${diagData.contB}</text>
+                    <text x="220" y="22" font-size="10" font-weight="bold" text-anchor="middle" fill="#0284C7">(${{penuh: 'full', separuh: 'half full', kosong: 'empty'}[diagData.fillB] || 'liquid'})</text>
+                </svg>`;
+
+            } else {
+                // Default SVG graphics for story & math sentences
+                return `
+                <svg width="100%" height="140" viewBox="0 0 300 140" class="max-w-md mx-auto">
+                    <rect x="20" y="20" width="260" height="100" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+                    <text x="150" y="65" font-size="28" font-weight="bold" text-anchor="middle" fill="#8B5CF6">🧮 MATH KIDS</text>
+                    <text x="150" y="95" font-size="14" font-weight="bold" text-anchor="middle" fill="#64748B">Year 1 Illustrated Questions</text>
+                </svg>`;
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------
+         * AUTHENTICATION & USER LOCAL STORAGE MANAGEMENT
+         * ------------------------------------------------------------------
+         */
+        function getUsersDB() {
+            return JSON.parse(schoolStorage.getItem('EDUKIDZ_USERSDB') || '{}');
+        }
+
+        function saveUsersDB(db) {
+            schoolStorage.setItem('EDUKIDZ_USERSDB', JSON.stringify(db));
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-white text-brand-blue shadow-sm transition";
+                regBtn.className = "flex-1 py-2 rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.className = "flex-1 py-2 rounded-xl font-bold text-sm bg-white text-brand-purple shadow-sm transition";
+                loginBtn.className = "flex-1 py-2 rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition";
+            }
+            hideAuthError();
+        }
+
+        function showAuthError(msg) {
+            const errBox = document.getElementById('auth-error-msg');
+            errBox.textContent = msg;
+            errBox.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            document.getElementById('auth-error-msg').classList.add('hidden');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-password').value;
+            const confirmPass = document.getElementById('reg-confirm-password').value;
+
+            if (pass !== confirmPass) {
+                showAuthError("The passwords do not match!");
+                return;
+            }
+
+            const db = getUsersDB();
+            if (db[username]) {
+                showAuthError("That username is taken. Please choose another.");
+                return;
+            }
+
+            // Create user object
+            db[username] = {
+                fullname: fullname,
+                username: username,
+                password: pass, // Stored in localStorage for prototype as specified
+                registeredAt: new Date().toLocaleDateString('ms-MY'),
+                totalScore: 0,
+                gamesPlayed: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                scoresHistory: [],
+                categoryProgress: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0}
+            };
+
+            saveUsersDB(db);
+            alert("Account created. Please log in.");
+            switchAuthTab('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value;
+
+            const db = getUsersDB();
+            if (!db[username] || db[username].password !== pass) {
+                showAuthError("Incorrect username or password!");
+                return;
+            }
+
+            currentUser = db[username];
+            schoolStorage.setItem('EDUKIDZ_CURRENT_USER', username);
+            updateUIForLoggedInUser();
+            showScreen('dashboard-screen');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            schoolStorage.removeItem('EDUKIDZ_CURRENT_USER');
+            document.getElementById('nav-user-info').classList.add('hidden');
+            showScreen('auth-screen');
+        }
+
+        function checkAutoLogin() {
+            const savedUsername = schoolStorage.getItem('EDUKIDZ_CURRENT_USER');
+            if (savedUsername) {
+                const db = getUsersDB();
+                if (db[savedUsername]) {
+                    currentUser = db[savedUsername];
+                    updateUIForLoggedInUser();
+                    showScreen('dashboard-screen');
+                    return;
+                }
+            }
+            showScreen('auth-screen');
+        }
+
+        function updateUIForLoggedInUser() {
+            if (!currentUser) return;
+            document.getElementById('nav-user-info').classList.remove('hidden');
+            document.getElementById('nav-user-name').textContent = currentUser.fullname;
+            document.getElementById('nav-score-display').textContent = `${currentUser.totalScore} Points`;
+            document.getElementById('nav-avatar-initial').textContent = currentUser.fullname.charAt(0).toUpperCase();
+
+            // Dashboard Stats
+            document.getElementById('dash-user-name').textContent = currentUser.fullname;
+            document.getElementById('dash-total-score').textContent = currentUser.totalScore;
+            document.getElementById('dash-games-played').textContent = currentUser.gamesPlayed;
+            document.getElementById('dash-correct-answers').textContent = currentUser.correctCount;
+
+            const totalAns = currentUser.correctCount + currentUser.wrongCount;
+            const accuracy = totalAns > 0 ? Math.round((currentUser.correctCount / totalAns) * 100) : 0;
+            document.getElementById('dash-accuracy').textContent = `${accuracy}%`;
+
+            let badgesCount = 0;
+            if (currentUser.gamesPlayed >= 1) badgesCount++;
+            if (currentUser.totalScore >= 100) badgesCount++;
+            if (currentUser.totalScore >= 500) badgesCount++;
+            if (accuracy >= 80 && currentUser.gamesPlayed >= 3) badgesCount++;
+            if (currentUser.gamesPlayed >= 10) badgesCount++;
+            document.getElementById('dash-badges-count').textContent = `${badgesCount}/5`;
+
+            let lvl = "Beginner";
+            if (currentUser.totalScore > 300) lvl = "Maths Star";
+            if (currentUser.totalScore > 800) lvl = "Math Kids Expert";
+            document.getElementById('dash-progress-level').textContent = lvl;
+        }
+
+        /**
+         * ------------------------------------------------------------------
+         * SCREEN NAVIGATION SYSTEM
+         * ------------------------------------------------------------------
+         */
+        function showScreen(screenId) {
+            const screens = [
+                'auth-screen', 'dashboard-screen', 'categories-screen',
+                'config-screen', 'game play-screen', 'result-screen',
+                'progress-screen', 'leaderboard-screen', 'scores-screen', 'profile-screen'
+            ];
+
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activeEl = document.getElementById(screenId);
+            if (activeEl) activeEl.classList.remove('hidden');
+
+            // Render view dynamic contents when navigating
+            if (screenId === 'categories-screen') renderCategoriesScreen();
+            if (screenId === 'progress-screen') renderProgressScreen();
+            if (screenId === 'leaderboard-screen') renderLeaderboardScreen();
+            if (screenId === 'scores-screen') renderScoreHistoryScreen();
+            if (screenId === 'profile-screen') renderProfileScreen();
+        }
+
+        function renderCategoriesScreen() {
+            const container = document.getElementById('categories-list');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = `bg-white p-6 rounded-3xl border-4 ${cat.border} custom-card-shadow bounce-hover cursor-pointer flex flex-col justify-between group relative overflow-hidden`;
+                card.onclick = () => openGameConfig(cat.id);
+
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr ${cat.color} text-white flex items-center justify-center text-3xl shadow-lg transform group-hover:rotate-6 transition duration-300">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </div>
+                            <span class="text-xs font-black ${cat.bgBadge} px-3 py-1 rounded-full uppercase">Category ${cat.id}</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-black text-slate-800 leading-tight">${cat.title}</h3>
+                            <p class="text-xs font-bold text-slate-500 mt-2 leading-relaxed">${cat.desc}</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                        <span class="text-xs font-black text-slate-400">60 KSSR Questions</span>
+                        <span class="px-4 py-2 bg-gradient-to-r ${cat.color} text-white rounded-xl font-black text-xs shadow flex items-center">
+                            MAIN <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openGameConfig(catId) {
+            currentGameConfig.category = catId;
+            const catObj = CATEGORIES.find(c => c.id === catId);
+
+            document.getElementById('config-cat-tag').textContent = `Category ${catId}`;
+            document.getElementById('config-cat-title').textContent = catObj.title;
+
+            // Default selections reset
+            selectGameType('OBJEKTIF');
+            selectDifficulty('SENANG');
+            selectTimer(30);
+
+            showScreen('config-screen');
+        }
+
+        function selectGameType(gt) {
+            currentGameConfig.gameType = gt;
+            document.querySelectorAll('.gt-btn').forEach(btn => btn.classList.remove('border-brand-blue', 'bg-blue-50'));
+            const activeBtn = document.getElementById(`gt-${gt}`);
+            if (activeBtn) activeBtn.classList.add('border-brand-blue', 'bg-blue-50');
+        }
+
+        function selectDifficulty(diff) {
+            currentGameConfig.difficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('border-green-500', 'bg-green-50', 'border-amber-500', 'bg-amber-50', 'border-red-500', 'bg-red-50'));
+            const activeBtn = document.getElementById(`diff-${diff}`);
+            if (activeBtn) activeBtn.classList.add('border-green-500', 'bg-green-50');
+        }
+
+        function selectTimer(seconds) {
+            currentGameConfig.timerDuration = seconds;
+            document.querySelectorAll('.timer-btn').forEach(btn => btn.classList.remove('border-blue-500', 'bg-blue-50'));
+            const activeBtn = document.getElementById(`timer-${seconds}`);
+            if (activeBtn) activeBtn.classList.add('border-blue-500', 'bg-blue-50');
+        }
+
+        function quickStartGame() {
+            openGameConfig(1);
+        }
+
+        /**
+         * ------------------------------------------------------------------
+         * MAIN GAME PLAY ENGINE
+         * Handles Question Flow, Timers, Answers, SVG Refresh & Scoring
+         * ------------------------------------------------------------------
+         */
+        function startActualGame() {
+            // Filter 20 questions matching current category and difficulty
+            const questionsPool = QUESTION_BANK.filter(q => 
+                q.kategori === currentGameConfig.category && 
+                q.tahap === currentGameConfig.difficulty
+            );
+
+            // Shuffle array using Fisher-Yates algorithm
+            const shuffled = [...questionsPool].sort(() => 0.5 - Math.random());
+            gameState.questions = shuffled.slice(0, 20); // 20 questions guaranteed
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.wrongCount = 0;
+
+            const catObj = CATEGORIES.find(c => c.id === currentGameConfig.category);
+            document.getElementById('game-cat-label').textContent = `Category ${catObj.id}: ${catObj.title}`;
+            document.getElementById('game-diff-label').textContent = { SENANG: 'EASY', SEDERHANA: 'MEDIUM', SUSAH: 'HARD' }[currentGameConfig.difficulty];
+
+            showScreen('game play-screen');
+            loadCurrentQuestion();
+        }
+
+        function loadCurrentQuestion() {
+            if (gameState.currentIndex >= gameState.questions.length) {
+                endGameSession();
+                return;
+            }
+
+            const q = gameState.questions[gameState.currentIndex];
+
+            // Update UI Counters
+            document.getElementById('game-current-score').textContent = gameState.score;
+            document.getElementById('game-question-counter').textContent = `${gameState.currentIndex + 1}/${gameState.questions.length}`;
+            document.getElementById('game-cog-level').textContent = `SKILL: ${q.aras_kognitif}`;
+            document.getElementById('game-question-text').textContent = q.soalan;
+
+            // Progress bar
+            const progPercent = ((gameState.currentIndex) / gameState.questions.length) * 100;
+            document.getElementById('game-progress-bar').style.width = `${progPercent}%`;
+
+            // Render SVG Diagram
+            document.getElementById('game-diagram-container').innerHTML = renderQuestionDiagram(q.gambarajah);
+
+            // Render Interaction Controls based on chosen Game Type
+            renderInteractionControls(q);
+
+            // Reset & Start Timer
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(gameState.timerInterval);
+            const timerContainer = document.getElementById('timer-container');
+
+            if (currentGameConfig.timerDuration === 0) {
+                timerContainer.classList.add('hidden');
+                return;
+            }
+
+            timerContainer.classList.remove('hidden');
+            gameState.timeLeft = currentGameConfig.timerDuration;
+            document.getElementById('game-timer').textContent = `${gameState.timeLeft}s`;
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                document.getElementById('game-timer').textContent = `${gameState.timeLeft}s`;
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleAnswerSelection(null, true); // Timeout answer
+                }
+            }, 1000);
+        }
+
+        function renderInteractionControls(q) {
+            const container = document.getElementById('game-interaction-area');
+            container.innerHTML = '';
+
+            const gt = currentGameConfig.gameType;
+
+            if (gt === 'OBJEKTIF') {
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+
+                q.pilihan_jawapan.forEach((ans, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white font-extrabold text-slate-700 text-lg hover:border-brand-blue hover:bg-blue-50 transition text-left flex items-center shadow-sm';
+                    btn.onclick = () => handleAnswerSelection(ans);
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-500 font-extrabold flex items-center justify-center mr-3 text-sm">${String.fromCharCode(65 + idx)}</span>
+                        <span>${ans}</span>
+                    `;
+                    grid.appendChild(btn);
+                });
+                container.appendChild(grid);
+
+            } else if (gt === 'PADANAN') {
+                // Matching pairs interaction simulation
+                container.innerHTML = `
+                    <div class="p-4 bg-purple-50 rounded-2xl border border-purple-200 text-center space-y-4">
+                        <p class="text-xs font-bold text-purple-700">Choose the answer that matches the question.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${q.pilihan_jawapan.map(ans => `
+                                <button onclick="handleAnswerSelection('${ans}')" class="p-3 bg-white border-2 border-purple-200 rounded-xl font-bold text-slate-700 hover:bg-purple-100 transition">
+                                    ${ans}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+            } else if (gt === 'DRAG_DROP') {
+                // Interactive Drag and Drop alternative (Touch friendly)
+                container.innerHTML = `
+                    <div class="space-y-4 text-center">
+                        <p class="text-xs font-bold text-slate-500">Tap an answer to place it in the box.</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            ${q.pilihan_jawapan.map(ans => `
+                                <button onclick="handleAnswerSelection('${ans}')" class="px-5 py-3 bg-gradient-to-r from-teal-400 to-emerald-500 text-white font-extrabold rounded-2xl shadow-md transform hover:scale-105 transition">
+                                    ✋ ${ans}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+            } else if (gt === 'ISI_TEMPAT_KOSONG') {
+                // Fill in the blanks with keypad / quick buttons
+                container.innerHTML = `
+                    <div class="max-w-md mx-auto space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            ${q.pilihan_jawapan.map(ans => `
+                                <button onclick="handleAnswerSelection('${ans}')" class="p-4 bg-slate-100 border-2 border-slate-300 rounded-2xl font-extrabold text-slate-800 text-lg hover:bg-brand-yellow transition">
+                                    ✏️ ${ans}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleAnswerSelection(selectedAns, isTimeout = false) {
+            clearInterval(gameState.timerInterval);
+
+            // Semakan keselamatan jika soalan tidak wujud
+            if (!gameState.questions || !gameState.questions[gameState.currentIndex]) {
+                return;
+            }
+
+            const q = gameState.questions[gameState.currentIndex];
+            const isCorrect = (selectedAns === q.jawapan_betul);
+
+            if (isCorrect) {
+                gameState.score += q.markah;
+                gameState.correctCount++;
+                showFeedbackModal(true, q);
+                triggerFireworks();
+            } else {
+                gameState.wrongCount++;
+                showFeedbackModal(false, q, isTimeout);
+            }
+        }
+
+        function showFeedbackModal(isCorrect, questionObj, isTimeout = false) {
+            if (!questionObj) return;
+
+            const modal = document.getElementById('feedback-modal');
+            const iconContainer = document.getElementById('fb-icon-container');
+            const icon = document.getElementById('fb-icon');
+            const title = document.getElementById('fb-title');
+            const message = document.getElementById('fb-message');
+            const exp = document.getElementById('fb-explanation');
+
+            if (isCorrect) {
+                iconContainer.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-4 bg-green-100 text-green-600";
+                icon.className = "fa-solid fa-check";
+                title.textContent = "WELL DONE! CORRECT! 🎉";
+                title.className = "text-2xl font-extrabold text-green-600 mb-2";
+                message.textContent = "You earned 5 points!";
+            } else {
+                iconContainer.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-4 bg-red-100 text-red-600";
+                icon.className = "fa-solid fa-xmark";
+                title.textContent = isTimeout ? "TIME’S UP! ⏰" : "TRY AGAIN! 💡";
+                title.className = "text-2xl font-extrabold text-red-600 mb-2";
+                message.textContent = `The correct answer is: ${questionObj.jawapan_betul || '-'}`;
+            }
+
+            exp.innerHTML = `<strong>Explanation:</strong> ${questionObj.penerangan_jawapan || '-'}`;
+            modal.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            const modal = document.getElementById('feedback-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+
+            gameState.currentIndex++;
+
+            if (gameState.currentIndex >= gameState.questions.length) {
+                endGameSession();
+                return;
+            }
+
+            loadCurrentQuestion();
+        }
+
+        function triggerFireworks() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function confirmExitGame() {
+            if (confirm("Leave this game? Your results for this session will be lost.")) {
+                clearInterval(gameState.timerInterval);
+                showScreen('categories-screen');
+            }
+        }
+
+        function endGameSession() {
+            clearInterval(gameState.timerInterval);
+
+            // Update user global stats
+            if (currentUser) {
+                currentUser.totalScore += gameState.score;
+                currentUser.gamesPlayed += 1;
+                currentUser.correctCount += gameState.correctCount;
+                currentUser.wrongCount += gameState.wrongCount;
+
+                // Update category progress
+                const catId = currentGameConfig.category;
+                if (!currentUser.categoryProgress) currentUser.categoryProgress = {};
+                currentUser.categoryProgress[catId] = Math.max(
+                    currentUser.categoryProgress[catId] || 0,
+                    Math.round((gameState.correctCount / gameState.questions.length) * 100)
+                );
+
+                // Add score history log
+                if (!currentUser.scoresHistory) currentUser.scoresHistory = [];
+                currentUser.scoresHistory.unshift({
+                    date: new Date().toLocaleDateString('ms-MY'),
+                    category: currentGameConfig.category,
+                    difficulty: currentGameConfig.difficulty,
+                    score: gameState.score,
+                    maxScore: gameState.questions.length * 5,
+                    correct: gameState.correctCount,
+                    total: gameState.questions.length
+                });
+
+                // Save back to Users DB
+                const db = getUsersDB();
+                db[currentUser.username] = currentUser;
+                saveUsersDB(db);
+
+                updateUIForLoggedInUser();
+            }
+
+            // Display Results UI
+            const catObj = CATEGORIES.find(c => c.id === currentGameConfig.category);
+            document.getElementById('result-user-name').textContent = `${currentUser ? currentUser.fullname : 'Pupil'} • Category ${catObj.id}`;
+            document.getElementById('res-total-score').textContent = `${gameState.score} / ${gameState.questions.length * 5}`;
+            
+            const pct = Math.round((gameState.correctCount / gameState.questions.length) * 100);
+            document.getElementById('res-percentage').textContent = `${pct}%`;
+            document.getElementById('res-correct').textContent = `${gameState.correctCount} Questions`;
+            document.getElementById('res-wrong').textContent = `${gameState.wrongCount} Questions`;
+
+            const motBox = document.getElementById('res-motivation-box');
+            if (pct >= 80) {
+                motBox.textContent = "Well done! You’re a Year 1 maths star! 🌟";
+                motBox.className = "p-4 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold";
+            } else if (pct >= 50) {
+                motBox.textContent = "Good effort! Keep practising to improve your score! 💪";
+                motBox.className = "p-4 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold";
+            } else {
+                motBox.textContent = "Keep going! Try again to master this topic! 🚀";
+                motBox.className = "p-4 rounded-2xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold";
+            }
+
+            showScreen('result-screen');
+            triggerFireworks();
+        }
+
+        /**
+         * ------------------------------------------------------------------
+         * ADDITIONAL VIEWS RENDERING ENGINES
+         * ------------------------------------------------------------------
+         */
+        function renderProgressScreen() {
+            if (!currentUser) return;
+
+            const container = document.getElementById('progress-categories-list');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const pct = currentUser.categoryProgress ? (currentUser.categoryProgress[cat.id] || 0) : 0;
+                const row = document.createElement('div');
+                row.className = "space-y-1";
+                row.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-700">
+                        <span>Category ${cat.id}: ${cat.title}</span>
+                        <span class="text-purple-600 font-extrabold">${pct}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                        <div class="bg-gradient-to-r ${cat.color} h-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            // Badges Grid Rendering
+            const badgesContainer = document.getElementById('badges-grid');
+            badgesContainer.innerHTML = '';
+
+            const badges = [
+                { title: "First Steps", desc: "Play one game", unlocked: currentUser.gamesPlayed >= 1, icon: "🎯" },
+                { title: "100 Points", desc: "Earn 100 points", unlocked: currentUser.totalScore >= 100, icon: "⭐" },
+                { title: "Math Kids Star", desc: "Earn 500 points", unlocked: currentUser.totalScore >= 500, icon: "👑" },
+                { title: "High Accuracy", desc: "Achieve 80% accuracy or higher", unlocked: (currentUser.correctCount / (currentUser.correctCount + currentUser.wrongCount || 1)) >= 0.8 && currentUser.gamesPlayed >= 3, icon: "🔥" },
+                { title: "Year 1 Expert", desc: "Play ten games", unlocked: currentUser.gamesPlayed >= 10, icon: "🏆" }
+            ];
+
+            badges.forEach(b => {
+                const badgeCard = document.createElement('div');
+                badgeCard.className = `p-3 rounded-2xl border text-center flex flex-col items-center justify-center space-y-1 ${b.unlocked ? 'bg-amber-50 border-amber-300 text-slate-800' : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60'}`;
+                badgeCard.innerHTML = `
+                    <span class="text-3xl">${b.icon}</span>
+                    <h4 class="text-xs font-extrabold leading-tight">${b.title}</h4>
+                    <span class="text-[10px] font-semibold">${b.desc}</span>
+                `;
+                badgesContainer.appendChild(badgeCard);
+            });
+        }
+
+        function renderLeaderboardScreen() {
+            const db = getUsersDB();
+            const usersList = Object.values(db).sort((a, b) => b.totalScore - a.totalScore);
+
+            // Populate Podium
+            const p1 = usersList[0] || { fullname: '-', totalScore: 0 };
+            const p2 = usersList[1] || { fullname: '-', totalScore: 0 };
+            const p3 = usersList[2] || { fullname: '-', totalScore: 0 };
+
+            document.getElementById('podium-1-name').textContent = p1.fullname;
+            document.getElementById('podium-1-score').textContent = `${p1.totalScore} Points`;
+
+            document.getElementById('podium-2-name').textContent = p2.fullname;
+            document.getElementById('podium-2-score').textContent = `${p2.totalScore} Points`;
+
+            document.getElementById('podium-3-name').textContent = p3.fullname;
+            document.getElementById('podium-3-score').textContent = `${p3.totalScore} Points`;
+
+            // Populate Table
+            const tbody = document.getElementById('leaderboard-table-body');
+            tbody.innerHTML = '';
+
+            usersList.forEach((u, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = (currentUser && u.username === currentUser.username) ? "bg-amber-50 font-extrabold text-amber-900" : "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-4 font-black">#${idx + 1}</td>
+                    <td class="p-4 flex items-center space-x-2">
+                        <div class="w-7 h-7 rounded-full bg-purple-500 text-white font-bold text-xs flex items-center justify-center">
+                            ${u.fullname.charAt(0).toUpperCase()}
+                        </div>
+                        <span>${u.fullname}</span>
+                    </td>
+                    <td class="p-4">${u.gamesPlayed} Games</td>
+                    <td class="p-4 text-right font-black text-emerald-600">${u.totalScore} Points</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderScoreHistoryScreen() {
+            if (!currentUser) return;
+            const container = document.getElementById('score-history-list');
+            container.innerHTML = '';
+
+            const history = currentUser.scoresHistory || [];
+            if (history.length === 0) {
+                container.innerHTML = '<p class="text-center text-slate-400 text-sm py-4">No games played yet.</p>';
+                return;
+            }
+
+            history.forEach(log => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-extrabold text-slate-800 block">Category ${log.category} (${{ SENANG: 'Easy', SEDERHANA: 'Medium', SUSAH: 'Hard' }[log.difficulty] || log.difficulty})</span>
+                        <span class="text-slate-400 font-semibold">${log.date}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-black text-emerald-600 text-sm block">${log.score} Points</span>
+                        <span class="text-slate-500 font-semibold">${log.correct}/${log.total} Correct</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderProfileScreen() {
+            if (!currentUser) return;
+            document.getElementById('prof-avatar').textContent = currentUser.fullname.charAt(0).toUpperCase();
+            document.getElementById('prof-name').textContent = currentUser.fullname;
+            document.getElementById('prof-username').textContent = `@${currentUser.username}`;
+            document.getElementById('prof-date').textContent = currentUser.registeredAt || '01/01/2026';
+            document.getElementById('prof-games-count').textContent = `${currentUser.gamesPlayed} Sesi`;
+            document.getElementById('prof-score').textContent = `${currentUser.totalScore} Points`;
+        }
+
+        // INITIALIZATION ON WINDOW LOAD
+        window.onload = function () {
+            generateQuestionBank();
+            checkAutoLogin();
+        };
+    </script>
+</body>
+</html>

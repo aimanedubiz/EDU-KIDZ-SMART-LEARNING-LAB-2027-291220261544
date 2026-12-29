@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDU KIDZ PRESCHOOL – FUN MATHS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandPink: '#FF6B9B',
+                        brandBlue: '#4D96FF',
+                        brandYellow: '#FFD93D',
+                        brandGreen: '#6BCB77',
+                        brandPurple: '#9B51E0',
+                        brandOrange: '#FF8400'
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', 'Quicksand', sans-serif;
+            background-color: #F0F7FF;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .btn-bounce {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .pulse-star {
+            animation: pulseStar 1.5s infinite alternate;
+        }
+        @keyframes pulseStar {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15) rotate(5deg); }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #FFD93D;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Top Navigation / App Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-md sticky top-0 z-40 px-4 py-3 border-b-4 border-brandBlue">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('home-screen')">
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-brandYellow rounded-2xl flex items-center justify-center text-xl md:text-2xl shadow-inner border-2 border-amber-400">
+                    🧮
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-2xl font-bold text-brandPurple leading-none">EDU KIDZ</h1>
+                    <span class="text-xs md:text-sm font-semibold text-brandPink tracking-wider">FUN MATHS</span>
+                </div>
+            </div>
+
+            <!-- Current User Status Header -->
+            <div id="nav-user-info" class="hidden flex items-center space-x-3 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
+                <span id="nav-avatar" class="text-2xl floating">👧</span>
+                <div class="text-left hidden sm:block">
+                    <p id="nav-username" class="text-sm font-bold text-slate-700 leading-tight">Player</p>
+                    <p id="nav-score" class="text-xs font-bold text-brandGreen">⭐ 0 Points</p>
+                </div>
+                <button onclick="logoutUser()" class="text-slate-400 hover:text-red-500 p-1 transition" title="Log Out">
+                    <i class="fas fa-sign-out-alt text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Application Container -->
+    <main class="max-w-5xl mx-auto w-full p-4 flex-grow flex flex-col justify-center my-2">
+
+        <!-- 1. AUTH SCREEN (LOGIN / REGISTER) -->
+        <section id="auth-screen" class="w-full max-w-md mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-brandBlue text-center relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-28 h-28 bg-brandYellow/30 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-brandPink/30 rounded-full blur-xl"></div>
+
+            <span class="text-5xl md:text-6xl mb-2 inline-block floating">🎨</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-brandPurple mb-1">Welcome!</h2>
+            <p class="text-sm text-slate-500 mb-6 font-semibold">"Learn Maths as You Play!"</p>
+
+            <!-- Toggle Auth Tabs -->
+            <div class="flex bg-slate-100 rounded-full p-1 mb-6 border border-slate-200">
+                <button id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-full font-bold text-sm bg-brandBlue text-white shadow-md transition">Log In</button>
+                <button id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-full font-bold text-sm text-slate-600 hover:text-brandBlue transition">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">USERNAME</label>
+                    <input type="text" id="login-username" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-brandBlue focus:outline-none text-slate-700 font-bold" placeholder="e.g. adam123">
+                </div>
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">PASSWORD</label>
+                    <input type="password" id="login-password" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-brandBlue focus:outline-none text-slate-700 font-bold" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-brandGreen text-white rounded-2xl font-bold text-lg shadow-lg hover:bg-green-600 btn-bounce border-b-4 border-green-700">
+                    <i class="fas fa-sign-in-alt mr-2"></i> LOG IN
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">PLAYER NICKNAME</label>
+                    <input type="text" id="reg-nickname" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-brandBlue focus:outline-none text-slate-700 font-bold" placeholder="e.g. Adik Adam">
+                </div>
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">CHOOSE A USERNAME</label>
+                    <input type="text" id="reg-username" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-brandBlue focus:outline-none text-slate-700 font-bold" placeholder="adam123">
+                </div>
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">PASSWORD</label>
+                    <input type="password" id="reg-password" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-brandBlue focus:outline-none text-slate-700 font-bold" placeholder="••••••••">
+                </div>
+                <div>
+                    <label class="block text-left text-xs font-bold text-slate-600 mb-1 ml-2">CHOOSE AN AVATAR</label>
+                    <div class="grid grid-cols-5 gap-2 p-2 bg-slate-50 rounded-2xl border-2 border-slate-200" id="avatar-selector">
+                        <button type="button" onclick="selectAvatar('👧')" class="avatar-opt text-2xl p-2 rounded-xl bg-white border-2 border-brandBlue shadow-sm">👧</button>
+                        <button type="button" onclick="selectAvatar('👦')" class="avatar-opt text-2xl p-2 rounded-xl bg-slate-100 hover:bg-white border border-slate-200">👦</button>
+                        <button type="button" onclick="selectAvatar('🐱')" class="avatar-opt text-2xl p-2 rounded-xl bg-slate-100 hover:bg-white border border-slate-200">🐱</button>
+                        <button type="button" onclick="selectAvatar('🦁')" class="avatar-opt text-2xl p-2 rounded-xl bg-slate-100 hover:bg-white border border-slate-200">🦁</button>
+                        <button type="button" onclick="selectAvatar('🐼')" class="avatar-opt text-2xl p-2 rounded-xl bg-slate-100 hover:bg-white border border-slate-200">🐼</button>
+                    </div>
+                    <input type="hidden" id="selected-avatar-val" value="👧">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-brandPink text-white rounded-2xl font-bold text-lg shadow-lg hover:bg-pink-600 btn-bounce border-b-4 border-pink-700">
+                    <i class="fas fa-user-plus mr-2"></i> CREATE ACCOUNT
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. HOME SCREEN -->
+        <section id="home-screen" class="hidden w-full space-y-6">
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-brandPurple to-brandBlue text-white p-6 md:p-8 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between border-4 border-white relative overflow-hidden">
+                <div class="z-10 text-center md:text-left mb-4 md:mb-0">
+                    <span class="bg-white/20 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">EDU KIDZ PRESCHOOL</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-wide mb-1">WELCOME!</h2>
+                    <p class="text-yellow-300 font-semibold text-lg md:text-xl">“Learn Maths as You Play!”</p>
+                    <div class="mt-4 flex items-center justify-center md:justify-start space-x-3 bg-black/20 p-2 rounded-2xl inline-flex">
+                        <span id="home-user-avatar" class="text-3xl">👧</span>
+                        <div>
+                            <p id="home-user-name" class="font-bold text-base">Young Player</p>
+                            <p id="home-user-progress" class="text-xs text-blue-200">Progress: 0 Games Completed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="z-10 flex flex-col items-center justify-center">
+                    <div class="w-24 h-24 md:w-32 md:h-32 bg-white/20 rounded-full flex items-center justify-center text-6xl md:text-7xl floating shadow-2xl border-4 border-white/40">
+                        🚀
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Action Buttons Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="quickPlay()" class="p-5 bg-brandGreen text-white rounded-3xl shadow-lg border-b-4 border-green-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">🎮</span>
+                    <span class="font-extrabold text-lg">START PLAYING</span>
+                </button>
+                <button onclick="showScreen('age-screen')" class="p-5 bg-brandYellow text-slate-800 rounded-3xl shadow-lg border-b-4 border-amber-500 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">🎂</span>
+                    <span class="font-extrabold text-lg">CHOOSE AN AGE</span>
+                </button>
+                <button onclick="showScreen('category-screen')" class="p-5 bg-brandBlue text-white rounded-3xl shadow-lg border-b-4 border-blue-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">📚</span>
+                    <span class="font-extrabold text-lg">CATEGORIES</span>
+                </button>
+                <button onclick="showScreen('my-games-screen')" class="p-5 bg-brandPink text-white rounded-3xl shadow-lg border-b-4 border-pink-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">📊</span>
+                    <span class="font-extrabold text-lg">MY GAMES</span>
+                </button>
+                <button onclick="showScreen('my-games-screen')" class="p-5 bg-brandPurple text-white rounded-3xl shadow-lg border-b-4 border-purple-800 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">⭐</span>
+                    <span class="font-extrabold text-lg">SCORE HISTORY</span>
+                </button>
+                <button onclick="showScreen('leaderboard-screen')" class="p-5 bg-brandOrange text-white rounded-3xl shadow-lg border-b-4 border-orange-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">🏆</span>
+                    <span class="font-extrabold text-lg">LEADERBOARD</span>
+                </button>
+                <button onclick="showScreen('profile-screen')" class="p-5 bg-teal-500 text-white rounded-3xl shadow-lg border-b-4 border-teal-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">👤</span>
+                    <span class="font-extrabold text-lg">MY PROFILE</span>
+                </button>
+                <button onclick="logoutUser()" class="p-5 bg-rose-500 text-white rounded-3xl shadow-lg border-b-4 border-rose-700 hover:brightness-105 btn-bounce flex flex-col items-center justify-center space-y-2">
+                    <span class="text-4xl">🚪</span>
+                    <span class="font-extrabold text-lg">LOG OUT</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. AGE SELECTION SCREEN -->
+        <section id="age-screen" class="hidden w-full max-w-3xl mx-auto space-y-6 text-center">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-brandYellow">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-brandPurple mb-2">CHOOSE YOUR AGE 🎈</h2>
+                <p class="text-slate-600 font-semibold">Choose your age to see questions for your group.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Age 4 -->
+                <div onclick="selectAge(4)" class="cursor-pointer bg-white p-6 rounded-3xl shadow-xl border-4 border-blue-300 hover:border-brandBlue hover:scale-105 transition btn-bounce flex flex-col items-center justify-between space-y-4">
+                    <span class="text-6xl floating">🧸</span>
+                    <div>
+                        <h3 class="text-2xl font-bold text-brandBlue">AGE 4</h3>
+                        <p class="text-xs text-slate-500 font-semibold mt-2">Recognise numbers, shapes and colours, and count objects.</p>
+                    </div>
+                    <span class="w-full py-2 bg-blue-100 text-brandBlue font-bold rounded-xl text-sm">AGE 4</span>
+                </div>
+                <!-- Age 5 -->
+                <div onclick="selectAge(5)" class="cursor-pointer bg-white p-6 rounded-3xl shadow-xl border-4 border-green-300 hover:border-brandGreen hover:scale-105 transition btn-bounce flex flex-col items-center justify-between space-y-4">
+                    <span class="text-6xl floating" style="animation-delay: 0.5s;">🚀</span>
+                    <div>
+                        <h3 class="text-2xl font-bold text-brandGreen">AGE 5</h3>
+                        <p class="text-xs text-slate-500 font-semibold mt-2">Count, compare, complete patterns, match objects and solve simple problems.</p>
+                    </div>
+                    <span class="w-full py-2 bg-green-100 text-brandGreen font-bold rounded-xl text-sm">AGE 5</span>
+                </div>
+                <!-- Age 6 -->
+                <div onclick="selectAge(6)" class="cursor-pointer bg-white p-6 rounded-3xl shadow-xl border-4 border-pink-300 hover:border-brandPink hover:scale-105 transition btn-bounce flex flex-col items-center justify-between space-y-4">
+                    <span class="text-6xl floating" style="animation-delay: 1s;">🎓</span>
+                    <div>
+                        <h3 class="text-2xl font-bold text-brandPink">AGE 6</h3>
+                        <p class="text-xs text-slate-500 font-semibold mt-2">Practise simple addition, subtraction, time, money and reasoning.</p>
+                    </div>
+                    <span class="w-full py-2 bg-pink-100 text-brandPink font-bold rounded-xl text-sm">AGE 6</span>
+                </div>
+            </div>
+
+            <button onclick="showScreen('home-screen')" class="px-6 py-3 bg-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-400 btn-bounce">
+                <i class="fas fa-arrow-left mr-2"></i> BACK
+            </button>
+        </section>
+
+        <!-- 4. CATEGORY SELECTION SCREEN -->
+        <section id="category-screen" class="hidden w-full max-w-4xl mx-auto space-y-6 text-center">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-brandBlue flex justify-between items-center">
+                <div class="text-left">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-brandPurple">MATHS CATEGORIES 📚</h2>
+                    <p class="text-slate-600 font-semibold text-sm">Each category has 10 questions.</p>
+                </div>
+                <div id="current-age-badge" class="bg-brandYellow text-slate-800 font-bold px-4 py-2 rounded-2xl text-sm border-2 border-amber-400">
+                    Selected Age: 5
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="category-grid">
+                <!-- Category A -->
+                <div onclick="selectCategory('A')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-indigo-200 hover:border-brandPurple cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-indigo-50 p-3 rounded-2xl">🔢</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-indigo-700">A: Numbers and Operations</h3>
+                        <p class="text-xs text-slate-500 font-medium">Count, match numbers, add and subtract.</p>
+                    </div>
+                </div>
+                <!-- Category B -->
+                <div onclick="selectCategory('B')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-emerald-200 hover:border-brandGreen cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-emerald-50 p-3 rounded-2xl">🔺</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-emerald-700">B: Shapes and Space</h3>
+                        <p class="text-xs text-slate-500 font-medium">Explore shapes, position and size.</p>
+                    </div>
+                </div>
+                <!-- Category C -->
+                <div onclick="selectCategory('C')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-amber-200 hover:border-brandYellow cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-amber-50 p-3 rounded-2xl">📏</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-amber-700">C: Measurement</h3>
+                        <p class="text-xs text-slate-500 font-medium">Compare length, height, mass and capacity.</p>
+                    </div>
+                </div>
+                <!-- Category D -->
+                <div onclick="selectCategory('D')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-sky-200 hover:border-brandBlue cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-sky-50 p-3 rounded-2xl">⏰</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-sky-700">D: Time and Sequence</h3>
+                        <p class="text-xs text-slate-500 font-medium">Recognise parts of the day and order daily activities.</p>
+                    </div>
+                </div>
+                <!-- Category E -->
+                <div onclick="selectCategory('E')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-rose-200 hover:border-brandPink cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-rose-50 p-3 rounded-2xl">💵</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-rose-700">E: Malaysian Money</h3>
+                        <p class="text-xs text-slate-500 font-medium">Identify coins and banknotes and practise paying for things.</p>
+                    </div>
+                </div>
+                <!-- Category F -->
+                <div onclick="selectCategory('F')" class="bg-white p-5 rounded-3xl shadow-md border-4 border-fuchsia-200 hover:border-fuchsia-500 cursor-pointer transition btn-bounce text-left flex items-start space-x-4">
+                    <div class="text-4xl bg-fuchsia-50 p-3 rounded-2xl">🧩</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-fuchsia-700">F: Patterns and Sorting</h3>
+                        <p class="text-xs text-slate-500 font-medium">Complete patterns, find matches and spot the odd one out.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center space-x-4">
+                <button onclick="showScreen('age-screen')" class="px-6 py-3 bg-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-400 btn-bounce">
+                    <i class="fas fa-arrow-left mr-2"></i> CHANGE AGE
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. GAME MODE & TIMER SELECTION SCREEN -->
+        <section id="game-setup-screen" class="hidden w-full max-w-2xl mx-auto space-y-6 text-center">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-brandPurple">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-brandPurple mb-1">GAME SETTINGS ⚙️</h2>
+                <p id="setup-summary-text" class="text-brandPink font-bold text-sm">Age: 5 | Category: Numbers and Operations</p>
+            </div>
+
+            <!-- Choose Game Interactive Type -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border-2 border-slate-200 space-y-3">
+                <h3 class="text-lg font-bold text-slate-700 text-left">1. CHOOSE A GAME FORMAT</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="setGameType('padanan')" id="gtype-padanan" class="gtype-btn p-3 rounded-2xl border-2 border-brandBlue bg-blue-50 font-bold text-brandBlue flex items-center justify-center space-x-2">
+                        <span>🧩</span> <span>MATCHING</span>
+                    </button>
+                    <button type="button" onclick="setGameType('objektif')" id="gtype-objektif" class="gtype-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600 flex items-center justify-center space-x-2">
+                        <span>🎯</span> <span>MULTIPLE CHOICE</span>
+                    </button>
+                    <button type="button" onclick="setGameType('dragdrop')" id="gtype-dragdrop" class="gtype-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600 flex items-center justify-center space-x-2">
+                        <span>🖐️</span> <span>DRAG & DROP</span>
+                    </button>
+                    <button type="button" onclick="setGameType('isitempat')" id="gtype-isitempat" class="gtype-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600 flex items-center justify-center space-x-2">
+                        <span>✏️</span> <span>FILL IN THE BLANK</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Choose Timer Option -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border-2 border-slate-200 space-y-3">
+                <h3 class="text-lg font-bold text-slate-700 text-left">2. CHOOSE A TIME LIMIT</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <button type="button" onclick="setTimerOption(30)" id="timer-30" class="timer-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600">
+                        ⏱️ 30 SECONDS
+                    </button>
+                    <button type="button" onclick="setTimerOption(60)" id="timer-60" class="timer-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600">
+                        ⏱️ 1 MINUTE
+                    </button>
+                    <button type="button" onclick="setTimerOption(0)" id="timer-0" class="timer-btn p-3 rounded-2xl border-2 border-brandGreen bg-green-50 font-bold text-brandGreen">
+                        ♾️ NO TIME LIMIT
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <button onclick="showScreen('category-screen')" class="px-6 py-3 bg-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-400 btn-bounce">
+                    <i class="fas fa-arrow-left mr-2"></i> BACK
+                </button>
+                <button onclick="startActualGame()" class="px-8 py-4 bg-brandGreen text-white rounded-2xl font-extrabold text-xl shadow-xl hover:bg-green-600 btn-bounce border-b-4 border-green-700">
+                    START GAME <i class="fas fa-play ml-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. ACTUAL GAMEPLAY SCREEN -->
+        <section id="game-play-screen" class="hidden w-full max-w-3xl mx-auto space-y-4">
+            <!-- Game Status Header Bar -->
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-4 border-brandBlue flex items-center justify-between">
+                <!-- Question Counter & Score -->
+                <div class="flex items-center space-x-4">
+                    <span id="game-q-num" class="bg-brandPurple text-white font-bold px-3 py-1.5 rounded-xl text-sm md:text-base">
+                        Question 1/10
+                    </span>
+                    <span id="game-score-badge" class="bg-brandYellow text-slate-800 font-extrabold px-3 py-1.5 rounded-xl text-sm md:text-base">
+                        ⭐ 0 Points
+                    </span>
+                </div>
+
+                <!-- Session Timer Indicator -->
+                <div id="timer-container" class="flex items-center space-x-2 bg-red-50 text-red-600 font-extrabold px-3 py-1.5 rounded-xl border border-red-200">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer-text">--:--</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden border border-slate-300">
+                <div id="game-progress-bar" class="bg-brandGreen h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Question Card Play Area -->
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl border-4 border-brandYellow relative min-h-[360px] flex flex-col justify-between">
+
+                <!-- Question Prompt Text & Visual Illustration -->
+                <div class="text-center space-y-4">
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 leading-snug">
+                        How many apples are there?
+                    </h3>
+
+                    <!-- Visual Illustration Canvas / Container -->
+                    <div id="question-visual" class="p-4 bg-blue-50 rounded-2xl border-2 border-blue-100 min-h-[140px] flex items-center justify-center flex-wrap gap-3 text-4xl">
+                        🍎 🍎 🍎
+                    </div>
+                </div>
+
+                <!-- Dynamic Interactive Answer Zone -->
+                <div id="interactive-answer-zone" class="mt-6">
+                    <!-- Dynamic Answer Buttons / Drag Drop Targets loaded via JS -->
+                </div>
+
+                <!-- Instant Feedback Popup / Overlay Area -->
+                <div id="feedback-overlay" class="hidden absolute inset-0 bg-white/95 rounded-3xl p-6 flex flex-col items-center justify-center text-center space-y-4 z-20">
+                    <div id="fb-icon" class="text-6xl pulse-star">🎉</div>
+                    <h4 id="fb-title" class="text-2xl md:text-3xl font-extrabold text-brandGreen">WELL DONE! CORRECT ANSWER!</h4>
+                    <p id="fb-explanation" class="text-slate-600 font-semibold max-w-md">You chose the correct answer.</p>
+                    <button id="fb-next-btn" onclick="nextQuestion()" class="px-8 py-3.5 bg-brandBlue text-white font-extrabold rounded-2xl shadow-lg hover:bg-blue-600 btn-bounce text-lg border-b-4 border-blue-800">
+                        NEXT QUESTION <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. GAME RESULT SCREEN -->
+        <section id="result-screen" class="hidden w-full max-w-2xl mx-auto space-y-6 text-center">
+            <div class="bg-white p-8 rounded-3xl shadow-xl border-4 border-brandGreen relative overflow-hidden">
+                <div class="text-6xl mb-2 floating">🏆</div>
+                <h2 id="result-title" class="text-3xl md:text-4xl font-extrabold text-brandPurple mb-1">GREAT WORK!</h2>
+                <p id="result-subtitle" class="text-slate-600 font-semibold mb-6">Time to celebrate!</p>
+
+                <!-- Detailed Summary Card -->
+                <div class="bg-slate-50 p-6 rounded-2xl border-2 border-slate-200 grid grid-cols-2 gap-4 text-left mb-6">
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">PLAYER</p>
+                        <p id="res-player" class="font-bold text-slate-700">Young Player</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">CATEGORY & AGE</p>
+                        <p id="res-cat" class="font-bold text-slate-700">Numbers (Age 5)</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">CORRECT / INCORRECT</p>
+                        <p id="res-score-count" class="font-bold text-slate-700">9 / 10</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold">ACCURACY</p>
+                        <p id="res-accuracy" class="font-bold text-brandGreen">90%</p>
+                    </div>
+                </div>
+
+                <!-- Final Score Big Badge -->
+                <div class="inline-block bg-brandYellow border-4 border-amber-400 px-8 py-4 rounded-3xl shadow-inner mb-6">
+                    <span class="text-xs font-bold text-amber-900 block">TOTAL SCORE</span>
+                    <span id="res-final-score" class="text-5xl font-black text-amber-950">90 / 100</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <button onclick="startActualGame()" class="py-3 bg-brandGreen text-white font-bold rounded-2xl shadow hover:bg-green-600 btn-bounce">
+                        🔄 PLAY AGAIN
+                    </button>
+                    <button onclick="showScreen('category-screen')" class="py-3 bg-brandBlue text-white font-bold rounded-2xl shadow hover:bg-blue-600 btn-bounce">
+                        📚 CATEGORIES
+                    </button>
+                    <button onclick="showScreen('my-games-screen')" class="py-3 bg-brandPink text-white font-bold rounded-2xl shadow hover:bg-pink-600 btn-bounce col-span-2 sm:col-span-1">
+                        📊 KEMAJUAN
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. MY GAMES / PROGRESS SCREEN -->
+        <section id="my-games-screen" class="hidden w-full max-w-4xl mx-auto space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-brandPink flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-brandPurple">MY GAMES AND SCORES 📊</h2>
+                    <p class="text-slate-600 font-semibold text-sm">See your scores and learning progress.</p>
+                </div>
+                <button onclick="showScreen('home-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300">
+                    <i class="fas fa-home"></i> HOME
+                </button>
+            </div>
+
+            <!-- Overall Stats Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow border-2 border-blue-200 text-center">
+                    <span class="text-3xl">🎮</span>
+                    <p class="text-xs text-slate-400 font-bold mt-1">GAMES COMPLETED</p>
+                    <p id="stat-total-games" class="text-2xl font-black text-brandBlue">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow border-2 border-yellow-200 text-center">
+                    <span class="text-3xl">⭐</span>
+                    <p class="text-xs text-slate-400 font-bold mt-1">TOTAL POINTS</p>
+                    <p id="stat-total-score" class="text-2xl font-black text-brandYellow">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow border-2 border-green-200 text-center">
+                    <span class="text-3xl">🥇</span>
+                    <p class="text-xs text-slate-400 font-bold mt-1">HIGHEST SCORE</p>
+                    <p id="stat-high-score" class="text-2xl font-black text-brandGreen">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow border-2 border-purple-200 text-center">
+                    <span class="text-3xl">🎯</span>
+                    <p class="text-xs text-slate-400 font-bold mt-1">ACCURACY</p>
+                    <p id="stat-accuracy" class="text-2xl font-black text-brandPurple">0%</p>
+                </div>
+            </div>
+
+            <!-- Category Progress Bars -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border-2 border-slate-200 space-y-4">
+                <h3 class="font-extrabold text-lg text-slate-800">Progress by Category</h3>
+                <div id="category-progress-list" class="space-y-3">
+                    <!-- Loaded dynamically via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. LEADERBOARD SCREEN -->
+        <section id="leaderboard-screen" class="hidden w-full max-w-3xl mx-auto space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-brandOrange flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-brandOrange">LEADERBOARD 🏆</h2>
+                    <p class="text-slate-600 font-semibold text-sm">Top Maths Players</p>
+                </div>
+                <button onclick="showScreen('home-screen')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300">
+                    <i class="fas fa-home"></i>
+                </button>
+            </div>
+
+            <!-- Filter Leaderboard by Age -->
+            <div class="flex justify-center bg-white p-2 rounded-2xl shadow border border-slate-200 space-x-2">
+                <button onclick="renderLeaderboard('all')" id="lb-tab-all" class="lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm bg-brandOrange text-white">All</button>
+                <button onclick="renderLeaderboard('4')" id="lb-tab-4" class="lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm text-slate-600">Age 4</button>
+                <button onclick="renderLeaderboard('5')" id="lb-tab-5" class="lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm text-slate-600">Age 5</button>
+                <button onclick="renderLeaderboard('6')" id="lb-tab-6" class="lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm text-slate-600">Age 6</button>
+            </div>
+
+            <!-- Leaderboard Rankings Table Container -->
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden">
+                <div class="p-4 bg-orange-50 font-bold text-slate-600 grid grid-cols-12 text-sm border-b border-orange-100">
+                    <span class="col-span-2 text-center">RANK</span>
+                    <span class="col-span-6">PLAYER</span>
+                    <span class="col-span-4 text-right">SCORE</span>
+                </div>
+                <div id="leaderboard-rows" class="divide-y divide-slate-100">
+                    <!-- Dynamic Leaderboard Rows -->
+                </div>
+            </div>
+            <p class="text-xs text-slate-400 text-center font-medium">* The leaderboard shows scores saved on this device.</p>
+        </section>
+
+        <!-- 10. PROFILE SCREEN -->
+        <section id="profile-screen" class="hidden w-full max-w-md mx-auto space-y-6 text-center">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-teal-400 space-y-4">
+                <div id="prof-avatar" class="text-7xl floating">👧</div>
+                <h2 id="prof-nickname" class="text-2xl font-extrabold text-slate-800">Young Player</h2>
+                <p id="prof-username" class="text-sm font-bold text-teal-600">@username</p>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-bold">Selected Age:</span>
+                        <span id="prof-age" class="font-bold text-slate-700">Age 5</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-bold">Total Score:</span>
+                        <span id="prof-score" class="font-bold text-brandGreen">0 ⭐</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-bold">Games Played:</span>
+                        <span id="prof-sessions" class="font-bold text-slate-700">0</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-2">
+                    <button onclick="showScreen('home-screen')" class="px-6 py-2.5 bg-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-400">
+                        BACK
+                    </button>
+                    <button onclick="logoutUser()" class="px-6 py-2.5 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600">
+                        LOG OUT
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 py-3 text-center border-t border-slate-200 text-xs font-semibold text-slate-500">
+        EDU KIDZ PRESCHOOL – FUN MATHS &bull; “Kecil-Kecil Belajar, Besar-Besar Berjaya!”
+    </footer>
+
+    <script>
+        // Synthesized Sound Effects (No external audio file dependencies)
+        const AudioFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playCorrect() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.3); // C6
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            },
+            playWrong() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            },
+            playClick() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        };
+
+        // Global Application State
+        let currentUser = null;
+        let selectedAge = 5;
+        let selectedCategory = 'A';
+        let selectedGameType = 'padanan'; // padanan, objektif, dragdrop, isitempat
+        let selectedTimerOption = 0; // 0, 30, 60
+        let currentQuestionIndex = 0;
+        let currentQuestions = [];
+        let sessionScore = 0;
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let questionAnswered = false;
+
+        // Comprehensive Question Bank: 10 unique questions for every Category (A-F) & Age (4, 5, 6)
+        const QUESTION_BANK = {
+            // CATEGORY A: Numbers and Operations
+            A: {
+                4: [
+                    { q: "Count the apples.", visual: "🍎 🍎", options: ["1", "2", "3"], ans: "2", exp: "There are 2 apples." },
+                    { q: "Which is the number 3?", visual: "❓", options: ["1", "3", "5"], ans: "3", exp: "This is the number 3." },
+                    { q: "Which group has more fish?", visual: "🐟 vs 🐟🐟🐟", options: ["🐟 (1)", "🐟🐟🐟 (3)"], ans: "🐟🐟🐟 (3)", exp: "3 fish are more than 1 fish." },
+                    { q: "How many stars are there?", visual: "⭐ ⭐ ⭐ ⭐", options: ["2", "4", "5"], ans: "4", exp: "There are 4 stars." },
+                    { q: "Match the number 1 to the correct group.", visual: "1️⃣", options: ["🐱", "🐱🐱🐱"], ans: "🐱", exp: "1 means one cat." },
+                    { q: "What number comes after 1?", visual: "1 , ___", options: ["2", "3", "4"], ans: "2", exp: "2 comes after 1." },
+                    { q: "Count the bananas.", visual: "🍌 🍌 🍌", options: ["2", "3", "4"], ans: "3", exp: "There are 3 bananas." },
+                    { q: "Which group has fewer balloons?", visual: "🎈 vs 🎈🎈🎈🎈", options: ["🎈 (1)", "🎈🎈🎈🎈 (4)"], ans: "🎈 (1)", exp: "1 balloon is fewer than 4 balloons." },
+                    { q: "Choose the number 5.", visual: "❓", options: ["2", "4", "5"], ans: "5", exp: "This is the number 5." },
+                    { q: "How many biscuits are there?", visual: "🍪 🍪 🍪 🍪 🍪", options: ["3", "4", "5"], ans: "5", exp: "There are 5 biscuits." }
+                ],
+                5: [
+                    { q: "How many balls are there altogether?", visual: "⚽⚽⚽ + ⚽⚽", options: ["4", "5", "6"], ans: "5", exp: "3 + 2 = 5 balls." },
+                    { q: "Find the missing number: 4, 5, ___, 7.", visual: "4 , 5 , ❓ , 7", options: ["6", "8", "3"], ans: "6", exp: "6 comes after 5." },
+                    { q: "There are 4 balloons. One pops. How many are left?", visual: "🎈🎈🎈🎈 - 🎈", options: ["2", "3", "4"], ans: "3", exp: "4 minus 1 leaves 3." },
+                    { q: "How many cars are there?", visual: "🚗 🚗 🚗 🚗 🚗 🚗", options: ["5", "6", "7"], ans: "6", exp: "There are 6 cars." },
+                    { q: "Which group has more apples?", visual: "🍎🍎🍎🍎 (4) vs 🍏🍏🍏 (3)", options: ["Red apples (4)", "Green apples (3)"], ans: "Red apples (4)", exp: "4 is more than 3." },
+                    { q: "What number comes before 9?", visual: "___ , 9", options: ["7", "8", "10"], ans: "8", exp: "8 comes before 9." },
+                    { q: "Count the flowers.", visual: "🌸 🌸 🌸 🌸 🌸 🌸 🌸", options: ["6", "7", "8"], ans: "7", exp: "There are 7 flowers." },
+                    { q: "Add 2 ducks and 2 ducks.", visual: "🦆🦆 + 🦆🦆", options: ["3", "4", "5"], ans: "4", exp: "2 plus 2 equals 4." },
+                    { q: "Count the doughnuts.", visual: "🍩 🍩 🍩 🍩 🍩 🍩 🍩 🍩", options: ["7", "8", "9"], ans: "8", exp: "There are 8 doughnuts." },
+                    { q: "You have 5 sweets and eat 2. How many are left?", visual: "🍬🍬🍬🍬🍬 - 🍬🍬", options: ["2", "3", "4"], ans: "3", exp: "5 minus 2 equals 3." }
+                ],
+                6: [
+                    { q: "What is 6 + 4?", visual: "🐱🐱🐱🐱🐱🐱 + 🐱🐱🐱🐱", options: ["9", "10", "11"], ans: "10", exp: "6 plus 4 equals 10." },
+                    { q: "What is 8 − 3?", visual: "⭐️⭐️⭐️⭐️⭐️⭐️⭐️⭐️ (Take away 3)", options: ["4", "5", "6"], ans: "5", exp: "8 minus 3 equals 5." },
+                    { q: "Find the missing number: 10, 11, ___, 13.", visual: "10, 11, ❓, 13", options: ["12", "14", "15"], ans: "12", exp: "The missing number is 12." },
+                    { q: "Put the numbers in order from smallest to greatest.", visual: "5, 2, 8", options: ["2, 5, 8", "8, 5, 2", "5, 8, 2"], ans: "2, 5, 8", exp: "From smallest to greatest, the order is 2, 5, 8." },
+                    { q: "What is 7 + 5?", visual: "🍎 x 7 + 🍎 x 5", options: ["11", "12", "13"], ans: "12", exp: "7 + 5 = 12." },
+                    { q: "What is 10 − 4?", visual: "🎈 x 10 - 🎈 x 4", options: ["5", "6", "7"], ans: "6", exp: "10 − 4 = 6." },
+                    { q: "How many cupcakes are shown?", visual: "🧁 x 12", options: ["10", "11", "12"], ans: "12", exp: "There are 12 cupcakes." },
+                    { q: "What number comes after 15?", visual: "15 , ___", options: ["14", "16", "17"], ans: "16", exp: "16 comes after 15." },
+                    { q: "What is 9 + 3?", visual: "🎁 x 9 + 🎁 x 3", options: ["11", "12", "13"], ans: "12", exp: "9 + 3 = 12." },
+                    { q: "There are 9 balloons. Five float away. How many are left?", visual: "🎈 x 9 (5 float away)", options: ["3", "4", "5"], ans: "4", exp: "9 minus 5 leaves 4." }
+                ]
+            },
+
+            // CATEGORY B: Shapes and Space
+            B: {
+                4: [
+                    { q: "Which shape is a circle?", visual: "🔴 vs ⬛", options: ["Circle (🔴)", "Square (⬛)"], ans: "Circle (🔴)", exp: "The circle has a round outline, like a wheel." },
+                    { q: "What is the name of this shape?", visual: "🔺", options: ["Circle", "Triangle", "Square"], ans: "Triangle", exp: "A triangle has 3 corners." },
+                    { q: "Which object is round?", visual: "⚽ vs 📦", options: ["Ball ⚽", "Box 📦"], ans: "Ball ⚽", exp: "The ball is round." },
+                    { q: "Where is the bird?", visual: "🌳 🕊️ (Above the tree)", options: ["Above the tree", "Under the tree"], ans: "Above the tree", exp: "The bird is above the tree." },
+                    { q: "What is the name of this shape?", visual: "🟦", options: ["Square", "Circle"], ans: "Square", exp: "A square has 4 equal sides." },
+                    { q: "Where is the cat?", visual: "📦 🐱 (Inside the box)", options: ["Inside the box", "Outside the box"], ans: "Inside the box", exp: "The cat is inside the box." },
+                    { q: "Which object looks like a triangle?", visual: "🍕 vs 🔴", options: ["Pizza slice 🍕", "Ball 🔴"], ans: "Pizza slice 🍕", exp: "The pizza slice is shaped like a triangle." },
+                    { q: "Where is the ball?", visual: "🪑 ⚽ (Under the chair)", options: ["On the chair", "Under the chair"], ans: "Under the chair", exp: "The ball is under the chair." },
+                    { q: "Which animal is bigger?", visual: "🐘 vs 🐭", options: ["Elephant 🐘", "Mouse 🐭"], ans: "Elephant 🐘", exp: "The elephant is bigger than the mouse." },
+                    { q: "What shape does this rubber look like?", visual: "🧽", options: ["Rectangle", "Circle"], ans: "Rectangle", exp: "The rubber has a rectangular outline." }
+                ],
+                5: [
+                    { q: "How many corners does a triangle have?", visual: "🔺", options: ["3", "4", "0"], ans: "3", exp: "A triangle has 3 corners." },
+                    { q: "Where is the boy standing?", visual: "🚗 👦 (Behind the car)", options: ["In front of the car", "Behind the car"], ans: "Behind the car", exp: "The boy is behind the car." },
+                    { q: "What shape is the outline of the door?", visual: "🚪", options: ["Rectangle", "Circle", "Triangle"], ans: "Rectangle", exp: "The door has a rectangular outline." },
+                    { q: "How many straight sides does a circle have?", visual: "🟡", options: ["0", "3", "4"], ans: "0", exp: "A circle has no straight sides or corners." },
+                    { q: "What is the name of this shape?", visual: "⭐", options: ["Star", "Square", "Circle"], ans: "Star", exp: "This is a star." },
+                    { q: "Where is the girl standing?", visual: "🚪👧 (In front of the door)", options: ["In front of the door", "Behind the door"], ans: "In front of the door", exp: "She is in front of the door." },
+                    { q: "Where is the bird?", visual: "🦜 🛖 (Outside the cage)", options: ["Inside the cage", "Outside the cage"], ans: "Outside the cage", exp: "The bird is outside the cage." },
+                    { q: "Which shape has 4 equal sides?", visual: "🟩", options: ["Square", "Triangle"], ans: "Square", exp: "A square has 4 sides of equal length." },
+                    { q: "Which object has a circular outline?", visual: "🪙 (Coin)", options: ["Coin", "Book"], ans: "Coin", exp: "A coin has a circular outline." },
+                    { q: "Choose the shape that looks like an egg.", visual: "🥚", options: ["Oval", "Triangle"], ans: "Oval", exp: "The egg has an oval outline." }
+                ],
+                6: [
+                    { q: "What 3D shape does this ball look like?", visual: "🔮", options: ["Sphere", "Cube", "Cylinder"], ans: "Sphere", exp: "The ball is shaped like a sphere." },
+                    { q: "What 3D shape is a die?", visual: "🎲", options: ["Cube", "Cone", "Sphere"], ans: "Cube", exp: "A die is shaped like a cube." },
+                    { q: "What 3D shape does a pointed party hat look like?", visual: "🥳", options: ["Cone", "Cube", "Cylinder"], ans: "Cone", exp: "A pointed party hat is shaped like a cone." },
+                    { q: "What 3D shape is the tin?", visual: "🥫", options: ["Cylinder", "Sphere", "Cube"], ans: "Cylinder", exp: "The tin is shaped like a cylinder." },
+                    { q: "How many flat faces does a cube have?", visual: "🎲", options: ["4", "6", "8"], ans: "6", exp: "A cube has 6 flat faces." },
+                    { q: "Which way is the hand pointing?", visual: "👈 🎈", options: ["Left", "Right"], ans: "Left", exp: "The hand is pointing left." },
+                    { q: "What comes next: circle, triangle, circle, ___?", visual: "🔴 🔺 🔴 ❓", options: ["🔺", "🔴", "🟦"], ans: "🔺", exp: "Circle and triangle repeat." },
+                    { q: "What 3D shape could the gift box be?", visual: "🎁", options: ["Cuboid / Cube", "Sphere"], ans: "Cuboid / Cube", exp: "A gift box can be a cube or a cuboid." },
+                    { q: "Can a sphere roll?", visual: "⚽ 💨", options: ["Yes", "No"], ans: "Yes", exp: "Yes. A sphere rolls on its curved surface." },
+                    { q: "Where is the book shown in the picture?", visual: "📑 🪑", options: ["On the table", "Under the table"], ans: "On the table", exp: "The book is on the table." }
+                ]
+            },
+
+            // CATEGORY C: Measurement
+            C: {
+                4: [
+                    { q: "Which animal is taller?", visual: "🦒 vs 🐕", options: ["Giraffe 🦒", "Dog 🐕"], ans: "Giraffe 🦒", exp: "The giraffe is taller than the dog." },
+                    { q: "Which pencil is longer?", visual: "First pencil: ━━━━━━━   Second pencil: ━━━", options: ["Long pencil", "Short pencil"], ans: "Long pencil", exp: "The first pencil is longer." },
+                    { q: "Which is heavier?", visual: "🐘 vs 🪶", options: ["Elephant 🐘", "Feather 🪶"], ans: "Elephant 🐘", exp: "The elephant is heavier than the feather." },
+                    { q: "Which container is full?", visual: "🧃 (Full) vs 🧃 (Empty)", options: ["Full container", "Empty container"], ans: "Full container", exp: "The first container is full of water." },
+                    { q: "Which plant is shorter?", visual: "🌳 vs 🌱", options: ["Small plant 🌱", "Big tree 🌳"], ans: "Small plant 🌱", exp: "The small plant is shorter than the tree." },
+                    { q: "Which ruler is shorter, the first or the second?", visual: "First ruler: ━━━   Second ruler: ━━━━━━━", options: ["First ruler", "Second ruler"], ans: "First ruler", exp: "The first ruler is shorter." },
+                    { q: "Which animal is lighter?", visual: "🦋 vs 🦛", options: ["Butterfly 🦋", "Hippopotamus 🦛"], ans: "Butterfly 🦋", exp: "The butterfly is lighter than the hippopotamus." },
+                    { q: "Which cup is empty?", visual: "☕ vs 🥤(Empty)", options: ["Empty cup", "Cup with water"], ans: "Empty cup", exp: "The empty cup has no water in it." },
+                    { q: "Which fruit is bigger?", visual: "🍉 vs 🍓", options: ["Watermelon 🍉", "Strawberry 🍓"], ans: "Watermelon 🍉", exp: "The watermelon is bigger than the strawberry." },
+                    { q: "Which animal is longer?", visual: "🐍 (Long) vs 🐛 (Short)", options: ["Snake 🐍", "Caterpillar 🐛"], ans: "Snake 🐍", exp: "The snake is longer than the caterpillar." }
+                ],
+                5: [
+                    { q: "Who is taller?", visual: "👨 (Dad) vs 👦 (Child)", options: ["Dad 👨", "Child 👦"], ans: "Dad 👨", exp: "Dad is taller than the child." },
+                    { q: "Which is lighter, the stone or the balloon?", visual: "🪨 vs 🎈", options: ["Balloon 🎈", "Stone 🪨"], ans: "Balloon 🎈", exp: "The balloon filled with air is lighter than the stone." },
+                    { q: "Which container can hold more water?", visual: "🪣 (Bucket) vs 🥛 (Cup)", options: ["Bucket 🪣", "Cup 🥛"], ans: "Bucket 🪣", exp: "The bucket can hold more water than the cup." },
+                    { q: "The pencils get longer from left to right. What order are they in?", visual: "━━   ━━━━   ━━━━━━", options: ["Shortest to longest", "Longest to shortest"], ans: "Shortest to longest", exp: "They go from shortest to longest." },
+                    { q: "What do we use to measure mass?", visual: "⚖️", options: ["Scales ⚖️", "Clock ⏰"], ans: "Scales ⚖️", exp: "We use scales to measure mass." },
+                    { q: "Which is heavier, the bus or the bicycle?", visual: "🚌 vs 🚲", options: ["Bus 🚌", "Bicycle 🚲"], ans: "Bus 🚌", exp: "The bus is heavier than the bicycle." },
+                    { q: "Which is thicker?", visual: "📚 (Thick book) vs 📄 (Paper)", options: ["Dictionary 📚", "Paper 📄"], ans: "Dictionary 📚", exp: "The dictionary is thicker than a sheet of paper." },
+                    { q: "Which description matches a bottle with water halfway up?", visual: "🍾", options: ["Half full", "Empty", "Full"], ans: "Half full", exp: "Water halfway up means the bottle is half full." },
+                    { q: "Which plant is taller?", visual: "🌴🌴🌴", options: ["Coconut palm 🌴", "Flower 🌻"], ans: "Coconut palm 🌴", exp: "The coconut palm is taller than the flower." },
+                    { q: "How many paper clips long is the pencil?", visual: "✏️ = 📎📎📎📎", options: ["3", "4", "5"], ans: "4", exp: "The pencil is 4 paper clips long." }
+                ],
+                6: [
+                    { q: "Which tool can measure length?", visual: "📏", options: ["Ruler 📏", "Cup 🥛", "Clock ⏰"], ans: "Ruler 📏", exp: "A ruler can measure length in centimetres." },
+                    { q: "Cup A holds 2 units of water and bucket B holds 10. Which has the greater capacity?", visual: "Cup A: 2 units | Bucket B: 10 units", options: ["Bucket B", "Cup A"], ans: "Bucket B", exp: "Bucket B holds more water because 10 is greater than 2." },
+                    { q: "Which unit can measure body mass?", visual: "⚖️", options: ["Kilogram (kg)", "Metre (m)", "Litre (l)"], ans: "Kilogram (kg)", exp: "Body mass can be measured in kilograms (kg)." },
+                    { q: "Which vehicle is heaviest?", visual: "🚗 vs 🏍️ vs 🚲", options: ["Car 🚗", "Motorcycle 🏍️", "Bicycle 🚲"], ans: "Car 🚗", exp: "The car is the heaviest of these three vehicles." },
+                    { q: "How many hand spans long is the table?", visual: "🖐️🖐️🖐️🖐️🖐️", options: ["4", "5", "6"], ans: "5", exp: "The table is 5 hand spans long." },
+                    { q: "Bottle A has 1 litre of water and bottle B has 5 litres. Which has less?", visual: "🍾 (1L) vs 🪣 (5L)", options: ["Bottle A (1 L)", "Bottle B (5 L)"], ans: "Bottle A (1 L)", exp: "1 litre is less than 5 litres." },
+                    { q: "Put the giraffe, man and baby in order from tallest to shortest.", visual: "🦒 👨 👶", options: ["Giraffe, man, baby", "Baby, man, giraffe"], ans: "Giraffe, man, baby", exp: "The giraffe is tallest, then the man, then the baby." },
+                    { q: "Which tool measures body temperature?", visual: "🌡️", options: ["Thermometer 🌡️", "Ruler 📏"], ans: "Thermometer 🌡️", exp: "A thermometer measures temperature." },
+                    { q: "One long ruler is as long as 3 short rulers. How many short rulers match 2 long rulers?", visual: "📏📏📏 x 2", options: ["5", "6", "7"], ans: "6", exp: "3 + 3 = 6 short rulers." },
+                    { q: "Which is lightest?", visual: "🪶 vs 🍎 vs 🪨", options: ["Feather 🪶", "Apple 🍎", "Stone 🪨"], ans: "Feather 🪶", exp: "The feather is lighter than the apple or stone." }
+                ]
+            },
+
+            // CATEGORY D: Time and Sequence
+            D: {
+                4: [
+                    { q: "When does the sun rise?", visual: "🌅", options: ["Morning", "Night"], ans: "Morning", exp: "The sun rises in the morning." },
+                    { q: "When do we usually go to bed?", visual: "🌙 💤", options: ["Night", "Daytime"], ans: "Night", exp: "We usually go to bed at night." },
+                    { q: "Which activity do we usually do when we get up in the morning?", visual: "🌅 🛏️ 🪥", options: ["Get up and brush your teeth", "Go to bed at night"], ans: "Get up and brush your teeth", exp: "We get up and brush our teeth." },
+                    { q: "When can we usually see stars in the sky?", visual: "✨ 🌌", options: ["At night", "At midday"], ans: "At night", exp: "We can usually see stars at night." },
+                    { q: "Which comes first: getting out of bed or going to school?", visual: "🛌 ➡️ 🪥", options: ["Get out of bed", "Go to school"], ans: "Get out of bed", exp: "We get out of bed before going to school." },
+                    { q: "When do we usually have lunch?", visual: "☀️ 🍲", options: ["Midday", "Night"], ans: "Midday", exp: "We usually have lunch around midday." },
+                    { q: "When is the sky usually dark?", visual: "☁️🌑", options: ["Night", "Morning"], ans: "Night", exp: "The sky is usually dark at night." },
+                    { q: "When is the sun usually highest in the sky?", visual: "☀️", options: ["Midday", "Night"], ans: "Midday", exp: "It is usually highest around midday." },
+                    { q: "Which should you do first: wash your hands or eat?", visual: "🧼 ➡️ 🍛", options: ["Wash hands FIRST", "Eat FIRST"], ans: "Wash hands FIRST", exp: "Wash your hands before eating." },
+                    { q: "Which part of the day begins at sunrise?", visual: "🐦 🌅", options: ["Morning", "Night"], ans: "Morning", exp: "The morning begins at sunrise." }
+                ],
+                5: [
+                    { q: "Which comes after morning: midday or night?", visual: "Morning ➡️ ___ ➡️ Afternoon", options: ["Midday", "Night"], ans: "Midday", exp: "Midday comes after morning." },
+                    { q: "A child plays at the park after lunch. What part of the day is it?", visual: "🛝 🌇", options: ["In the afternoon", "At night"], ans: "In the afternoon", exp: "After lunch, it is the afternoon." },
+                    { q: "Choose a bedtime routine.", visual: "📖 💤", options: ["Read a book and go to sleep", "Play football outside"], ans: "Read a book and go to sleep", exp: "Reading a book and going to sleep can be part of bedtime." },
+                    { q: "What day comes after Monday?", visual: "Monday ➡️ ___", options: ["Tuesday", "Sunday"], ans: "Tuesday", exp: "Tuesday comes after Monday." },
+                    { q: "What day comes before Sunday?", visual: "___ ⬅️ Sunday", options: ["Saturday", "Monday"], ans: "Saturday", exp: "Saturday comes before Sunday." },
+                    { q: "How many days are in a week?", visual: "📅", options: ["5 days", "7 days", "10 days"], ans: "7 days", exp: "There are 7 days in a week." },
+                    { q: "Which time is earlier?", visual: "🌅 (7:00 a.m.) vs ☀️ (noon)", options: ["7:00 a.m.", "Noon"], ans: "7:00 a.m.", exp: "7:00 a.m. is earlier than noon." },
+                    { q: "To wash your hands, use soap, rinse, then dry. What is step 2?", visual: "1️⃣ Soap ➡️ 2️⃣ ___ ➡️ 3️⃣ Dry", options: ["Rinse with water", "Eat"], ans: "Rinse with water", exp: "Step 2 is to rinse with water." },
+                    { q: "Which time has the hour hand and minute hand both pointing to 12?", visual: "🕛", options: ["12:00", "3:00", "6:00"], ans: "12:00", exp: "Both hands point to 12 at 12:00." },
+                    { q: "What do we call Saturday and Sunday together?", visual: "🎈 🏡", options: ["The weekend", "Go to school"], ans: "The weekend", exp: "Saturday and Sunday make up the weekend." }
+                ],
+                6: [
+                    { q: "The short hand points to 3 and the long hand to 12. What time is it?", visual: "🕒", options: ["3:00", "12:00", "6:00"], ans: "3:00", exp: "The short hand shows the hour, so it is 3 o’clock." },
+                    { q: "How many months are in a year?", visual: "🗓️", options: ["10 months", "12 months", "7 months"], ans: "12 months", exp: "There are 12 months in a year." },
+                    { q: "What is the first month of the year?", visual: "1️⃣ 🗓️", options: ["January", "December", "March"], ans: "January", exp: "The first month is January." },
+                    { q: "What is the last month of the year?", visual: "12️⃣ 🗓️", options: ["December", "January", "August"], ans: "December", exp: "The last month is December." },
+                    { q: "Today is Wednesday. What day is tomorrow?", visual: "Wednesday ➡️ ___", options: ["Thursday", "Tuesday", "Friday"], ans: "Thursday", exp: "Thursday comes after Wednesday." },
+                    { q: "How much time passes when the minute hand goes all the way round once?", visual: "⏱️", options: ["1 hour (60 minutes)", "1 day"], ans: "1 hour (60 minutes)", exp: "One full turn of the minute hand is 60 minutes, or 1 hour." },
+                    { q: "What time does this clock show? 🕕", visual: "🕕", options: ["6:00", "12:00"], ans: "6:00", exp: "The short hand points to 6 and the long hand to 12. It is 6 o’clock." },
+                    { q: "Which time is closest to when school usually starts in the morning?", visual: "🏫 ⏰", options: ["7:30 a.m.", "8:00 p.m."], ans: "7:30 a.m.", exp: "7:30 a.m. is in the morning." },
+                    { q: "Which is longer, 10 minutes or 2 hours?", visual: "⏳", options: ["2 hours", "10 minutes"], ans: "2 hours", exp: "2 hours is longer than 10 minutes." },
+                    { q: "In which month is Malaysia’s National Day?", visual: "🇲🇾 🗓️", options: ["August", "January", "May"], ans: "August", exp: "Malaysia’s National Day falls on 31 August." }
+                ]
+            },
+
+            // CATEGORY E: Wang
+            E: {
+                4: [
+                    { q: "Choose the picture of a coin.", visual: "🪙 vs 📄", options: ["Coin 🪙", "Paper 📄"], ans: "Coin 🪙", exp: "A coin is a small, hard piece of money." },
+                    { q: "Which label shows the blue Malaysian banknote?", visual: "🟦 💵 (RM1)", options: ["RM1 (Blue)", "RM5 (Green)"], ans: "RM1 (Blue)", exp: "The RM1 banknote is blue." },
+                    { q: "Which do we use to pay for things in a shop?", visual: "🪙 💵 vs 🧱", options: ["Money 💵", "Stone 🧱"], ans: "Money 💵", exp: "We use money to pay for things." },
+                    { q: "Choose the symbol for Malaysian ringgit.", visual: "❓", options: ["RM", "$", "¥"], ans: "RM", exp: "RM is the symbol for Malaysian ringgit." },
+                    { q: "Which of these coins has the greater value: 50 sen or 10 sen?", visual: "🪙 50 sen   🪙 10 sen", options: ["50 sen", "10 sen"], ans: "50 sen", exp: "50 sen is more than 10 sen." },
+                    { q: "What colour is the RM5 banknote?", visual: "💵 (RM5)", options: ["Green", "Blue", "Red"], ans: "Green", exp: "The RM5 banknote is green." },
+                    { q: "Where can you put coins to save them?", visual: "🐖 🪙", options: ["Money box", "Rubbish bin"], ans: "Money box", exp: "You can keep coins in a money box." },
+                    { q: "What happens to your savings when you keep adding money?", visual: "📈 🪙", options: ["They grow", "They run out"], ans: "They grow", exp: "Your savings grow when you add more money." },
+                    { q: "Which is worth more?", visual: "💵 RM10 vs 🪙 50 sen", options: ["RM10 💵", "50 sen 🪙"], ans: "RM10 💵", exp: "RM10 is worth more than 50 sen." },
+                    { q: "An apple costs 50 sen. Choose the correct coin.", visual: "🍎 = 50 sen", options: ["50 sen 🪙", "10 sen 🪙"], ans: "50 sen 🪙", exp: "Use a 50 sen coin to pay." }
+                ],
+                5: [
+                    { q: "How much is 20 sen plus 10 sen?", visual: "🪙 20c + 🪙 10c", options: ["30 sen", "40 sen", "50 sen"], ans: "30 sen", exp: "20 sen + 10 sen = 30 sen." },
+                    { q: "What is the value of the red Malaysian banknote?", visual: "💵 (Red)", options: ["RM10", "RM1", "RM5"], ans: "RM10", exp: "The RM10 banknote is red." },
+                    { q: "How much is RM1 plus RM1?", visual: "💵 RM1 + 💵 RM1", options: ["RM2", "RM3", "RM5"], ans: "RM2", exp: "RM1 + RM1 = RM2." },
+                    { q: "An ice cream costs RM2. You have RM5. Can you buy it?", visual: "🍦 (RM2) vs 💵 RM5", options: ["Yes (enough money)", "No (not enough money)"], ans: "Yes (enough money)", exp: "Yes. RM5 is more than RM2." },
+                    { q: "How many 10 sen coins are worth 50 sen?", visual: "🪙 50c", options: ["Five 10 sen coins", "Two 10 sen coins"], ans: "Five 10 sen coins", exp: "Five 10 sen coins make 50 sen." },
+                    { q: "Which is worth the least?", visual: "🪙 10c, 20c, 50c", options: ["10 sen", "20 sen", "50 sen"], ans: "10 sen", exp: "10 sen is worth less than 20 sen or 50 sen." },
+                    { q: "You pay RM2 for bread that costs RM1. How much change do you get?", visual: "💵 RM2 - 🍞 RM1", options: ["RM1", "RM2", "0"], ans: "RM1", exp: "RM2 minus RM1 leaves RM1." },
+                    { q: "How many RM1 banknotes make RM5?", visual: "💵 (RM5)", options: ["Five RM1 banknotes", "Two RM1 banknotes"], ans: "Five RM1 banknotes", exp: "Five RM1 notes make RM5." },
+                    { q: "Which word shows an amount in sen?", visual: "🪙", options: ["sen", "kg"], ans: "sen", exp: "Write the amount followed by sen, for example 10 sen." },
+                    { q: "How much is 50 sen plus 50 sen?", visual: "🪙 50c + 🪙 50c", options: ["RM1 (100 sen)", "80 sen"], ans: "RM1 (100 sen)", exp: "50 sen + 50 sen = 100 sen, which is RM1." }
+                ],
+                6: [
+                    { q: "How much is RM5 plus RM5?", visual: "💵 RM5 + 💵 RM5", options: ["RM10", "RM15", "RM20"], ans: "RM10", exp: "RM5 + RM5 = RM10." },
+                    { q: "What colour is the RM20 banknote?", visual: "💵 (RM20)", options: ["Orange", "Blue", "Green"], ans: "Orange", exp: "The RM20 banknote is orange." },
+                    { q: "You have RM10 and buy a book for RM6. How much is left?", visual: "💵 RM10 - 📚 RM6", options: ["RM4", "RM5", "RM3"], ans: "RM4", exp: "RM10 minus RM6 leaves RM4." },
+                    { q: "Which group of banknotes adds up to RM8?", visual: "🧸 RM8", options: ["RM5 + RM1 + RM1 + RM1", "RM5 + RM1"], ans: "RM5 + RM1 + RM1 + RM1", exp: "5 + 1 + 1 + 1 = 8." },
+                    { q: "Which colour best describes the RM50 banknote?", visual: "💵 (RM50)", options: ["Blue-green", "Red"], ans: "Blue-green", exp: "The RM50 note is blue-green." },
+                    { q: "Which is worth more, RM15 or RM20?", visual: "💵 RM15 vs 💵 RM20", options: ["RM20", "RM15"], ans: "RM20", exp: "RM20 is worth more than RM15." },
+                    { q: "How much is RM2 plus RM2 plus RM1?", visual: "💵 RM2 + 💵 RM2 + 💵 RM1", options: ["RM5", "RM4", "RM6"], ans: "RM5", exp: "2 + 2 + 1 = 5 ringgit." },
+                    { q: "A pencil costs 80 sen. You pay RM1. How much change do you get?", visual: "🪙 100c - 80c", options: ["20 sen", "10 sen", "30 sen"], ans: "20 sen", exp: "RM1 is 100 sen, and 100 sen − 80 sen = 20 sen." },
+                    { q: "How many RM10 banknotes make RM50?", visual: "💵 RM50", options: ["5 banknotes", "2 banknotes", "10 banknotes"], ans: "5 banknotes", exp: "Five RM10 banknotes make RM50." },
+                    { q: "Which should you buy first if you have to choose?", visual: "🥪 vs 🧸", options: ["Food 🥪", "Expensive toy 🧸"], ans: "Food 🥪", exp: "Food is something we need." }
+                ]
+            },
+
+            // CATEGORY F: Patterns and Sorting
+            F: {
+                4: [
+                    { q: "Complete the colour pattern: 🔴 🔵 🔴 ___.", visual: "🔴 🔵 🔴 ❓", options: ["🔵", "🔴", "🟡"], ans: "🔵", exp: "Red and blue repeat." },
+                    { q: "Choose the red fruit.", visual: "🍎 🍏 🍌", options: ["Red apple 🍎", "Banana 🍌"], ans: "Red apple 🍎", exp: "The red apple is red." },
+                    { q: "Which animal is NOT a bird?", visual: "🐦 🦅 🐱", options: ["Cat 🐱", "Eagle 🦅"], ans: "Cat 🐱", exp: "A cat is not a bird." },
+                    { q: "Complete the shape pattern: 🔺 ⬛ 🔺 ___.", visual: "🔺 ⬛ 🔺 ❓", options: ["⬛", "🔺", "🔴"], ans: "⬛", exp: "Triangle and square repeat." },
+                    { q: "Choose the picture that matches 🐱.", visual: "🐱", options: ["🐱", "🐶", "🐰"], ans: "🐱", exp: "The two cat pictures match." },
+                    { q: "Which fruit is different from the apples shown?", visual: "🍎 🍎 🍌 🍎", options: ["Banana 🍌", "Apple 🍎"], ans: "Banana 🍌", exp: "The banana is different from an apple." },
+                    { q: "Which animal is smaller?", visual: "🐜 vs 🐘", options: ["Ant 🐜", "Elephant 🐘"], ans: "Ant 🐜", exp: "An ant is smaller than an elephant." },
+                    { q: "Complete the pattern: 😃 😢 😃 ___.", visual: "😃 😢 😃 ❓", options: ["😢", "😃"], ans: "😢", exp: "Happy and sad repeat." },
+                    { q: "Find the matching shoe 👟.", visual: "👟", options: ["👟", "🧦"], ans: "👟", exp: "The two matching shoes make a pair." },
+                    { q: "Which vehicle travels in the air?", visual: "✈️ vs 🚢", options: ["Aeroplane ✈️", "Ship 🚢"], ans: "Aeroplane ✈️", exp: "An aeroplane flies in the air." }
+                ],
+                5: [
+                    { q: "Complete the number pattern: 2, 4, 2, 4, ___.", visual: "2, 4, 2, 4, ❓", options: ["2", "4", "6"], ans: "2", exp: "2 and 4 repeat." },
+                    { q: "Which object is round?", visual: "⚽ 📦 🍕", options: ["Ball ⚽", "Box 📦"], ans: "Ball ⚽", exp: "The ball is round." },
+                    { q: "Which picture does not belong in the vehicle group?", visual: "🚗 🚌 🚲 🐶", options: ["Dog 🐶", "Bus 🚌"], ans: "Dog 🐶", exp: "A dog is an animal." },
+                    { q: "Complete the size pattern: small, big, small, ___.", visual: "Small | Big | Small | ___", options: ["Big", "Small"], ans: "Big", exp: "Small and big repeat." },
+                    { q: "Which animal lives in water?", visual: "🐟 🦁 🦅", options: ["Fish 🐟", "Lion 🦁"], ans: "Fish 🐟", exp: "A fish lives in water." },
+                    { q: "Complete the pattern: ⬆️ ⬇️ ⬆️ ___.", visual: "⬆️ ⬇️ ⬆️ ❓", options: ["⬇️", "⬆️"], ans: "⬇️", exp: "The arrows alternate up and down." },
+                    { q: "Match the hen 🐔 to its young.", visual: "🐔", options: ["🐣 (Chick)", "🐶 (Puppy)"], ans: "🐣 (Chick)", exp: "A young hen or rooster is a chick." },
+                    { q: "Which does not belong in the fruit group?", visual: "🍎 🍌 🥦", options: ["Broccoli 🥦", "Apple 🍎"], ans: "Broccoli 🥦", exp: "Broccoli is a vegetable." },
+                    { q: "Complete the pattern: 1, 2, 3, 1, 2, ___.", visual: "1, 2, 3, 1, 2, ❓", options: ["3", "1", "4"], ans: "3", exp: "1, 2, 3 repeat." },
+                    { q: "Which object is clothing?", visual: "👕 👞 🍌", options: ["Shirt 👕", "Banana 🍌"], ans: "Shirt 👕", exp: "A shirt is something we wear." }
+                ],
+                6: [
+                    { q: "Count in twos: 2, 4, 6, ___.", visual: "2 , 4 , 6 , ❓", options: ["8", "7", "10"], ans: "8", exp: "Add 2 each time: 2, 4, 6, 8." },
+                    { q: "Count in fives: 5, 10, 15, ___.", visual: "5 , 10 , 15 , ❓", options: ["20", "25", "18"], ans: "20", exp: "Add 5 each time: 5, 10, 15, 20." },
+                    { q: "Which is a living thing?", visual: "🌱 vs 🪨", options: ["Plant 🌱", "Stone 🪨"], ans: "Plant 🌱", exp: "A plant is a living thing." },
+                    { q: "Complete the pattern: 🟡🔺 🔺🟡 🟡🔺 ___.", visual: "🟡🔺 , 🔺🟡 , 🟡🔺 , ❓", options: ["🔺🟡", "🟡🔺"], ans: "🔺🟡", exp: "The two shapes swap places each time." },
+                    { q: "Which is food rather than stationery?", visual: "✏️ 📏 🥪", options: ["Bread 🥪", "Pencil ✏️"], ans: "Bread 🥪", exp: "Bread is food." },
+                    { q: "Complete the pattern: 10, 8, 6, ___.", visual: "10 , 8 , 6 , ❓", options: ["4", "5", "2"], ans: "4", exp: "Take away 2 each time: 10, 8, 6, 4." },
+                    { q: "Which is the healthier choice?", visual: "🥗 vs 🍬", options: ["Salad 🥗", "Sweets 🍬"], ans: "Salad 🥗", exp: "Salad contains vegetables." },
+                    { q: "Match the bee 🐝 to its home.", visual: "🐝", options: ["Beehive 🍯", "Sea 🌊"], ans: "Beehive 🍯", exp: "A bee lives in a hive." },
+                    { q: "Complete the ABBA pattern: 🔴 🔵 🔵 🔴, 🔴 🔵 ___ 🔴.", visual: "🔴 🔵 🔵 🔴 | 🔴 🔵 ❓ 🔴", options: ["🔵", "🔴"], ans: "🔵", exp: "The third position in each group is blue." },
+                    { q: "Which pair travels on land?", visual: "🚗 🚲 🚁", options: ["Car 🚗 and bicycle 🚲", "Helicopter 🚁"], ans: "Car 🚗 and bicycle 🚲", exp: "Cars and bicycles travel on land." }
+                ]
+            }
+        };
+
+        // Local Data Persistence Helpers
+        function getStoredUsers() {
+            const data = schoolStorage.getItem('edukidz_users');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveStoredUsers(users) {
+            schoolStorage.setItem('edukidz_users', JSON.stringify(users));
+        }
+
+        function getCurrentSession() {
+            const session = schoolStorage.getItem('edukidz_session');
+            return session ? JSON.parse(session) : null;
+        }
+
+        function setCurrentSession(user) {
+            schoolStorage.setItem('edukidz_session', JSON.stringify(user));
+        }
+
+        // Initialize App on DOM Load
+        window.addEventListener('DOMContentLoaded', () => {
+            const session = getCurrentSession();
+            if (session) {
+                currentUser = session;
+                updateHeaderUI();
+                showScreen('home-screen');
+            } else {
+                showScreen('auth-screen');
+            }
+        });
+
+        // Navigation Controller
+        function showScreen(screenId) {
+            AudioFX.playClick();
+            const screens = ['auth-screen', 'home-screen', 'age-screen', 'category-screen', 'game-setup-screen', 'game-play-screen', 'result-screen', 'my-games-screen', 'leaderboard-screen', 'profile-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+
+            // Refresh specific screen content on navigate
+            if (screenId === 'home-screen') updateHomeScreenUI();
+            if (screenId === 'my-games-screen') renderMyGamesUI();
+            if (screenId === 'leaderboard-screen') renderLeaderboard('all');
+            if (screenId === 'profile-screen') renderProfileUI();
+        }
+
+        function switchAuthTab(tab) {
+            AudioFX.playClick();
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login-btn');
+            const tabReg = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = "flex-1 py-2 rounded-full font-bold text-sm bg-brandBlue text-white shadow-md transition";
+                tabReg.className = "flex-1 py-2 rounded-full font-bold text-sm text-slate-600 hover:text-brandBlue transition";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = "flex-1 py-2 rounded-full font-bold text-sm bg-brandPink text-white shadow-md transition";
+                tabLogin.className = "flex-1 py-2 rounded-full font-bold text-sm text-slate-600 hover:text-brandBlue transition";
+            }
+        }
+
+        function selectAvatar(emoji) {
+            AudioFX.playClick();
+            document.getElementById('selected-avatar-val').value = emoji;
+            document.querySelectorAll('.avatar-opt').forEach(btn => {
+                if (btn.innerText === emoji) {
+                    btn.className = "avatar-opt text-2xl p-2 rounded-xl bg-white border-2 border-brandBlue shadow-sm";
+                } else {
+                    btn.className = "avatar-opt text-2xl p-2 rounded-xl bg-slate-100 hover:bg-white border border-slate-200";
+                }
+            });
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const un = document.getElementById('login-username').value.trim();
+            const pw = document.getElementById('login-password').value.trim();
+
+            const users = getStoredUsers();
+            const found = users.find(u => u.username.toLowerCase() === un.toLowerCase() && u.password === pw);
+
+            if (found) {
+                currentUser = found;
+                setCurrentSession(currentUser);
+                updateHeaderUI();
+                showScreen('home-screen');
+            } else {
+                alert('Incorrect username or password. Please try again.');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('reg-nickname').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const avatar = document.getElementById('selected-avatar-val').value;
+
+            const users = getStoredUsers();
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                alert('That username is taken. Please choose another.');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                nickname: nickname,
+                username: username,
+                password: password,
+                avatar: avatar,
+                age: 5,
+                totalScore: 0,
+                highScore: 0,
+                totalGames: 0,
+                totalCorrect: 0,
+                totalQuestions: 0,
+                categoryStats: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 }
+            };
+
+            users.push(newUser);
+            saveStoredUsers(users);
+            currentUser = newUser;
+            setCurrentSession(currentUser);
+            updateHeaderUI();
+            showScreen('home-screen');
+        }
+
+        function logoutUser() {
+            AudioFX.playClick();
+            currentUser = null;
+            schoolStorage.removeItem('edukidz_session');
+            document.getElementById('nav-user-info').classList.add('hidden');
+            showScreen('auth-screen');
+        }
+
+        function updateHeaderUI() {
+            if (currentUser) {
+                document.getElementById('nav-user-info').classList.remove('hidden');
+                document.getElementById('nav-avatar').innerText = currentUser.avatar;
+                document.getElementById('nav-username').innerText = currentUser.nickname;
+                document.getElementById('nav-score').innerText = `⭐ ${currentUser.totalScore} Points`;
+            }
+        }
+
+        function updateHomeScreenUI() {
+            if (!currentUser) return;
+            document.getElementById('home-user-avatar').innerText = currentUser.avatar;
+            document.getElementById('home-user-name').innerText = currentUser.nickname;
+            document.getElementById('home-user-progress').innerText = `Progress: ${currentUser.totalGames} Games Completed`;
+            updateHeaderUI();
+        }
+
+        function quickPlay() {
+            showScreen('age-screen');
+        }
+
+        function selectAge(age) {
+            AudioFX.playClick();
+            selectedAge = age;
+            if (currentUser) currentUser.age = age;
+            document.getElementById('current-age-badge').innerText = `Age: ${age}`;
+            showScreen('category-screen');
+        }
+
+        function selectCategory(catKey) {
+            AudioFX.playClick();
+            selectedCategory = catKey;
+            const catNames = {
+                A: "Numbers and Operations",
+                B: "Shapes and Space",
+                C: "Measurement",
+                D: "Time and Sequence",
+                E: "Malaysian Money",
+                F: "Patterns and Sorting"
+            };
+            document.getElementById('setup-summary-text').innerText = `Age: ${selectedAge} | Category: ${catNames[catKey]}`;
+            showScreen('game-setup-screen');
+        }
+
+        function setGameType(type) {
+            AudioFX.playClick();
+            selectedGameType = type;
+            document.querySelectorAll('.gtype-btn').forEach(btn => {
+                btn.className = "gtype-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600 flex items-center justify-center space-x-2";
+            });
+            const activeBtn = document.getElementById('gtype-' + type);
+            if (activeBtn) {
+                activeBtn.className = "gtype-btn p-3 rounded-2xl border-2 border-brandBlue bg-blue-50 font-bold text-brandBlue flex items-center justify-center space-x-2 shadow-sm";
+            }
+        }
+
+        function setTimerOption(seconds) {
+            AudioFX.playClick();
+            selectedTimerOption = seconds;
+            document.querySelectorAll('.timer-btn').forEach(btn => {
+                btn.className = "timer-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-600";
+            });
+            const activeBtn = document.getElementById('timer-' + seconds);
+            if (activeBtn) {
+                activeBtn.className = "timer-btn p-3 rounded-2xl border-2 border-brandGreen bg-green-50 font-bold text-brandGreen shadow-sm";
+            }
+        }
+
+        function startActualGame() {
+            AudioFX.playClick();
+            currentQuestionIndex = 0;
+            sessionScore = 0;
+            questionAnswered = false;
+
+            // Fetch list of 10 questions for selected category and age
+            const categorySet = QUESTION_BANK[selectedCategory];
+            if (!categorySet || !categorySet[selectedAge]) {
+                alert("Questions for this category are being prepared.");
+                return;
+            }
+
+            // Shuffle or take deep copy of 10 questions
+            currentQuestions = JSON.parse(JSON.stringify(categorySet[selectedAge]));
+
+            showScreen('game-play-screen');
+            setupSessionTimer();
+            renderCurrentQuestion();
+        }
+
+        function setupSessionTimer() {
+            clearInterval(timerInterval);
+            const timerContainer = document.getElementById('timer-container');
+            const timerText = document.getElementById('timer-text');
+
+            if (selectedTimerOption === 0) {
+                timerContainer.classList.add('hidden');
+            } else {
+                timerContainer.classList.remove('hidden');
+                timeRemaining = selectedTimerOption;
+                updateTimerDisplay();
+
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        finishGameSession();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const timerText = document.getElementById('timer-text');
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            timerText.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function renderCurrentQuestion() {
+            questionAnswered = false;
+            document.getElementById('feedback-overlay').classList.add('hidden');
+
+            const qData = currentQuestions[currentQuestionIndex];
+            const qNumText = document.getElementById('game-q-num');
+            const scoreBadge = document.getElementById('game-score-badge');
+            const progressBar = document.getElementById('game-progress-bar');
+
+            qNumText.innerText = `Question ${currentQuestionIndex + 1}/10`;
+            scoreBadge.innerText = `⭐ ${sessionScore} Points`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / 10) * 100}%`;
+
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('question-visual').innerText = qData.visual;
+
+            const zone = document.getElementById('interactive-answer-zone');
+            zone.innerHTML = '';
+
+            // Render according to selected game mode
+            if (selectedGameType === 'padanan') {
+                renderMatchingGame(qData, zone);
+            } else if (selectedGameType === 'objektif') {
+                renderMultipleChoiceGame(qData, zone);
+            } else if (selectedGameType === 'dragdrop') {
+                renderDragDropGame(qData, zone);
+            } else if (selectedGameType === 'isitempat') {
+                renderFillInBlanksGame(qData, zone);
+            }
+        }
+
+        function renderMultipleChoiceGame(qData, container) {
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 sm:grid-cols-3 gap-3";
+
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 rounded-2xl bg-slate-100 hover:bg-brandBlue hover:text-white font-bold text-lg border-2 border-slate-300 transition btn-bounce text-slate-800 shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, qData.ans, qData.exp);
+                grid.appendChild(btn);
+            });
+            container.appendChild(grid);
+        }
+
+        function renderMatchingGame(qData, container) {
+            const info = document.createElement('p');
+            info.className = "text-xs font-bold text-slate-400 mb-2 text-center uppercase tracking-wider";
+            info.innerText = "Choose the matching answer.";
+            container.appendChild(info);
+
+            renderMultipleChoiceGame(qData, container);
+        }
+
+        function renderDragDropGame(qData, container) {
+            let selectedDragItem = null;
+
+            const wrap = document.createElement('div');
+            wrap.className = "space-y-4";
+
+            const dropTarget = document.createElement('div');
+            dropTarget.className = "p-4 bg-yellow-50 border-4 border-dashed border-brandYellow rounded-2xl text-center font-bold text-slate-600 min-h-[70px] flex items-center justify-center";
+            dropTarget.innerText = "Drag or tap an answer to place it here 🎯";
+
+            const optBox = document.createElement('div');
+            optBox.className = "flex justify-center space-x-3";
+
+            qData.options.forEach(opt => {
+                const item = document.createElement('div');
+                item.className = "px-5 py-3 bg-brandBlue text-white font-bold rounded-2xl shadow cursor-pointer btn-bounce border-b-4 border-blue-700";
+                item.innerText = opt;
+                item.onclick = () => {
+                    AudioFX.playClick();
+                    selectedDragItem = opt;
+                    dropTarget.innerText = `Selected: ${opt}`;
+                    dropTarget.className = "p-4 bg-green-50 border-4 border-brandGreen rounded-2xl text-center font-bold text-brandGreen min-h-[70px] flex items-center justify-center text-lg";
+                };
+                optBox.appendChild(item);
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = "w-full py-3.5 bg-brandGreen text-white font-bold text-lg rounded-2xl shadow-md btn-bounce border-b-4 border-green-700 mt-2";
+            submitBtn.innerText = "CHECK ANSWER 🚀";
+            submitBtn.onclick = () => {
+                if (!selectedDragItem) {
+                    alert('Choose an answer first.');
+                    return;
+                }
+                checkAnswer(selectedDragItem, qData.ans, qData.exp);
+            };
+
+            wrap.appendChild(dropTarget);
+            wrap.appendChild(optBox);
+            wrap.appendChild(submitBtn);
+            container.appendChild(wrap);
+        }
+
+        function renderFillInBlanksGame(qData, container) {
+            const wrap = document.createElement('div');
+            wrap.className = "space-y-4 text-center";
+
+            const inputDisplay = document.createElement('div');
+            inputDisplay.className = "text-2xl font-black text-brandPurple bg-slate-100 p-3 rounded-2xl border-2 border-slate-300 inline-block px-8";
+            inputDisplay.innerText = "[ ___ ]";
+
+            const btnGrid = document.createElement('div');
+            btnGrid.className = "grid grid-cols-3 gap-3";
+
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "py-3 rounded-2xl bg-white border-2 border-brandPurple font-extrabold text-lg text-brandPurple shadow hover:bg-brandPurple hover:text-white transition btn-bounce";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    inputDisplay.innerText = opt;
+                    checkAnswer(opt, qData.ans, qData.exp);
+                };
+                btnGrid.appendChild(btn);
+            });
+
+            wrap.appendChild(inputDisplay);
+            wrap.appendChild(btnGrid);
+            container.appendChild(wrap);
+        }
+
+        function checkAnswer(userAns, correctAns, exp) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const overlay = document.getElementById('feedback-overlay');
+            const fbIcon = document.getElementById('fb-icon');
+            const fbTitle = document.getElementById('fb-title');
+            const fbExp = document.getElementById('fb-explanation');
+
+            overlay.classList.remove('hidden');
+
+            if (userAns === correctAns) {
+                AudioFX.playCorrect();
+                sessionScore += 10;
+                fbIcon.innerText = "🎉";
+                fbTitle.innerText = "WELL DONE! CORRECT ANSWER!";
+                fbTitle.className = "text-2xl md:text-3xl font-extrabold text-brandGreen";
+                fbExp.innerText = exp;
+
+                // Fire fireworks confetti
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 80,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } else {
+                AudioFX.playWrong();
+                fbIcon.innerText = "💡";
+                fbTitle.innerText = "TRY AGAIN!";
+                fbTitle.className = "text-2xl md:text-3xl font-extrabold text-brandOrange";
+                fbExp.innerText = `The correct answer is "${correctAns}". ${exp}`;
+            }
+
+            document.getElementById('game-score-badge').innerText = `⭐ ${sessionScore} Points`;
+        }
+
+        function nextQuestion() {
+            AudioFX.playClick();
+            currentQuestionIndex++;
+            if (currentQuestionIndex < 10) {
+                renderCurrentQuestion();
+            } else {
+                finishGameSession();
+            }
+        }
+
+        function finishGameSession() {
+            clearInterval(timerInterval);
+
+            // Update user stats
+            if (currentUser) {
+                currentUser.totalScore += sessionScore;
+                currentUser.totalGames += 1;
+                const correctCount = sessionScore / 10;
+                currentUser.totalCorrect += correctCount;
+                currentUser.totalQuestions += 10;
+
+                if (sessionScore > currentUser.highScore) {
+                    currentUser.highScore = sessionScore;
+                }
+
+                if (!currentUser.categoryStats) currentUser.categoryStats = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+                currentUser.categoryStats[selectedCategory] = (currentUser.categoryStats[selectedCategory] || 0) + sessionScore;
+
+                // Save back to storage
+                const users = getStoredUsers();
+                const idx = users.findIndex(u => u.id === currentUser.id);
+                if (idx !== -1) {
+                    users[idx] = currentUser;
+                    saveStoredUsers(users);
+                }
+                setCurrentSession(currentUser);
+                updateHeaderUI();
+            }
+
+            // Display Result Screen
+            showScreen('result-screen');
+
+            const correctCount = sessionScore / 10;
+            const accuracy = Math.round((correctCount / 10) * 100);
+
+            document.getElementById('res-player').innerText = currentUser ? currentUser.nickname : "Player";
+            document.getElementById('res-cat').innerText = `Category ${selectedCategory} (Age ${selectedAge})`;
+            document.getElementById('res-score-count').innerText = `${correctCount} / 10 Questions`;
+            document.getElementById('res-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('res-final-score').innerText = `${sessionScore} / 100`;
+
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+
+            if (sessionScore >= 90) {
+                titleEl.innerText = "GREAT WORK! YOU’RE A MATHS CHAMPION! 🏆";
+                subEl.innerText = "You did brilliantly. Keep it up!";
+            } else if (sessionScore >= 70) {
+                titleEl.innerText = "GOOD WORK! KEEP GOING! 🌟";
+                subEl.innerText = "You’re getting better at maths!";
+            } else if (sessionScore >= 50) {
+                titleEl.innerText = "WELL DONE FOR KEEPING AT IT! 🎈";
+                subEl.innerText = "Keep practising to improve.";
+            } else {
+                titleEl.innerText = "KEEP GOING! TRY AGAIN! 💪";
+                subEl.innerText = "Let’s have another go together!";
+            }
+        }
+
+        function renderMyGamesUI() {
+            if (!currentUser) return;
+
+            document.getElementById('stat-total-games').innerText = currentUser.totalGames;
+            document.getElementById('stat-total-score').innerText = currentUser.totalScore;
+            document.getElementById('stat-high-score').innerText = currentUser.highScore;
+
+            const acc = currentUser.totalQuestions > 0 ? Math.round((currentUser.totalCorrect / currentUser.totalQuestions) * 100) : 0;
+            document.getElementById('stat-accuracy').innerText = `${acc}%`;
+
+            const catNames = {
+                A: "Numbers and Operations",
+                B: "Shapes and Space",
+                C: "Measurement",
+                D: "Time and Sequence",
+                E: "Malaysian Money",
+                F: "Patterns and Sorting"
+            };
+
+            const container = document.getElementById('category-progress-list');
+            container.innerHTML = '';
+
+            Object.keys(catNames).forEach(key => {
+                const score = (currentUser.categoryStats && currentUser.categoryStats[key]) || 0;
+                const pct = Math.min(100, Math.round((score / 300) * 100)); // Cap arbitrary max milestone
+
+                const row = document.createElement('div');
+                row.className = "space-y-1";
+                row.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold text-slate-700">
+                        <span>Category ${key}: ${catNames[key]}</span>
+                        <span class="text-brandBlue">${score} Points</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                        <div class="bg-brandPink h-full rounded-full" style="width: ${pct}%;"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function renderLeaderboard(filterAge) {
+            AudioFX.playClick();
+            document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+                btn.className = "lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm text-slate-600";
+            });
+            const activeTab = document.getElementById('lb-tab-' + filterAge);
+            if (activeTab) activeTab.className = "lb-tab-btn flex-1 py-2 rounded-xl font-bold text-sm bg-brandOrange text-white shadow";
+
+            let users = getStoredUsers();
+
+            if (filterAge !== 'all') {
+                users = users.filter(u => u.age == filterAge);
+            }
+
+            // Sort by total score, then total games
+            users.sort((a, b) => b.totalScore - a.totalScore || b.totalGames - a.totalGames);
+
+            const rowContainer = document.getElementById('leaderboard-rows');
+            rowContainer.innerHTML = '';
+
+            if (users.length === 0) {
+                rowContainer.innerHTML = `<p class="p-4 text-center text-sm font-semibold text-slate-400">No player scores yet for this group.</p>`;
+                return;
+            }
+
+            users.forEach((u, index) => {
+                const rank = index + 1;
+                let rankBadge = `<span class="font-bold text-slate-500">#${rank}</span>`;
+                if (rank === 1) rankBadge = `<span class="text-xl">🥇</span>`;
+                if (rank === 2) rankBadge = `<span class="text-xl">🥈</span>`;
+                if (rank === 3) rankBadge = `<span class="text-xl">🥉</span>`;
+
+                const row = document.createElement('div');
+                row.className = "p-3 grid grid-cols-12 items-center text-sm hover:bg-slate-50 transition";
+                row.innerHTML = `
+                    <div class="col-span-2 text-center font-bold">${rankBadge}</div>
+                    <div class="col-span-6 flex items-center space-x-2">
+                        <span class="text-xl">${u.avatar}</span>
+                        <div>
+                            <p class="font-bold text-slate-800 leading-tight">${u.nickname}</p>
+                            <p class="text-[10px] font-semibold text-slate-400">Age ${u.age}</p>
+                        </div>
+                    </div>
+                    <div class="col-span-4 text-right font-black text-brandGreen">⭐ ${u.totalScore}</div>
+                `;
+                rowContainer.appendChild(row);
+            });
+        }
+
+        function renderProfileUI() {
+            if (!currentUser) return;
+            document.getElementById('prof-avatar').innerText = currentUser.avatar;
+            document.getElementById('prof-nickname').innerText = currentUser.nickname;
+            document.getElementById('prof-username').innerText = `@${currentUser.username}`;
+            document.getElementById('prof-age').innerText = `Age ${currentUser.age || 5}`;
+            document.getElementById('prof-score').innerText = `${currentUser.totalScore} ⭐`;
+            document.getElementById('prof-sessions').innerText = currentUser.totalGames;
+        }
+    </script>
+</body>
+</html>

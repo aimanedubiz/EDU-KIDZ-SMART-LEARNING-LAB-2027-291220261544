@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Edu Kidz Year 6: Time</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+        }
+        /* Custom animations and styling */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-blue-900 min-h-screen text-slate-100 flex flex-col items-center justify-between p-3 sm:p-6 select-none">
+
+    <div id="app" class="w-full max-w-4xl bg-slate-900/90 backdrop-blur-md rounded-3xl shadow-2xl border border-indigo-500/30 overflow-hidden flex flex-col min-h-[620px] relative">
+        
+        <!-- Top Bar / Header -->
+        <header class="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-4 flex flex-wrap items-center justify-between shadow-md">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl animate-float">⏰</span>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">MATH KIDS – EDU KIDZ</h1>
+                    <p class="text-xs text-indigo-200 font-medium">Year 6 • Time</p>
+                </div>
+            </div>
+            <div id="user-header-info" class="hidden items-center space-x-3 mt-2 sm:mt-0">
+                <span id="display-username" class="text-xs sm:text-sm bg-indigo-800/80 px-3 py-1.5 rounded-full font-semibold border border-indigo-400/30 text-indigo-100"></span>
+                <button onclick="logoutUser()" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-full font-medium transition shadow">Log Out</button>
+            </div>
+        </header>
+
+        <!-- Main Dynamic Viewport -->
+        <main id="main-content" class="flex-1 p-4 sm:p-8 flex flex-col justify-center items-center relative overflow-y-auto">
+            <!-- Dynamic Content Injected Here via JavaScript -->
+        </main>
+
+        <!-- Footer / Orientation Controller -->
+        <footer class="bg-slate-950/70 px-6 py-3 border-t border-indigo-500/20 flex flex-wrap justify-between items-center text-xs text-slate-400">
+            <div class="flex items-center space-x-2">
+                <span>Screen Layout:</span>
+                <button onclick="toggleOrientation('landscape')" id="btn-landscape" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-medium transition">Landscape</button>
+                <button onclick="toggleOrientation('portrait')" id="btn-portrait" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Portrait</button>
+            </div>
+            <div class="mt-1 sm:mt-0 font-medium text-indigo-300">
+                ⭐ 120 Year 6 KSSR Questions
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Modal for Notifications / Alerts -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-800 border border-indigo-500/40 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+            <div id="modal-icon" class="text-4xl mb-3">📢</div>
+            <h3 id="modal-title" class="text-lg font-bold text-white mb-2">Notice</h3>
+            <p id="modal-message" class="text-sm text-slate-300 mb-5 leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-2.5 rounded-xl shadow-lg transition transform active:scale-95">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // --- COMPLETE 120 QUESTIONS BANK (60 Kenali Zon Masa + 60 Penyelesaian Masalah) ---
+        const questionBank = [
+            {
+                "id": "ZM-M-001",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Why do we use time zones?",
+                "pilihan": [
+                    "A. Standardising local clock times in different places.",
+                    "B. Determining a country’s weather.",
+                    "C. Measuring how fast the Earth turns in different seasons.",
+                    "D. Setting international currency values."
+                ],
+                "jawapan": "A. Standardising local clock times in different places.",
+                "penerangan": "They standardise local clock times in different parts of the world.",
+                "markah": 5,
+                "gambarajah": "World map and lines of longitude."
+            },
+            {
+                "id": "ZM-M-002",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Malaysia uses GMT+8. How does Malaysian time compare with Greenwich Mean Time?",
+                "pilihan": [
+                    "A. 6 hours behind GMT",
+                    "B. 8 hours ahead GMT",
+                    "C. 8 hours behind GMT",
+                    "D. The same as GMT"
+                ],
+                "jawapan": "B. 8 hours ahead GMT",
+                "penerangan": "Add eight hours to GMT to get Malaysian time.",
+                "markah": 5,
+                "gambarajah": "World clock for GMT+8."
+            },
+            {
+                "id": "ZM-M-003",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 10:00 am in Malaysia. What time is it in a city one hour ahead?",
+                "pilihan": [
+                    "A. 8:00 am",
+                    "B. 9:00 am",
+                    "C. 11:00 am",
+                    "D. 12:00 pm"
+                ],
+                "jawapan": "C. 11:00 am",
+                "penerangan": "Add one hour to 10:00 am to get 11:00 am.",
+                "markah": 5,
+                "gambarajah": "Two analogue clocks."
+            },
+            {
+                "id": "ZM-M-004",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Which of these countries is in Southeast Asia and uses a time zone close to Malaysia’s?",
+                "pilihan": [
+                    "A. United Kingdom",
+                    "B. Thailand",
+                    "C. United States",
+                    "D. Egypt"
+                ],
+                "jawapan": "B. Thailand",
+                "penerangan": "Thailand uses GMT+7, one hour behind Malaysia.",
+                "markah": 5,
+                "gambarajah": "Map of Southeast Asia."
+            },
+            {
+                "id": "ZM-M-005",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "Tokyo is one hour ahead of Malaysia. If it is 2:00 pm in Malaysia, it is _____ pm in Tokyo.",
+                "pilihan": [],
+                "jawapan": "3:00",
+                "penerangan": "2:00 pm plus one hour is 3:00 pm.",
+                "markah": 5,
+                "gambarajah": "Digital clocks for Malaysia and Tokyo."
+            },
+            {
+                "id": "ZM-M-006",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Which reference line marks zero degrees longitude and is associated with GMT?",
+                "pilihan": [
+                    "A. Equator",
+                    "B. Greenwich Meridian",
+                    "C. Tropic of Cancer",
+                    "D. Tropic of Capricorn"
+                ],
+                "jawapan": "B. Greenwich Meridian",
+                "penerangan": "The Greenwich Meridian marks 0° longitude.",
+                "markah": 5,
+                "gambarajah": "Globe showing the Greenwich Meridian."
+            },
+            {
+                "id": "ZM-M-007",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Western Indonesia uses GMT+7 and Malaysia uses GMT+8. Which celebrates the New Year first?",
+                "pilihan": [
+                    "A. Malaysia",
+                    "B. Indonesia",
+                    "C. At the same time",
+                    "D. It depends on the day"
+                ],
+                "jawapan": "A. Malaysia",
+                "penerangan": "Midnight occurs one hour earlier in Malaysia than in western Indonesia.",
+                "markah": 5,
+                "gambarajah": "Map of Malaysia and Indonesia."
+            },
+            {
+                "id": "ZM-M-008",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many one-hour time zones are there in the simplified model of the world?",
+                "pilihan": [
+                    "A. 12 zones",
+                    "B. 18 zones",
+                    "C. 24 zones",
+                    "D. 30 zones"
+                ],
+                "jawapan": "C. 24 zones",
+                "penerangan": "The model divides 360° of longitude into 24 zones of 15°.",
+                "markah": 5,
+                "gambarajah": "World time-zone model."
+            },
+            {
+                "id": "ZM-M-009",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Which of these places is in Europe?",
+                "pilihan": [
+                    "A. Tokyo, Japan",
+                    "B. London, United Kingdom",
+                    "C. Seoul, South Korea",
+                    "D. Bangkok, Thailand"
+                ],
+                "jawapan": "B. London, United Kingdom",
+                "penerangan": "London is in the United Kingdom, in Europe.",
+                "markah": 5,
+                "gambarajah": "London landmark."
+            },
+            {
+                "id": "ZM-M-010",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "GMT stands for Greenwich Mean _____.",
+                "pilihan": [],
+                "jawapan": "Time",
+                "penerangan": "The full name is Greenwich Mean Time.",
+                "markah": 5,
+                "gambarajah": "Antique clock."
+            },
+            {
+                "id": "ZM-M-011",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 8:00 pm in Malaysia (GMT+8). What time is it in the UK when it uses GMT?",
+                "pilihan": [
+                    "A. 8:00 am",
+                    "B. 12:00 noon",
+                    "C. 4:00 pm",
+                    "D. 8:00 pm"
+                ],
+                "jawapan": "B. 12:00 noon",
+                "penerangan": "Subtract eight hours to get 12:00 noon.",
+                "markah": 5,
+                "gambarajah": "Malaysia and UK time comparison."
+            },
+            {
+                "id": "ZM-M-012",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How does South Korean time (GMT+9) compare with Malaysian time (GMT+8)?",
+                "pilihan": [
+                    "A. 1 hour behind Malaysia",
+                    "B. 1 hour ahead Malaysia",
+                    "C. 2 hours ahead Malaysia",
+                    "D. The same time"
+                ],
+                "jawapan": "B. 1 hour ahead Malaysia",
+                "penerangan": "9 − 8 = 1. South Korea is one hour ahead.",
+                "markah": 5,
+                "gambarajah": "South Korean flag and clock."
+            },
+            {
+                "id": "ZM-M-013",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Why is it useful for air travellers to understand time zones?",
+                "pilihan": [
+                    "A. To determine luggage size",
+                    "B. To plan a journey using local departure and arrival times",
+                    "C. To calculate the price of food on the plane",
+                    "D. To decide what summer clothing to wear"
+                ],
+                "jawapan": "B. To plan a journey using local departure and arrival times",
+                "penerangan": "Flight timetables usually show local times at the departure and arrival airports.",
+                "markah": 5,
+                "gambarajah": "Aeroplane and flight schedule."
+            },
+            {
+                "id": "ZM-M-014",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "Malaysia is on the continent of _____.",
+                "pilihan": [],
+                "jawapan": "Asia",
+                "penerangan": "Malaysia is in Southeast Asia.",
+                "markah": 5,
+                "gambarajah": "Map of Asia."
+            },
+            {
+                "id": "ZM-M-015",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Perth and Malaysia both use GMT+8. What is their time difference?",
+                "pilihan": [
+                    "A. No time difference",
+                    "B. 1 hour",
+                    "C. 2 hours",
+                    "D. 3 hours"
+                ],
+                "jawapan": "A. No time difference",
+                "penerangan": "Their offsets are the same, so the difference is zero.",
+                "markah": 5,
+                "gambarajah": "Clocks for Malaysia and Perth."
+            },
+            {
+                "id": "ZM-M-016",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "In the standard time-zone model, how many hours make one full turn of the Earth?",
+                "pilihan": [
+                    "A. 12 hours",
+                    "B. 24 hours",
+                    "C. 48 hours",
+                    "D. 365 hours"
+                ],
+                "jawapan": "B. 24 hours",
+                "penerangan": "One full turn is approximately 24 hours.",
+                "markah": 5,
+                "gambarajah": "Rotating globe."
+            },
+            {
+                "id": "ZM-M-017",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 4:00 pm in Bangkok (GMT+7). What time is it in Malaysia (GMT+8)?",
+                "pilihan": [
+                    "A. 3:00 pm",
+                    "B. 4:00 pm",
+                    "C. 5:00 pm",
+                    "D. 6:00 pm"
+                ],
+                "jawapan": "C. 5:00 pm",
+                "penerangan": "Malaysia is one hour ahead, so it is 5:00 pm.",
+                "markah": 5,
+                "gambarajah": "Clocks for Bangkok and Malaysia."
+            },
+            {
+                "id": "ZM-M-018",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Which country is known as the Land of the Rising Sun?",
+                "pilihan": [
+                    "A. Japan",
+                    "B. Malaysia",
+                    "C. United Kingdom",
+                    "D. Canada"
+                ],
+                "jawapan": "A. Japan",
+                "penerangan": "Japan is commonly called the Land of the Rising Sun.",
+                "markah": 5,
+                "gambarajah": "Sunrise over mountains."
+            },
+            {
+                "id": "ZM-M-019",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "In the standard time-zone model, clocks east of Greenwich are set _____ of GMT.",
+                "pilihan": [],
+                "jawapan": "ahead",
+                "penerangan": "Positive offsets put the local clock ahead of GMT.",
+                "markah": 5,
+                "gambarajah": "East and west directions."
+            },
+            {
+                "id": "ZM-M-020",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Which physical model shows where countries are on the surface of the Earth?",
+                "pilihan": [
+                    "A. Thermometer",
+                    "B. Globe",
+                    "C. Long ruler",
+                    "D. Magnetic compass"
+                ],
+                "jawapan": "B. Globe",
+                "penerangan": "A globe is a three-dimensional model of the Earth.",
+                "markah": 5,
+                "gambarajah": "Globe."
+            },
+            {
+                "id": "ZM-S-021",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 9:30 pm in Malaysia (GMT+8). What time is it in Seoul (GMT+9)?",
+                "pilihan": [
+                    "A. 8:30 pm",
+                    "B. 10:30 pm",
+                    "C. 11:30 pm",
+                    "D. 9:30 pm"
+                ],
+                "jawapan": "B. 10:30 pm",
+                "penerangan": "Add one hour to get 10:30 pm.",
+                "markah": 5,
+                "gambarajah": "Digital clocks for Malaysia and Seoul."
+            },
+            {
+                "id": "ZM-S-022",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "London is eight hours behind Malaysia. If it is 3:00 pm in London, it is _____ pm in Malaysia.",
+                "pilihan": [],
+                "jawapan": "11:00",
+                "penerangan": "Add eight hours to get 11:00 pm.",
+                "markah": 5,
+                "gambarajah": "Clocks for London and Malaysia."
+            },
+            {
+                "id": "ZM-S-023",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Sydney uses GMT+10 in this question. How does Sydney time compare with Malaysian time (GMT+8)?",
+                "pilihan": [
+                    "A. 1 hour ahead",
+                    "B. 2 hours ahead",
+                    "C. 2 hours behind",
+                    "D. 4 hours ahead"
+                ],
+                "jawapan": "B. 2 hours ahead",
+                "penerangan": "Sydney is two hours ahead because 10 − 8 = 2.",
+                "markah": 5,
+                "gambarajah": "Map of Australia showing Sydney."
+            },
+            {
+                "id": "ZM-S-024",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Aiman calls his cousin in London (GMT) at 4:00 pm Malaysian time. What time is it in London?",
+                "pilihan": [
+                    "A. 4:00 am",
+                    "B. 8:00 am",
+                    "C. 12:00 pm",
+                    "D. 8:00 pm"
+                ],
+                "jawapan": "B. 8:00 am",
+                "penerangan": "Subtract eight hours to get 8:00 am.",
+                "markah": 5,
+                "gambarajah": "Video call."
+            },
+            {
+                "id": "ZM-S-025",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 11:30 am in Bangkok (GMT+7). What time is it in Tokyo (GMT+9)?",
+                "pilihan": [
+                    "A. 9:30 am",
+                    "B. 12:30 pm",
+                    "C. 1:30 pm",
+                    "D. 2:30 pm"
+                ],
+                "jawapan": "C. 1:30 pm",
+                "penerangan": "Add two hours to get 1:30 pm.",
+                "markah": 5,
+                "gambarajah": "Bangkok and Tokyo timeline."
+            },
+            {
+                "id": "ZM-S-026",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "A football broadcast starts at 8:00 pm in London (GMT). In Malaysia (GMT+8) it starts at _____ am the next day.",
+                "pilihan": [],
+                "jawapan": "4:00",
+                "penerangan": "Adding eight hours takes the time to 4:00 am the next day.",
+                "markah": 5,
+                "gambarajah": "Football broadcast."
+            },
+            {
+                "id": "ZM-S-027",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "City X is three hours behind Malaysia. If it is 5:15 pm in City X, what time is it in Malaysia?",
+                "pilihan": [
+                    "A. 2:15 pm",
+                    "B. 5:15 pm",
+                    "C. 8:15 pm",
+                    "D. 9:15 pm"
+                ],
+                "jawapan": "C. 8:15 pm",
+                "penerangan": "Add three hours to get 8:15 pm.",
+                "markah": 5,
+                "gambarajah": "Clocks for City X and Malaysia."
+            },
+            {
+                "id": "ZM-S-028",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Alia celebrates her birthday at midnight in Kuala Lumpur. What time is it then in Perth, which also uses GMT+8?",
+                "pilihan": [
+                    "A. 10:00 pm",
+                    "B. 12:00 am",
+                    "C. 2:00 am",
+                    "D. 1:00 am"
+                ],
+                "jawapan": "B. 12:00 am",
+                "penerangan": "Both places use GMT+8, so it is also midnight in Perth.",
+                "markah": 5,
+                "gambarajah": "Birthday cake and clocks."
+            },
+            {
+                "id": "ZM-S-029",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "How does New Delhi time (GMT+5:30) compare with Malaysian time (GMT+8)?",
+                "pilihan": [
+                    "A. India 1 hour 30 minutes behind",
+                    "B. India 2 hours 30 minutes behind",
+                    "C. India 3 hours ahead",
+                    "D. India 3 hours 30 minutes behind"
+                ],
+                "jawapan": "B. India 2 hours 30 minutes behind",
+                "penerangan": "Subtract GMT+5:30 from GMT+8. New Delhi is 2 hours 30 minutes behind.",
+                "markah": 5,
+                "gambarajah": "Map of South and Southeast Asia."
+            },
+            {
+                "id": "ZM-S-030",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "An online quiz starts at 2:00 am in London (GMT). In Malaysia (GMT+8), the quiz starts at _____ am.",
+                "pilihan": [],
+                "jawapan": "10:00",
+                "penerangan": "Add eight hours to get 10:00 am.",
+                "markah": 5,
+                "gambarajah": "Online quiz."
+            },
+            {
+                "id": "ZM-S-031",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "City Y is five hours behind Malaysia. If it is 1:00 pm in Malaysia, what time is it in City Y?",
+                "pilihan": [
+                    "A. 6:00 am",
+                    "B. 8:00 am",
+                    "C. 6:00 pm",
+                    "D. 8:00 pm"
+                ],
+                "jawapan": "B. 8:00 am",
+                "penerangan": "Subtract five hours from 1:00 pm to get 8:00 am.",
+                "markah": 5,
+                "gambarajah": "Analogue clock."
+            },
+            {
+                "id": "ZM-S-032",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A flight leaves Kuala Lumpur at 10:00 am and takes seven hours to reach Tokyo (GMT+9). What is the local arrival time?",
+                "pilihan": [
+                    "A. 5:00 pm",
+                    "B. 6:00 pm",
+                    "C. 7:00 pm",
+                    "D. 4:00 pm"
+                ],
+                "jawapan": "B. 6:00 pm",
+                "penerangan": "It arrives at 5:00 pm Malaysian time. Add one hour for Tokyo to get 6:00 pm.",
+                "markah": 5,
+                "gambarajah": "Flight ticket to Tokyo."
+            },
+            {
+                "id": "ZM-S-033",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is noon in Cairo (GMT+2). What time is it in Malaysia (GMT+8)?",
+                "pilihan": [
+                    "A. 6:00 am",
+                    "B. 6:00 pm",
+                    "C. 8:00 pm",
+                    "D. 10:00 am"
+                ],
+                "jawapan": "B. 6:00 pm",
+                "penerangan": "Add six hours to get 6:00 pm.",
+                "markah": 5,
+                "gambarajah": "Map of Africa and Asia."
+            },
+            {
+                "id": "ZM-S-034",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "It is 4:30 pm in Malaysia. In Bangkok (GMT+7) it is _____ pm.",
+                "pilihan": [],
+                "jawapan": "3:30",
+                "penerangan": "Subtract one hour to get 3:30 pm.",
+                "markah": 5,
+                "gambarajah": "Clocks for Malaysia and Thailand."
+            },
+            {
+                "id": "ZM-S-035",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Why do some countries have more than one time zone?",
+                "pilihan": [
+                    "A. Because of their large populations",
+                    "B. Because they span a wide range of longitudes",
+                    "C. Because local laws are different",
+                    "D. Because the seasons change"
+                ],
+                "jawapan": "B. Because they span a wide range of longitudes",
+                "penerangan": "Some countries stretch across a large range of longitudes.",
+                "markah": 5,
+                "gambarajah": "Map of a country with multiple time zones."
+            },
+            {
+                "id": "ZM-S-036",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Farhan sends a message to Seoul at 9:00 am in Malaysia. If Seoul is one hour ahead, what is the local time there?",
+                "pilihan": [
+                    "A. 8:00 am",
+                    "B. 9:00 am",
+                    "C. 10:00 am",
+                    "D. 11:00 am"
+                ],
+                "jawapan": "C. 10:00 am",
+                "penerangan": "Add one hour to get 10:00 am.",
+                "markah": 5,
+                "gambarajah": "Phone message."
+            },
+            {
+                "id": "ZM-S-037",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "It is 7:00 pm in Beijing (GMT+8). What time is it in Malaysia (GMT+8)?",
+                "pilihan": [
+                    "A. 6:00 pm",
+                    "B. 7:00 pm",
+                    "C. 8:00 pm",
+                    "D. 7:00 am"
+                ],
+                "jawapan": "B. 7:00 pm",
+                "penerangan": "Both clocks show 7:00 pm because their offsets are equal.",
+                "markah": 5,
+                "gambarajah": "Flags of China and Malaysia."
+            },
+            {
+                "id": "ZM-S-038",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "It is 10:00 am in London (GMT). In Malaysia (GMT+8) it is _____ pm.",
+                "pilihan": [],
+                "jawapan": "6:00",
+                "penerangan": "Add eight hours to get 6:00 pm.",
+                "markah": 5,
+                "gambarajah": "Afternoon clock."
+            },
+            {
+                "id": "ZM-S-039",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "City Z is four hours ahead of Malaysia. If it is 2:00 pm in Malaysia, what time is it in City Z?",
+                "pilihan": [
+                    "A. 10:00 am",
+                    "B. 4:00 pm",
+                    "C. 6:00 pm",
+                    "D. 8:00 pm"
+                ],
+                "jawapan": "C. 6:00 pm",
+                "penerangan": "Add four hours to get 6:00 pm.",
+                "markah": 5,
+                "gambarajah": "Adding hours on a timeline."
+            },
+            {
+                "id": "ZM-S-040",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Order Tokyo (GMT+9), Malaysia (GMT+8), Bangkok (GMT+7) and London (GMT) from greatest to smallest GMT offset.",
+                "pilihan": [
+                    "A. London, Bangkok, Malaysia, Tokyo",
+                    "B. Tokyo, Malaysia, Bangkok, London",
+                    "C. London, Malaysia, Bangkok, Tokyo",
+                    "D. Bangkok, Tokyo, London, Malaysia"
+                ],
+                "jawapan": "B. Tokyo, Malaysia, Bangkok, London",
+                "penerangan": "The offsets in descending order are +9, +8, +7 and 0.",
+                "markah": 5,
+                "gambarajah": "Time comparison across four places."
+            },
+            {
+                "id": "ZM-K-041",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A meeting starts at 2:00 pm on Monday in Tokyo (GMT+9). When should a participant in Malaysia (GMT+8) be ready 30 minutes early?",
+                "pilihan": [
+                    "A. Monday, 12:30 pm",
+                    "B. Monday, 1:00 pm",
+                    "C. Monday, 1:30 pm",
+                    "D. Monday, 2:30 pm"
+                ],
+                "jawapan": "A. Monday, 12:30 pm",
+                "penerangan": "The meeting starts at 1:00 pm in Malaysia. Thirty minutes earlier is Monday at 12:30 pm.",
+                "markah": 5,
+                "gambarajah": "Meeting calendar and clock."
+            },
+            {
+                "id": "ZM-K-042",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "A 13-hour flight leaves Kuala Lumpur at 11:00 am on Tuesday. In London (GMT), it arrives at _____ pm on Tuesday.",
+                "pilihan": [],
+                "jawapan": "4:00",
+                "penerangan": "Arrival is Wednesday at midnight in Malaysia. Subtract eight hours to get Tuesday at 4:00 pm in London.",
+                "markah": 5,
+                "gambarajah": "International flight schedule."
+            },
+            {
+                "id": "ZM-K-043",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A ship crosses the International Date Line eastwards, from GMT+12 to GMT−12. How should the crew adjust the date?",
+                "pilihan": [
+                    "A. Move the date forward one day",
+                    "B. Move the date back one day",
+                    "C. Keep the same date",
+                    "D. Skip two days"
+                ],
+                "jawapan": "B. Move the date back one day",
+                "penerangan": "The offset changes by −24 hours, so move the calendar back one day.",
+                "markah": 5,
+                "gambarajah": "International Date Line map."
+            },
+            {
+                "id": "ZM-K-044",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Suhaimi calls Malaysia (GMT+8) from New York (GMT−5) at 8:00 pm on Friday. What day and time is it in Malaysia?",
+                "pilihan": [
+                    "A. Friday, 9:00 am",
+                    "B. Saturday, 9:00 am",
+                    "C. Friday, 7:00 pm",
+                    "D. Saturday, 3:00 am"
+                ],
+                "jawapan": "B. Saturday, 9:00 am",
+                "penerangan": "Add 13 hours to get Saturday at 9:00 am.",
+                "markah": 5,
+                "gambarajah": "Time zones across two hemispheres."
+            },
+            {
+                "id": "ZM-K-045",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "An esports final starts at 9:00 pm in Sydney (GMT+10). In Malaysia it starts at _____ pm.",
+                "pilihan": [],
+                "jawapan": "7:00",
+                "penerangan": "Malaysia is two hours behind Sydney, so subtract two hours.",
+                "markah": 5,
+                "gambarajah": "Esports broadcast."
+            },
+            {
+                "id": "ZM-K-046",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A 12-hour flight leaves London (GMT) at 10:00 pm on Wednesday. What day and time does it arrive in Kuala Lumpur (GMT+8)?",
+                "pilihan": [
+                    "A. Thursday, 10:00 am",
+                    "B. Thursday, 6:00 pm",
+                    "C. Thursday, 2:00 pm",
+                    "D. Wednesday, 10:00 pm"
+                ],
+                "jawapan": "B. Thursday, 6:00 pm",
+                "penerangan": "The flight arrives at 10:00 am on Thursday by GMT. Add eight hours to get 6:00 pm on Thursday in Kuala Lumpur.",
+                "markah": 5,
+                "gambarajah": "London to Kuala Lumpur flight map."
+            },
+            {
+                "id": "ZM-K-047",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "It is 4:15 pm in City A (GMT+5). What time is it in City B (GMT+9)?",
+                "pilihan": [
+                    "A. 12:15 pm",
+                    "B. 8:15 pm",
+                    "C. 6:15 pm",
+                    "D. 7:15 pm"
+                ],
+                "jawapan": "B. 8:15 pm",
+                "penerangan": "City B is four hours ahead, so it is 8:15 pm.",
+                "markah": 5,
+                "gambarajah": "Clocks for Cities A and B."
+            },
+            {
+                "id": "ZM-K-048",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "A webinar starts at 3:00 pm in Malaysia (GMT+8). In Cairo (GMT+2) it starts at _____ am.",
+                "pilihan": [],
+                "jawapan": "9:00",
+                "penerangan": "Subtract six hours to get 9:00 am.",
+                "markah": 5,
+                "gambarajah": "Webinar screen."
+            },
+            {
+                "id": "ZM-K-049",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Amira turns off the lights for Earth Hour from 8:30 pm to 9:30 pm in Kuala Lumpur. What is the same interval in London (GMT)?",
+                "pilihan": [
+                    "A. 8:30 pm to 9:30 pm",
+                    "B. 12:30 pm to 1:30 pm",
+                    "C. 4:30 pm to 5:30 pm",
+                    "D. 10:30 pm to 11:30 pm"
+                ],
+                "jawapan": "B. 12:30 pm to 1:30 pm",
+                "penerangan": "Subtract eight hours from both times to get 12:30 pm to 1:30 pm.",
+                "markah": 5,
+                "gambarajah": "Earth Hour lights-off symbol."
+            },
+            {
+                "id": "ZM-K-050",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Two 12-hour flights leave at 1:00 pm Malaysian time. Flight X goes to Tokyo (GMT+9) and flight Y to London (GMT). Which arrives between 6:00 am and 6:00 pm local time?",
+                "pilihan": [
+                    "A. Flight X to Tokyo",
+                    "B. Flight Y to London",
+                    "C. Neither flight lands in that interval",
+                    "D. Both flights land in that interval"
+                ],
+                "jawapan": "B. Flight Y to London",
+                "penerangan": "The arrival time in Malaysia is 1:00 am the next day. Tokyo is 2:00 am and London is 5:00 pm the previous day.",
+                "markah": 5,
+                "gambarajah": "Two flight routes."
+            },
+            {
+                "id": "ZM-K-051",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "It is 10:00 pm on Sunday in New York (GMT−5). In Malaysia (GMT+8) it is _____ am on Monday.",
+                "pilihan": [],
+                "jawapan": "11:00",
+                "penerangan": "Add 13 hours to get Monday at 11:00 am.",
+                "markah": 5,
+                "gambarajah": "Calendar from Sunday to Monday."
+            },
+            {
+                "id": "ZM-K-052",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A cargo ship leaves Bangkok (GMT+7) at 8:00 am on Monday. After 48 hours, it reaches Seoul (GMT+9). What is the local arrival day and time?",
+                "pilihan": [
+                    "A. Wednesday, 8:00 am",
+                    "B. Wednesday, 10:00 am",
+                    "C. Tuesday, 10:00 am",
+                    "D. Wednesday, 6:00 am"
+                ],
+                "jawapan": "B. Wednesday, 10:00 am",
+                "penerangan": "After 48 hours it is Wednesday at 8:00 am in Bangkok. Add two hours for Seoul.",
+                "markah": 5,
+                "gambarajah": "Cargo ship at sea."
+            },
+            {
+                "id": "ZM-K-053",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Malaysia (GMT+8) receives a signal at 11:45 pm on Saturday, exactly eight hours after it was sent in London (GMT). When was it sent in London?",
+                "pilihan": [
+                    "A. Saturday, 7:45 am",
+                    "B. Saturday, 3:45 pm",
+                    "C. Saturday, 11:45 pm",
+                    "D. Friday, 11:45 pm"
+                ],
+                "jawapan": "A. Saturday, 7:45 am",
+                "penerangan": "At receipt it was 3:45 pm in London. Subtract the eight-hour delay to get Saturday at 7:45 am.",
+                "markah": 5,
+                "gambarajah": "Satellite antenna and signals."
+            },
+            {
+                "id": "ZM-K-054",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "At 2:15 am on Tuesday in Malaysia, it is _____ pm on Monday in London (GMT).",
+                "pilihan": [],
+                "jawapan": "6:15",
+                "penerangan": "Subtract eight hours to get Monday at 6:15 pm.",
+                "markah": 5,
+                "gambarajah": "Evening clock."
+            },
+            {
+                "id": "ZM-K-055",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "In a model with one-hour time zones, how do you adjust your clock when travelling east across each zone boundary?",
+                "pilihan": [
+                    "A. Set the clock one hour back per zone",
+                    "B. Set the clock one hour ahead per zone",
+                    "C. Move the date back",
+                    "D. Leave the clock unchanged"
+                ],
+                "jawapan": "B. Set the clock one hour ahead per zone",
+                "penerangan": "Set the clock one hour ahead at each boundary.",
+                "markah": 5,
+                "gambarajah": "Compass pointing east."
+            },
+            {
+                "id": "ZM-K-056",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A science quiz closes at 11:59 pm in New York (GMT−5). What is the deadline in Malaysia (GMT+8) the following day?",
+                "pilihan": [
+                    "A. 11:59 am",
+                    "B. 12:59 pm",
+                    "C. 1:59 pm",
+                    "D. 6:59 pm"
+                ],
+                "jawapan": "B. 12:59 pm",
+                "penerangan": "Add 13 hours to get 12:59 pm the following day.",
+                "markah": 5,
+                "gambarajah": "Digital deadline."
+            },
+            {
+                "id": "ZM-K-057",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "City P uses GMT+3 and City Q uses GMT+9. The time difference is _____ hours.",
+                "pilihan": [],
+                "jawapan": "6",
+                "penerangan": "9 − 3 = 6 hours.",
+                "markah": 5,
+                "gambarajah": "Comparing two GMT offsets."
+            },
+            {
+                "id": "ZM-K-058",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "An astronaut records a video at 4:00 pm GMT. What time is it in Malaysia (GMT+8) at that instant?",
+                "pilihan": [
+                    "A. 8:00 am",
+                    "B. 12:00 am",
+                    "C. 12:00 pm",
+                    "D. 12:00 am the next day"
+                ],
+                "jawapan": "D. 12:00 am the next day",
+                "penerangan": "Add eight hours to get midnight at the start of the following day.",
+                "markah": 5,
+                "gambarajah": "International Space Station."
+            },
+            {
+                "id": "ZM-K-059",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A company opens its offices simultaneously at 9:00 am London time (GMT). When does its Malaysian office open locally?",
+                "pilihan": [
+                    "A. 1:00 pm",
+                    "B. 5:00 pm",
+                    "C. 9:00 am",
+                    "D. 8:00 pm"
+                ],
+                "jawapan": "B. 5:00 pm",
+                "penerangan": "Add eight hours to get 5:00 pm in Malaysia.",
+                "markah": 5,
+                "gambarajah": "Office building."
+            },
+            {
+                "id": "ZM-K-060",
+                "kategori": "Kenali Zon Masa",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "It is 1:00 am on Sunday in Tokyo (GMT+9). What day and time is it in Los Angeles (GMT−8)?",
+                "pilihan": [
+                    "A. Sunday, 8:00 am",
+                    "B. Saturday, 8:00 am",
+                    "C. Sunday, 6:00 pm",
+                    "D. Saturday, 6:00 pm"
+                ],
+                "jawapan": "B. Saturday, 8:00 am",
+                "penerangan": "Los Angeles is 17 hours behind Tokyo. Subtract 17 hours to get Saturday at 8:00 am.",
+                "markah": 5,
+                "gambarajah": "Map of the Pacific."
+            },
+            {
+                "id": "PM-M-001",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many hours are in two days?",
+                "pilihan": [
+                    "A. 24 hours",
+                    "B. 36 hours",
+                    "C. 48 hours",
+                    "D. 60 hours"
+                ],
+                "jawapan": "C. 48 hours",
+                "penerangan": "2 × 24 = 48 hours.",
+                "markah": 5,
+                "gambarajah": "Two-day calendar."
+            },
+            {
+                "id": "PM-M-002",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "3 h 45 min + 2 h 20 min = _____ h _____ min.",
+                "pilihan": [],
+                "jawapan": "6 hours 5 minutes",
+                "penerangan": "45 + 20 = 65 minutes, or 1 hour 5 minutes. Add this to 5 hours to get 6 hours 5 minutes.",
+                "markah": 5,
+                "gambarajah": "Adding durations."
+            },
+            {
+                "id": "PM-M-003",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A school aerobics session runs from 7:30 am to 8:15 am. How long does it last?",
+                "pilihan": [
+                    "A. 30 minutes",
+                    "B. 45 minutes",
+                    "C. 1 hour 15 minutes",
+                    "D. 50 minutes"
+                ],
+                "jawapan": "B. 45 minutes",
+                "penerangan": "There are 30 minutes to 8:00 am and 15 more to 8:15 am, giving 45 minutes.",
+                "markah": 5,
+                "gambarajah": "Clock for the aerobics session."
+            },
+            {
+                "id": "PM-M-004",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Convert three days to hours.",
+                "pilihan": [
+                    "A. 48 hours",
+                    "B. 60 hours",
+                    "C. 72 hours",
+                    "D. 96 hours"
+                ],
+                "jawapan": "C. 72 hours",
+                "penerangan": "3 × 24 = 72 hours.",
+                "markah": 5,
+                "gambarajah": "Wall clock."
+            },
+            {
+                "id": "PM-M-005",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "A school bus leaves at 6:30 am and arrives at 7:00 am. The journey takes _____ minutes.",
+                "pilihan": [],
+                "jawapan": "30",
+                "penerangan": "The difference is 30 minutes.",
+                "markah": 5,
+                "gambarajah": "School bus."
+            },
+            {
+                "id": "PM-M-006",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many minutes are in two hours?",
+                "pilihan": [
+                    "A. 60 minutes",
+                    "B. 90 minutes",
+                    "C. 120 minutes",
+                    "D. 180 minutes"
+                ],
+                "jawapan": "C. 120 minutes",
+                "penerangan": "2 × 60 = 120 minutes.",
+                "markah": 5,
+                "gambarajah": "Clock face."
+            },
+            {
+                "id": "PM-M-007",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Ali takes 1 hour 15 minutes to finish his homework and his sibling takes 50 minutes. What is the difference?",
+                "pilihan": [
+                    "A. 15 minutes",
+                    "B. 25 minutes",
+                    "C. 35 minutes",
+                    "D. 40 minutes"
+                ],
+                "jawapan": "B. 25 minutes",
+                "penerangan": "1 hour 15 minutes is 75 minutes. 75 − 50 = 25 minutes.",
+                "markah": 5,
+                "gambarajah": "Exercise book and pencil."
+            },
+            {
+                "id": "PM-M-008",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Convert 150 minutes to hours and minutes.",
+                "pilihan": [
+                    "A. 1 hour 30 minutes",
+                    "B. 2 hours 30 minutes",
+                    "C. 2 hours 50 minutes",
+                    "D. 3 hours 10 minutes"
+                ],
+                "jawapan": "B. 2 hours 30 minutes",
+                "penerangan": "150 minutes equals 120 minutes plus 30 minutes, or 2 hours 30 minutes.",
+                "markah": 5,
+                "gambarajah": "Converting units of time."
+            },
+            {
+                "id": "PM-M-009",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "An art class starts at 10:00 am and lasts two hours. When does it finish?",
+                "pilihan": [
+                    "A. 11:00 am",
+                    "B. 12:00 pm",
+                    "C. 1:00 pm",
+                    "D. 2:00 pm"
+                ],
+                "jawapan": "B. 12:00 pm",
+                "penerangan": "Add two hours to get noon.",
+                "markah": 5,
+                "gambarajah": "Paint palette and brush."
+            },
+            {
+                "id": "PM-M-010",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "One week has _____ days.",
+                "pilihan": [],
+                "jawapan": "7",
+                "penerangan": "A week contains seven days.",
+                "markah": 5,
+                "gambarajah": "Weekly calendar."
+            },
+            {
+                "id": "PM-M-011",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Siti reads for 45 minutes in the afternoon and 35 minutes in the evening. How long does she read altogether?",
+                "pilihan": [
+                    "A. 1 hour 10 minutes",
+                    "B. 1 hour 20 minutes",
+                    "C. 1 hour 30 minutes",
+                    "D. 1 hour 40 minutes"
+                ],
+                "jawapan": "B. 1 hour 20 minutes",
+                "penerangan": "45 + 35 = 80 minutes, or 1 hour 20 minutes.",
+                "markah": 5,
+                "gambarajah": "Open storybook."
+            },
+            {
+                "id": "PM-M-012",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "Convert four weeks to days.",
+                "pilihan": [
+                    "A. 14 days",
+                    "B. 21 days",
+                    "C. 28 days",
+                    "D. 35 days"
+                ],
+                "jawapan": "C. 28 days",
+                "penerangan": "4 × 7 = 28 days.",
+                "markah": 5,
+                "gambarajah": "Monthly calendar."
+            },
+            {
+                "id": "PM-M-013",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Mum starts cooking a chicken curry at 10:10 am. It takes 1 hour 20 minutes. When is it ready?",
+                "pilihan": [
+                    "A. 11:20 am",
+                    "B. 11:30 am",
+                    "C. 11:40 am",
+                    "D. 11:50 am"
+                ],
+                "jawapan": "B. 11:30 am",
+                "penerangan": "Add 1 hour 20 minutes to get 11:30 am.",
+                "markah": 5,
+                "gambarajah": "Cooking pot."
+            },
+            {
+                "id": "PM-M-014",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "A decade lasts _____ years.",
+                "pilihan": [],
+                "jawapan": "10",
+                "penerangan": "One decade equals ten years.",
+                "markah": 5,
+                "gambarajah": "Decade timeline."
+            },
+            {
+                "id": "PM-M-015",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A cartoon film lasts 1 hour 40 minutes. How long is that in minutes?",
+                "pilihan": [
+                    "A. 80 minutes",
+                    "B. 100 minutes",
+                    "C. 120 minutes",
+                    "D. 140 minutes"
+                ],
+                "jawapan": "B. 100 minutes",
+                "penerangan": "60 + 40 = 100 minutes.",
+                "markah": 5,
+                "gambarajah": "Film reel."
+            },
+            {
+                "id": "PM-M-016",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many months are in a year?",
+                "pilihan": [
+                    "A. 6 months",
+                    "B. 10 months",
+                    "C. 12 months",
+                    "D. 24 months"
+                ],
+                "jawapan": "C. 12 months",
+                "penerangan": "There are 12 months from January to December.",
+                "markah": 5,
+                "gambarajah": "Twelve-month calendar."
+            },
+            {
+                "id": "PM-M-017",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Football practice ends at 6:00 pm and lasts 1 hour 30 minutes. When did it start?",
+                "pilihan": [
+                    "A. 3:30 pm",
+                    "B. 4:00 pm",
+                    "C. 4:30 pm",
+                    "D. 5:00 pm"
+                ],
+                "jawapan": "C. 4:30 pm",
+                "penerangan": "Subtract 1 hour 30 minutes to get 4:30 pm.",
+                "markah": 5,
+                "gambarajah": "Football pitch."
+            },
+            {
+                "id": "PM-M-018",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many years are in a millennium?",
+                "pilihan": [
+                    "A. 10 years",
+                    "B. 100 years",
+                    "C. 1,000 years",
+                    "D. 10,000 years"
+                ],
+                "jawapan": "C. 1,000 years",
+                "penerangan": "A millennium equals 1,000 years.",
+                "markah": 5,
+                "gambarajah": "Historic monument."
+            },
+            {
+                "id": "PM-M-019",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Understanding",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "5 h − 2 h 15 min = _____ h _____ min.",
+                "pilihan": [],
+                "jawapan": "2 hours 45 minutes",
+                "penerangan": "Write 5 hours as 4 hours 60 minutes. Subtract 2 hours 15 minutes to get 2 hours 45 minutes.",
+                "markah": 5,
+                "gambarajah": "Subtracting durations."
+            },
+            {
+                "id": "PM-M-020",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Mudah",
+                "aras_kognitif": "Remembering",
+                "jenis": "Objektif",
+                "soalan": "How many days are in February in a leap year?",
+                "pilihan": [
+                    "A. 28 days",
+                    "B. 29 days",
+                    "C. 30 days",
+                    "D. 31 days"
+                ],
+                "jawapan": "B. 29 days",
+                "penerangan": "February has 29 days in a leap year.",
+                "markah": 5,
+                "gambarajah": "February calendar."
+            },
+            {
+                "id": "PM-S-021",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A school leadership course lasts 3 days 6 hours. How many hours is that altogether?",
+                "pilihan": [
+                    "A. 66 hours",
+                    "B. 72 hours",
+                    "C. 78 hours",
+                    "D. 84 hours"
+                ],
+                "jawapan": "C. 78 hours",
+                "penerangan": "3 × 24 + 6 = 78 hours.",
+                "markah": 5,
+                "gambarajah": "School leadership badge."
+            },
+            {
+                "id": "PM-S-022",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "2 × (3 h 20 min) = _____ h _____ min.",
+                "pilihan": [],
+                "jawapan": "6 hours 40 minutes",
+                "penerangan": "Double 3 hours and 20 minutes to get 6 hours 40 minutes.",
+                "markah": 5,
+                "gambarajah": "Multiplying durations."
+            },
+            {
+                "id": "PM-S-023",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A flight from Kota Kinabalu to Kuala Lumpur leaves at 2:15 pm and takes 2 hours 45 minutes. When does it land?",
+                "pilihan": [
+                    "A. 4:45 pm",
+                    "B. 5:00 pm",
+                    "C. 5:15 pm",
+                    "D. 5:30 pm"
+                ],
+                "jawapan": "B. 5:00 pm",
+                "penerangan": "Add 2 hours 45 minutes to 2:15 pm to get 5:00 pm.",
+                "markah": 5,
+                "gambarajah": "Domestic flight ticket."
+            },
+            {
+                "id": "PM-S-024",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Ali completes three science projects. Each takes 1 hour 20 minutes. How much time does he spend altogether?",
+                "pilihan": [
+                    "A. 3 hours 20 minutes",
+                    "B. 3 hours 40 minutes",
+                    "C. 4 hours",
+                    "D. 4 hours 20 minutes"
+                ],
+                "jawapan": "C. 4 hours",
+                "penerangan": "3 × 80 minutes = 240 minutes, or 4 hours.",
+                "markah": 5,
+                "gambarajah": "Volcano science project."
+            },
+            {
+                "id": "PM-S-025",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Bahariah visits her grandfather for 2 weeks 5 days. How many days does she visit?",
+                "pilihan": [
+                    "A. 12 days",
+                    "B. 17 days",
+                    "C. 19 days",
+                    "D. 21 days"
+                ],
+                "jawapan": "C. 19 days",
+                "penerangan": "2 × 7 + 5 = 19 days.",
+                "markah": 5,
+                "gambarajah": "Grandfather’s house."
+            },
+            {
+                "id": "PM-S-026",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "8 h 30 min ÷ 5 = _____ h _____ min.",
+                "pilihan": [],
+                "jawapan": "1 hour 42 minutes",
+                "penerangan": "510 ÷ 5 = 102 minutes, or 1 hour 42 minutes.",
+                "markah": 5,
+                "gambarajah": "Dividing durations."
+            },
+            {
+                "id": "PM-S-027",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A basketball match runs from 3:15 pm to 5:05 pm. How long does it last?",
+                "pilihan": [
+                    "A. 1 hour 40 minutes",
+                    "B. 1 hour 50 minutes",
+                    "C. 2 hours 10 minutes",
+                    "D. 2 hours 15 minutes"
+                ],
+                "jawapan": "B. 1 hour 50 minutes",
+                "penerangan": "The elapsed time is 1 hour 50 minutes.",
+                "markah": 5,
+                "gambarajah": "Basketball court."
+            },
+            {
+                "id": "PM-S-028",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A school clean-up lasts 4 hours 15 minutes and ends at 12:30 pm. When did it start?",
+                "pilihan": [
+                    "A. 7:45 am",
+                    "B. 8:00 am",
+                    "C. 8:15 am",
+                    "D. 8:30 am"
+                ],
+                "jawapan": "C. 8:15 am",
+                "penerangan": "Subtract 4 hours 15 minutes from 12:30 pm to get 8:15 am.",
+                "markah": 5,
+                "gambarajah": "School clean-up equipment."
+            },
+            {
+                "id": "PM-S-029",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A factory runs three shifts of 7 hours 30 minutes each. How long does it operate each day?",
+                "pilihan": [
+                    "A. 21 hours",
+                    "B. 21 hours 30 minutes",
+                    "C. 22 hours 30 minutes",
+                    "D. 24 hours"
+                ],
+                "jawapan": "C. 22 hours 30 minutes",
+                "penerangan": "3 × 7 hours 30 minutes = 22 hours 30 minutes.",
+                "markah": 5,
+                "gambarajah": "Factory."
+            },
+            {
+                "id": "PM-S-030",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "3 decades 4 years − 1 decade 8 years = _____ decades _____ years.",
+                "pilihan": [],
+                "jawapan": "1 decade 6 years",
+                "penerangan": "34 − 18 = 16 years, or 1 decade 6 years.",
+                "markah": 5,
+                "gambarajah": "Decades and years timeline."
+            },
+            {
+                "id": "PM-S-031",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Amin studies for 45 minutes each day from Monday to Friday. How long does he study altogether?",
+                "pilihan": [
+                    "A. 3 hours",
+                    "B. 3 hours 45 minutes",
+                    "C. 4 hours",
+                    "D. 4 hours 15 minutes"
+                ],
+                "jawapan": "B. 3 hours 45 minutes",
+                "penerangan": "5 × 45 = 225 minutes, or 3 hours 45 minutes.",
+                "markah": 5,
+                "gambarajah": "School timetable."
+            },
+            {
+                "id": "PM-S-032",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A coach leaves at 9:30 pm on Monday and arrives at 4:15 pm on Tuesday. How long is the journey?",
+                "pilihan": [
+                    "A. 17 hours 45 minutes",
+                    "B. 18 hours 45 minutes",
+                    "C. 19 hours 15 minutes",
+                    "D. 20 hours 30 minutes"
+                ],
+                "jawapan": "B. 18 hours 45 minutes",
+                "penerangan": "From 9:30 pm to 9:30 am is 12 hours. Add another 6 hours 45 minutes to get 18 hours 45 minutes.",
+                "markah": 5,
+                "gambarajah": "Night coach."
+            },
+            {
+                "id": "PM-S-033",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Two siblings are aged 14 years 3 months and 11 years 8 months. What is their age difference?",
+                "pilihan": [
+                    "A. 2 years 5 months",
+                    "B. 2 years 7 months",
+                    "C. 3 years 1 month",
+                    "D. 3 turun 5 months"
+                ],
+                "jawapan": "B. 2 years 7 months",
+                "penerangan": "Subtract 11 years 8 months from 13 years 15 months to get 2 years 7 months.",
+                "markah": 5,
+                "gambarajah": "Two siblings."
+            },
+            {
+                "id": "PM-S-034",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "4 years 9 months + 3 years 6 months = _____ years _____ months.",
+                "pilihan": [],
+                "jawapan": "8 years 3 months",
+                "penerangan": "7 years plus 15 months is 8 years 3 months.",
+                "markah": 5,
+                "gambarajah": "Adding years and months."
+            },
+            {
+                "id": "PM-S-035",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "An experiment starts at 9:25 am and takes 2 hours 10 minutes. When does it finish?",
+                "pilihan": [
+                    "A. 11:15 am",
+                    "B. 11:35 am",
+                    "C. 11:45 am",
+                    "D. 12:05 pm"
+                ],
+                "jawapan": "B. 11:35 am",
+                "penerangan": "Add 2 hours 10 minutes to get 11:35 am.",
+                "markah": 5,
+                "gambarajah": "Laboratory test tubes."
+            },
+            {
+                "id": "PM-S-036",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "One cargo voyage takes 5 days 18 hours and another takes 3 days 10 hours. What is their total duration?",
+                "pilihan": [
+                    "A. 8 days 4 hours",
+                    "B. 9 days 4 hours",
+                    "C. 9 days 8 hours",
+                    "D. 10 days 2 hours"
+                ],
+                "jawapan": "B. 9 days 4 hours",
+                "penerangan": "8 days plus 28 hours is 9 days 4 hours.",
+                "markah": 5,
+                "gambarajah": "Cargo ship at sea."
+            },
+            {
+                "id": "PM-S-037",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "Zarif spends 1 hour 15 minutes online on Saturday and 2 hours 30 minutes on Sunday. What is the total?",
+                "pilihan": [
+                    "A. 3 hours 15 minutes",
+                    "B. 3 hours 30 minutes",
+                    "C. 3 hours 45 minutes",
+                    "D. 4 hours"
+                ],
+                "jawapan": "C. 3 hours 45 minutes",
+                "penerangan": "Add the hours and minutes to get 3 hours 45 minutes.",
+                "markah": 5,
+                "gambarajah": "Weekend laptop use."
+            },
+            {
+                "id": "PM-S-038",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "6 years 2 months − 2 years 8 months = _____ years _____ months.",
+                "pilihan": [],
+                "jawapan": "3 years 6 months",
+                "penerangan": "Subtract 2 years 8 months from 5 years 14 months to get 3 years 6 months.",
+                "markah": 5,
+                "gambarajah": "Subtracting years and months."
+            },
+            {
+                "id": "PM-S-039",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Understanding",
+                "jenis": "Objektif",
+                "soalan": "A badminton final starts at 8:30 pm and takes 1 hour 25 minutes. When does it finish?",
+                "pilihan": [
+                    "A. 9:45 pm",
+                    "B. 9:55 pm",
+                    "C. 10:05 pm",
+                    "D. 10:15 pm"
+                ],
+                "jawapan": "B. 9:55 pm",
+                "penerangan": "Add 1 hour 25 minutes to get 9:55 pm.",
+                "markah": 5,
+                "gambarajah": "Badminton racket and shuttlecock."
+            },
+            {
+                "id": "PM-S-040",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sederhana",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A bus leaves at 5:45 am and takes 3 hours 20 minutes. When does it arrive?",
+                "pilihan": [
+                    "A. 8:45 am",
+                    "B. 9:05 am",
+                    "C. 9:15 am",
+                    "D. 9:30 am"
+                ],
+                "jawapan": "B. 9:05 am",
+                "penerangan": "Add 3 hours 20 minutes to get 9:05 am.",
+                "markah": 5,
+                "gambarajah": "Morning factory bus."
+            },
+            {
+                "id": "PM-K-041",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "The first phase of a school project takes 2 years 8 months and the second takes 1 year 7 months. If work starts on 1 January 2024, in which month and year does it finish?",
+                "pilihan": [
+                    "A. April 2028",
+                    "B. March 2028",
+                    "C. April 2027",
+                    "D. August 2027"
+                ],
+                "jawapan": "A. April 2028",
+                "penerangan": "The two phases take 4 years 3 months in total. Add this to January 2024 to get April 2028.",
+                "markah": 5,
+                "gambarajah": "Building project timeline."
+            },
+            {
+                "id": "PM-K-042",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "4 × (2 h 15 min 30 s) = _____ h _____ min _____ s.",
+                "pilihan": [],
+                "jawapan": "9 hours 2 minutes 0 seconds",
+                "penerangan": "The result is 8 hours plus 60 minutes plus 120 seconds, or 9 hours 2 minutes.",
+                "markah": 5,
+                "gambarajah": "Multiplying hours, minutes and seconds."
+            },
+            {
+                "id": "PM-K-043",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Mr Ali teaches 5 hours 40 minutes a day for five days and attends a 3-hour 30-minute meeting. How long does he work altogether?",
+                "pilihan": [
+                    "A. 30 hours 20 minutes",
+                    "B. 31 hours 50 minutes",
+                    "C. 32 hours 10 minutes",
+                    "D. 33 hours"
+                ],
+                "jawapan": "B. 31 hours 50 minutes",
+                "penerangan": "Teaching takes 28 hours 20 minutes. Adding the meeting gives 31 hours 50 minutes.",
+                "markah": 5,
+                "gambarajah": "Teacher’s timetable."
+            },
+            {
+                "id": "PM-K-044",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A spacecraft takes 3 days 15 hours to reach a station, stays for 4 days 18 hours and returns in 3 days 12 hours. How long is the mission?",
+                "pilihan": [
+                    "A. 11 days 9 hours",
+                    "B. 12 days 3 hours",
+                    "C. 11 days 21 hours",
+                    "D. 13 days"
+                ],
+                "jawapan": "C. 11 days 21 hours",
+                "penerangan": "The total is 10 days plus 45 hours, or 11 days 21 hours.",
+                "markah": 5,
+                "gambarajah": "Spacecraft."
+            },
+            {
+                "id": "PM-K-045",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "12 h 45 min ÷ 3 = _____ h _____ min.",
+                "pilihan": [],
+                "jawapan": "4 hours 15 minutes",
+                "penerangan": "12 hours ÷ 3 is 4 hours and 45 minutes ÷ 3 is 15 minutes.",
+                "markah": 5,
+                "gambarajah": "Dividing hours and minutes."
+            },
+            {
+                "id": "PM-K-046",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A school sports event runs from 8:00 am to 5:30 pm each day for three days. What is the total running time?",
+                "pilihan": [
+                    "A. 25 hours 30 minutes",
+                    "B. 27 hours",
+                    "C. 28 hours 30 minutes",
+                    "D. 29 hours"
+                ],
+                "jawapan": "C. 28 hours 30 minutes",
+                "penerangan": "Each day lasts 9 hours 30 minutes. Three days give 28 hours 30 minutes.",
+                "markah": 5,
+                "gambarajah": "School sports field."
+            },
+            {
+                "id": "PM-K-047",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Zulkifli spends 1 h 45 min, 2 h 10 min, 1 h 55 min and 2 h 20 min on four maths modules. What is his mean time per module?",
+                "pilihan": [
+                    "A. 2 hours 2 minutes 30 seconds",
+                    "B. 2 hours",
+                    "C. 2 hours 5 minutes",
+                    "D. 2 hours 10 minutes"
+                ],
+                "jawapan": "A. 2 hours 2 minutes 30 seconds",
+                "penerangan": "The total is 490 minutes. Divide by four to get 122.5 minutes, or 2 hours 2 minutes 30 seconds.",
+                "markah": 5,
+                "gambarajah": "Maths practice modules."
+            },
+            {
+                "id": "PM-K-048",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "5 decades 3 years − 2 decades 9 years = _____ decades _____ years.",
+                "pilihan": [],
+                "jawapan": "2 decades 4 years",
+                "penerangan": "53 − 29 = 24 years, or 2 decades 4 years.",
+                "markah": 5,
+                "gambarajah": "Decade timeline."
+            },
+            {
+                "id": "PM-K-049",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A coach leaves Kuala Lumpur at 10:30 pm on Monday. The journey takes 1 day 7 hours 45 minutes. When does it arrive?",
+                "pilihan": [
+                    "A. Wednesday, 6:15 am",
+                    "B. Wednesday, 5:15 am",
+                    "C. Tuesday, 6:15 am",
+                    "D. Tuesday, 8:30 am"
+                ],
+                "jawapan": "A. Wednesday, 6:15 am",
+                "penerangan": "One day later is Tuesday at 10:30 pm. Add 7 hours 45 minutes to get Wednesday at 6:15 am.",
+                "markah": 5,
+                "gambarajah": "Night coach."
+            },
+            {
+                "id": "PM-K-050",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Mum starts making three kinds of kuih at 8:00 am. They take 45 minutes, 1 hour 20 minutes and 55 minutes in order, with no breaks. When is she finished?",
+                "pilihan": [
+                    "A. 10:40 am",
+                    "B. 11:00 am",
+                    "C. 11:15 am",
+                    "D. 11:30 am"
+                ],
+                "jawapan": "B. 11:00 am",
+                "penerangan": "45 + 80 + 55 = 180 minutes, or 3 hours. The finishing time is 11:00 am.",
+                "markah": 5,
+                "gambarajah": "Baking oven."
+            },
+            {
+                "id": "PM-K-051",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "3 × (1 year 8 months) = _____ years _____ months.",
+                "pilihan": [],
+                "jawapan": "5 years 0 months",
+                "penerangan": "3 × 20 months = 60 months, or 5 years.",
+                "markah": 5,
+                "gambarajah": "Multiplying years and months."
+            },
+            {
+                "id": "PM-K-052",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "One submarine operates for 4 days 14 hours. A second operates for 2 days 19 hours longer. How long does the second operate?",
+                "pilihan": [
+                    "A. 6 days 9 hours",
+                    "B. 7 days 5 hours",
+                    "C. 7 days 9 hours",
+                    "D. 8 days 3 hours"
+                ],
+                "jawapan": "C. 7 days 9 hours",
+                "penerangan": "6 days plus 33 hours is 7 days 9 hours.",
+                "markah": 5,
+                "gambarajah": "Submarine."
+            },
+            {
+                "id": "PM-K-053",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A youth programme lasts 3 weeks 4 days. Another lasts 2 weeks 5 days. What is the difference?",
+                "pilihan": [
+                    "A. 5 days",
+                    "B. 6 days",
+                    "C. 1 week 2 days",
+                    "D. 1 week 4 days"
+                ],
+                "jawapan": "B. 6 days",
+                "penerangan": "25 days − 19 days = 6 days.",
+                "markah": 5,
+                "gambarajah": "Youth programme."
+            },
+            {
+                "id": "PM-K-054",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "10 years 4 months ÷ 4 = _____ years _____ months.",
+                "pilihan": [],
+                "jawapan": "2 years 7 months",
+                "penerangan": "124 months ÷ 4 = 31 months, or 2 years 7 months.",
+                "markah": 5,
+                "gambarajah": "Dividing years and months."
+            },
+            {
+                "id": "PM-K-055",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A flight from London (GMT) to Tokyo (GMT+9) lasts 14 hours 35 minutes and lands in Tokyo at 4:15 pm on Friday. When did it leave London, in London time?",
+                "pilihan": [
+                    "A. Thursday, 4:40 pm",
+                    "B. Thursday, 11:40 pm",
+                    "C. Friday, 1:40 am",
+                    "D. Friday, 7:15 am"
+                ],
+                "jawapan": "A. Thursday, 4:40 pm",
+                "penerangan": "Subtract the duration to get Friday at 1:40 am in Tokyo. Subtract nine more hours to get Thursday at 4:40 pm in London.",
+                "markah": 5,
+                "gambarajah": "Polar flight route."
+            },
+            {
+                "id": "PM-K-056",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Afiq completes five go-kart laps, each in 1 minute 42 seconds. What is his total time?",
+                "pilihan": [
+                    "A. 7 minutes 30 seconds",
+                    "B. 8 minutes",
+                    "C. 8 minutes 10 seconds",
+                    "D. 8 minutes 30 seconds"
+                ],
+                "jawapan": "D. 8 minutes 30 seconds",
+                "penerangan": "5 × 102 = 510 seconds, or 8 minutes 30 seconds.",
+                "markah": 5,
+                "gambarajah": "Go-kart track."
+            },
+            {
+                "id": "PM-K-057",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Isi Tempat Kosong",
+                "soalan": "2 millennia 3 decades + 4 millennia 8 decades = _____ millennia _____ decades.",
+                "pilihan": [],
+                "jawapan": "6 millennia 11 decades",
+                "penerangan": "Add the millennia and decades separately. Eleven decades is only 110 years, so the total is 6 millennia 11 decades.",
+                "markah": 5,
+                "gambarajah": "Millennia timeline."
+            },
+            {
+                "id": "PM-K-058",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "A tyre factory runs two sessions per day, each lasting 7 hours 45 minutes. It operates six days per week. How many hours does it operate in a week?",
+                "pilihan": [
+                    "A. 91 hours",
+                    "B. 93 hours",
+                    "C. 94 hours 30 minutes",
+                    "D. 96 hours"
+                ],
+                "jawapan": "B. 93 hours",
+                "penerangan": "Each day takes 15 hours 30 minutes. Multiply by six to get 93 hours.",
+                "markah": 5,
+                "gambarajah": "Factory production line."
+            },
+            {
+                "id": "PM-K-059",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "Mrs Salina starts the laundry at 2:00 pm. Washing takes 45 minutes, drying 30 minutes and folding 1 hour 15 minutes. When does she finish?",
+                "pilihan": [
+                    "A. 4:15 pm",
+                    "B. 4:30 pm",
+                    "C. 4:45 pm",
+                    "D. 5:00 pm"
+                ],
+                "jawapan": "B. 4:30 pm",
+                "penerangan": "The tasks take 150 minutes, or 2 hours 30 minutes. She finishes at 4:30 pm.",
+                "markah": 5,
+                "gambarajah": "Washing machine and laundry basket."
+            },
+            {
+                "id": "PM-K-060",
+                "kategori": "Penyelesaian Masalah",
+                "tahap": "Sukar",
+                "aras_kognitif": "Applying",
+                "jenis": "Objektif",
+                "soalan": "One expedition takes 4 days 18 hours and another takes 3 days 15 hours. What is the difference?",
+                "pilihan": [
+                    "A. 1 day 3 hours",
+                    "B. 1 day 9 hours",
+                    "C. 2 days 3 hours",
+                    "D. 1 day 11 hours"
+                ],
+                "jawapan": "A. 1 day 3 hours",
+                "penerangan": "The first takes 1 day and 3 hours longer.",
+                "markah": 5,
+                "gambarajah": "Snowy mountain peak."
+            }
+        ];
+
+        // --- STREAMING_CHUNK:Global game state variables and storage ---
+        const categoryLabels = { 'Kenali Zon Masa': 'Time Zones', 'Penyelesaian Masalah': 'Time Problems' };
+        const levelLabels = { Mudah: 'Easy', Sederhana: 'Medium', Sukar: 'Hard' };
+        let currentUser = null;
+        let answeredCurrent = false;
+        let gameConfig = {
+            category: "", // "Kenali Zon Masa" or "Penyelesaian Masalah"
+            level: "",    // "Mudah", "Sederhana", "Sukar"
+            timerType: 30 // 30, 60, or 0 (No Time Limit)
+        };
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswersCount = 0;
+        let wrongAnswersCount = 0;
+        let timerInterval = null;
+        let timeLeft = 0;
+
+        // Load users from localStorage simulation
+        function getUsers() {
+            try {
+                return JSON.parse(schoolStorage.getItem('edu_kidz_users') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            schoolStorage.setItem('edu_kidz_users', JSON.stringify(users));
+        }
+
+        // Custom Modal UI Handler
+        function showModal(title, message, icon = "📢") {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Orientation Control
+        function toggleOrientation(mode) {
+            const appEl = document.getElementById('app');
+            const btnL = document.getElementById('btn-landscape');
+            const btnP = document.getElementById('btn-portrait');
+            if (mode === 'landscape') {
+                appEl.style.maxWidth = "56rem";
+                btnL.className = "px-2.5 py-1 rounded bg-indigo-600 text-white font-medium transition";
+                btnP.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+            } else {
+                appEl.style.maxWidth = "28rem";
+                btnP.className = "px-2.5 py-1 rounded bg-indigo-600 text-white font-medium transition";
+                btnL.className = "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+            }
+        }
+
+        // --- STREAMING_CHUNK:Authentication & Login Screens ---
+        window.onload = function() {
+            renderAuthScreen();
+        };
+
+        function renderAuthScreen() {
+            document.getElementById('user-header-info').classList.add('hidden');
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-6 animate-pop">
+                    <div class="space-y-2">
+                        <span class="text-5xl">🎓</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">MATH KIDS – EDU KIDZ</h2>
+                        <p class="text-indigo-300 text-sm font-medium">Year 6 Mathematics: Time</p>
+                    </div>
+
+                    <div class="bg-slate-800/80 p-6 rounded-3xl border border-indigo-500/30 shadow-xl space-y-4">
+                        <div class="flex border-b border-indigo-500/30 pb-2 justify-center space-x-6">
+                            <button onclick="switchAuthTab('login')" id="tab-login" class="font-bold text-indigo-400 border-b-2 border-indigo-400 pb-1">Log In</button>
+                            <button onclick="switchAuthTab('register')" id="tab-register" class="font-semibold text-slate-400 hover:text-white pb-1">Register</button>
+                        </div>
+
+                        <div id="auth-form-container" class="space-y-3 pt-2">
+                            <!-- Injected Form -->
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderLoginForm();
+        }
+
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('tab-login').className = "font-bold text-indigo-400 border-b-2 border-indigo-400 pb-1";
+                document.getElementById('tab-register').className = "font-semibold text-slate-400 hover:text-white pb-1";
+                renderLoginForm();
+            } else {
+                document.getElementById('tab-register').className = "font-bold text-indigo-400 border-b-2 border-indigo-400 pb-1";
+                document.getElementById('tab-login').className = "font-semibold text-slate-400 hover:text-white pb-1";
+                renderRegisterForm();
+            }
+        }
+
+        function renderLoginForm() {
+            document.getElementById('auth-form-container').innerHTML = `
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="text-xs text-indigo-200 font-medium">Username or ID</label>
+                        <input type="text" id="login-username" class="w-full mt-1 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="e.g. amin6">
+                    </div>
+                    <div>
+                        <label class="text-xs text-indigo-200 font-medium">Password</label>
+                        <input type="password" id="login-password" class="w-full mt-1 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="••••••">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-3 rounded-xl shadow-lg transition mt-2">LOG IN</button>
+                </div>
+            `;
+        }
+
+        function renderRegisterForm() {
+            document.getElementById('auth-form-container').innerHTML = `
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="text-xs text-indigo-200 font-medium">Pupil’s Name</label>
+                        <input type="text" id="reg-fullname" class="w-full mt-1 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="e.g. Aiman bin Zakaria">
+                    </div>
+                    <div>
+                        <label class="text-xs text-indigo-200 font-medium">Username</label>
+                        <input type="text" id="reg-username" class="w-full mt-1 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="e.g. aiman6">
+                    </div>
+                    <div>
+                        <label class="text-xs text-indigo-200 font-medium">Password</label>
+                        <input type="password" id="reg-password" class="w-full mt-1 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="••••••">
+                    </div>
+                    <button onclick="handleRegister()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl shadow-lg transition mt-2">REGISTER</button>
+                </div>
+            `;
+        }
+
+        function handleRegister() {
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+
+            if (!fullname || !username || !password) {
+                showModal("Answer Required", "Complete all registration fields.", "⚠️");
+                return;
+            }
+
+            let users = getUsers();
+            if (users.some(u => u.username === username)) {
+                showModal("Error", "That username is taken. Choose another one.", "❌");
+                return;
+            }
+
+            const newUser = {
+                fullname,
+                username,
+                password,
+                history: [],
+                highScore: 0
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+            showModal("Success", "Account created. You can now log in.", "🎉");
+            switchAuthTab('login');
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!username || !password) {
+                showModal("Answer Required", "Enter your username and password.", "⚠️");
+                return;
+            }
+
+            let users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                showModal("Error", "Check your username and password.", "❌");
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('display-username').innerText = `👤 ${currentUser.fullname}`;
+            document.getElementById('user-header-info').classList.remove('hidden');
+            renderMainMenu();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            if (timerInterval) clearInterval(timerInterval);
+            renderAuthScreen();
+        }
+
+        // --- STREAMING_CHUNK:Main Menu & Navigation ---
+        function renderMainMenu() {
+            if (timerInterval) clearInterval(timerInterval);
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-2xl mx-auto text-center space-y-6 animate-pop">
+                    <div class="space-y-1">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Welcome, ${currentUser.fullname}! 👋</h2>
+                        <p class="text-indigo-300 text-sm">Choose a topic to practise.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="selectCategory('Kenali Zon Masa')" class="bg-gradient-to-br from-indigo-700 to-blue-800 hover:from-indigo-600 hover:to-blue-700 p-6 rounded-2xl border border-indigo-400/30 shadow-lg text-left transition transform hover:-translate-y-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-3xl">🌍</span>
+                                <h3 class="text-lg font-bold text-white mt-3">TIME ZONES</h3>
+                                <p class="text-xs text-indigo-200 mt-1">Compare local times around the world.</p>
+                            </div>
+                            <span class="mt-4 text-xs bg-indigo-900/80 px-3 py-1 rounded-lg w-fit font-semibold text-indigo-200">60 Questions</span>
+                        </button>
+
+                        <button onclick="selectCategory('Penyelesaian Masalah')" class="bg-gradient-to-br from-violet-700 to-purple-800 hover:from-violet-600 hover:to-purple-700 p-6 rounded-2xl border border-violet-400/30 shadow-lg text-left transition transform hover:-translate-y-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-3xl">⏳</span>
+                                <h3 class="text-lg font-bold text-white mt-3">TIME PROBLEMS</h3>
+                                <p class="text-xs text-violet-200 mt-1">Work out durations and solve everyday time problems.</p>
+                            </div>
+                            <span class="mt-4 text-xs bg-violet-900/80 px-3 py-1 rounded-lg w-fit font-semibold text-violet-200">60 Questions</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="renderProgressScreen()" class="bg-slate-800 hover:bg-slate-700 text-indigo-200 px-5 py-2.5 rounded-xl font-semibold text-xs border border-indigo-500/30 transition shadow">📊 My Progress</button>
+                        <button onclick="renderLeaderboard()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-5 py-2.5 rounded-xl font-semibold text-xs border border-amber-500/30 transition shadow">🏆 Leaderboard</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectCategory(cat) {
+            gameConfig.category = cat;
+            renderLevelScreen();
+        }
+
+        function renderLevelScreen() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-6 animate-pop">
+                    <div class="space-y-1">
+                        <span class="text-3xl">🎯</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">CHOOSE A DIFFICULTY LEVEL</h2>
+                        <p class="text-indigo-300 text-xs">Topic: ${categoryLabels[gameConfig.category]}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="selectLevel('Mudah')" class="w-full bg-emerald-700 hover:bg-emerald-600 p-4 rounded-2xl border border-emerald-500/30 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>⭐ EASY</span>
+                            <span class="text-xs bg-emerald-900 px-2.5 py-1 rounded-lg">20 Foundation Questions</span>
+                        </button>
+                        <button onclick="selectLevel('Sederhana')" class="w-full bg-amber-700 hover:bg-amber-600 p-4 rounded-2xl border border-amber-500/30 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>⭐⭐ MEDIUM</span>
+                            <span class="text-xs bg-amber-900 px-2.5 py-1 rounded-lg">20 Application Questions</span>
+                        </button>
+                        <button onclick="selectLevel('Sukar')" class="w-full bg-rose-700 hover:bg-rose-600 p-4 rounded-2xl border border-rose-500/30 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>⭐⭐⭐ HARD</span>
+                            <span class="text-xs bg-rose-900 px-2.5 py-1 rounded-lg">20 Reasoning Questions</span>
+                        </button>
+                    </div>
+
+                    <button onclick="renderMainMenu()" class="text-xs text-indigo-300 hover:text-white underline font-medium">← Back to the Main Menu</button>
+                </div>
+            `;
+        }
+
+        function selectLevel(lvl) {
+            gameConfig.level = lvl;
+            renderTimerScreen();
+        }
+
+        function renderTimerScreen() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-6 animate-pop">
+                    <div class="space-y-1">
+                        <span class="text-3xl">⏱️</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">CHOOSE A TIME LIMIT</h2>
+                        <p class="text-indigo-300 text-xs">${categoryLabels[gameConfig.category]} • ${levelLabels[gameConfig.level]}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="startGameWithTimer(30)" class="w-full bg-indigo-800 hover:bg-indigo-700 p-4 rounded-2xl border border-indigo-500/40 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>⚡ 30 SECONDS</span>
+                            <span class="text-xs bg-indigo-950 px-2.5 py-1 rounded-lg">Quick Practice</span>
+                        </button>
+                        <button onclick="startGameWithTimer(60)" class="w-full bg-indigo-800 hover:bg-indigo-700 p-4 rounded-2xl border border-indigo-500/40 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>⏱️ 1 MINUTE</span>
+                            <span class="text-xs bg-indigo-950 px-2.5 py-1 rounded-lg">Standard Pace</span>
+                        </button>
+                        <button onclick="startGameWithTimer(0)" class="w-full bg-violet-800 hover:bg-violet-700 p-4 rounded-2xl border border-violet-500/40 font-bold text-white shadow-lg transition flex items-center justify-between">
+                            <span>♾️ NO TIME LIMIT</span>
+                            <span class="text-xs bg-violet-950 px-2.5 py-1 rounded-lg">Untimed Practice</span>
+                        </button>
+                    </div>
+
+                    <button onclick="renderLevelScreen()" class="text-xs text-indigo-300 hover:text-white underline font-medium">← Back</button>
+                </div>
+            `;
+        }
+
+        // --- STREAMING_CHUNK:Game Engine & Question Selector ---
+        function startGameWithTimer(seconds) {
+            gameConfig.timerType = seconds;
+            
+            // Filter questions based on category and level
+            let filtered = questionBank.filter(q => q.kategori === gameConfig.category && q.tahap === gameConfig.level);
+            
+            // Randomize and pick 20 unique questions
+            currentQuestions = shuffleArray(filtered).slice(0, 20);
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            wrongAnswersCount = 0;
+
+            renderQuestionScreen();
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderQuestionScreen() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            if (currentQuestionIndex >= currentQuestions.length) {
+                renderEndGameScreen();
+                return;
+            }
+
+            answeredCurrent = false;
+            const q = currentQuestions[currentQuestionIndex];
+            const main = document.getElementById('main-content');
+
+            main.innerHTML = `
+                <div class="w-full max-w-2xl mx-auto space-y-4 animate-pop">
+                    <!-- Top Info bar -->
+                    <div class="flex flex-wrap justify-between items-center bg-slate-800/80 px-4 py-2.5 rounded-xl border border-indigo-500/30 text-xs">
+                        <span class="font-bold text-indigo-300">${categoryLabels[q.kategori]} • ${levelLabels[q.tahap]}</span>
+                        <span class="font-bold text-white">Question ${currentQuestionIndex + 1}/20</span>
+                        <span id="timer-display" class="font-bold text-amber-400">⏱️ ${gameConfig.timerType === 0 ? 'No Time Limit' : gameConfig.timerType + 's'}</span>
+                        <span class="font-bold text-emerald-400">Score: ${score}</span>
+                    </div>
+
+                    <!-- Diagram Hint box -->
+                    <div class="bg-indigo-950/60 border border-indigo-500/20 p-3 rounded-xl flex items-center space-x-3 text-xs text-indigo-200">
+                        <span class="text-2xl">🗺️</span>
+                        <div>
+                            <span class="font-bold text-indigo-300">Question Context:</span>
+                            <p class="mt-0.5">${q.gambarajah}</p>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="bg-slate-800 p-5 rounded-2xl border border-indigo-500/30 space-y-4 shadow-lg">
+                        <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                            ${q.soalan}
+                        </h3>
+
+                        <div id="answer-input-container" class="space-y-2 pt-2">
+                            <!-- Injected Answer Form based on question type -->
+                        </div>
+                    </div>
+
+                    <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl shadow-lg transition">SUBMIT ANSWER</button>
+                </div>
+            `;
+
+            renderAnswerInput(q);
+
+            if (gameConfig.timerType > 0) {
+                timeLeft = gameConfig.timerType;
+                const timerEl = document.getElementById('timer-display');
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerEl.innerText = `⏱️ ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleTimeOut(q);
+                    }
+                }, 1000);
+            }
+        }
+
+        function renderAnswerInput(q) {
+            const container = document.getElementById('answer-input-container');
+            if (q.jenis === "Objektif") {
+                let html = '<div class="grid grid-cols-1 gap-2">';
+                q.pilihan.forEach((opt, idx) => {
+                    html += `
+                        <label class="flex items-center space-x-3 p-3 rounded-xl bg-slate-900/80 border border-indigo-500/20 hover:border-indigo-400 cursor-pointer transition">
+                            <input type="radio" name="obj-answer" value="${opt}" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                            <span class="text-xs sm:text-sm text-slate-200 font-medium">${opt}</span>
+                        </label>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                // Isi Tempat Kosong / Lain-lain
+                container.innerHTML = `
+                    <div>
+                        <label class="text-xs text-indigo-300 font-medium">Enter your answer below:</label>
+                        <input type="text" id="fib-answer" class="w-full mt-2 bg-slate-900 border border-indigo-500/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-400" placeholder="Your answer…">
+                    </div>
+                `;
+            }
+        }
+
+        function handleTimeOut(q) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            wrongAnswersCount++;
+            showFeedbackModal(false, q, "Time’s up!");
+        }
+
+        function submitAnswer() {
+            if (answeredCurrent) return;
+            if (timerInterval) clearInterval(timerInterval);
+            const q = currentQuestions[currentQuestionIndex];
+            let userAns = "";
+
+            if (q.jenis === "Objektif") {
+                const selected = document.querySelector('input[name="obj-answer"]:checked');
+                if (!selected) {
+                    showModal("Answer Required", "Select an answer first.", "⚠️");
+                    if (gameConfig.timerType > 0 && timeLeft > 0) resumeTimer();
+                    return;
+                }
+                userAns = selected.value;
+            } else {
+                const inputEl = document.getElementById('fib-answer');
+                userAns = inputEl.value.trim();
+                if (!userAns) {
+                    showModal("Answer Required", "Enter an answer first.", "⚠️");
+                    if (gameConfig.timerType > 0 && timeLeft > 0) resumeTimer();
+                    return;
+                }
+            }
+
+            answeredCurrent = true;
+            const normalize = value => value.toLowerCase()
+                .replace(/hours?|hrs?/g, 'h').replace(/minutes?|mins/g, 'min')
+                .replace(/seconds?|secs/g, 's').replace(/decades?/g, 'dec')
+                .replace(/years?|yrs?/g, 'y').replace(/months?/g, 'mo')
+                .replace(/millennia|millennium/g, 'mil')
+                .replace(/\band\b|\s+/g, '');
+            const compactAnswer = normalize(q.jawapan);
+            const typedAnswer = normalize(userAns);
+            const isCorrect = q.jenis === "Objektif" ? userAns === q.jawapan :
+                typedAnswer === compactAnswer || typedAnswer === compactAnswer.replace(/0(?:s|mo)$/, '');
+
+            if (isCorrect) {
+                score += q.markah;
+                correctAnswersCount++;
+                showFeedbackModal(true, q, "CORRECT! 🎉");
+            } else {
+                wrongAnswersCount++;
+                showFeedbackModal(false, q, "INCORRECT ANSWER");
+            }
+        }
+
+        function resumeTimer() {
+            if (gameConfig.timerType > 0) {
+                const timerEl = document.getElementById('timer-display');
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerEl.innerText = `⏱️ ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleTimeOut(currentQuestions[currentQuestionIndex]);
+                    }
+                }, 1000);
+            }
+        }
+
+        function showFeedbackModal(isCorrect, q, titleText) {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-6 animate-pop bg-slate-800/90 p-6 rounded-3xl border ${isCorrect ? 'border-emerald-500/50' : 'border-rose-500/50'} shadow-2xl">
+                    <div class="text-5xl">${isCorrect ? '🎉' : '💡'}</div>
+                    <h3 class="text-xl font-extrabold ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">${titleText}</h3>
+                    
+                    ${!isCorrect ? `
+                        <div class="bg-slate-900/80 p-4 rounded-2xl border border-indigo-500/20 text-left space-y-1">
+                            <p class="text-xs text-indigo-300 font-bold">Correct answer:</p>
+                            <p class="text-sm font-extrabold text-white">${q.jawapan}</p>
+                        </div>
+                    ` : ''}
+
+                    <div class="bg-indigo-950/60 p-4 rounded-2xl border border-indigo-500/20 text-left space-y-1">
+                        <p class="text-xs text-indigo-300 font-bold">Worked explanation:</p>
+                        <p class="text-xs text-slate-200 leading-relaxed">${q.penerangan}</p>
+                    </div>
+
+                    <button onclick="nextQuestion()" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-3 rounded-xl shadow-lg transition">NEXT →</button>
+                </div>
+            `;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            renderQuestionScreen();
+        }
+
+        // --- STREAMING_CHUNK:End Game & Score Recording ---
+        function renderEndGameScreen() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Record progress into user profile
+            const maxScore = currentQuestions.length * 5;
+            const percentage = Math.round((score / maxScore) * 100);
+
+            const sessionRecord = {
+                date: new Date().toLocaleDateString(),
+                category: gameConfig.category,
+                level: gameConfig.level,
+                total: currentQuestions.length,
+                correct: correctAnswersCount,
+                wrong: wrongAnswersCount,
+                score: score,
+                maxScore: maxScore,
+                percentage: percentage
+            };
+
+            currentUser.history.push(sessionRecord);
+            if (score > currentUser.highScore) {
+                currentUser.highScore = score;
+            }
+
+            // Update user in localStorage
+            let users = getUsers();
+            let idx = users.findIndex(u => u.username === currentUser.username);
+            if (idx !== -1) {
+                users[idx] = currentUser;
+                saveUsers(users);
+            }
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto text-center space-y-6 animate-pop bg-slate-800 p-6 rounded-3xl border border-indigo-500/30 shadow-2xl">
+                    <span class="text-5xl">🏆</span>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white">GAME COMPLETE!</h2>
+                        <p class="text-indigo-300 text-xs mt-1">Well done for completing the session.</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-indigo-500/20 text-left space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400">Name:</span><span class="font-bold text-white">${currentUser.fullname}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Topic:</span><span class="font-bold text-indigo-300">${categoryLabels[gameConfig.category]}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Difficulty:</span><span class="font-bold text-amber-300">${levelLabels[gameConfig.level]}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Questions:</span><span class="font-bold text-white">${currentQuestions.length}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Correct Answers:</span><span class="font-bold text-emerald-400">${correctAnswersCount}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Incorrect Answers:</span><span class="font-bold text-rose-400">${wrongAnswersCount}</span></div>
+                        <div class="flex justify-between border-t border-indigo-500/20 pt-2"><span class="text-slate-300 font-bold">Marks Earned:</span><span class="font-extrabold text-amber-400 text-sm">${score} / ${maxScore} (${percentage}%)</span></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="startGameWithTimer(gameConfig.timerType)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">🔄 Play Again</button>
+                        <button onclick="renderMainMenu()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">🏠 Main Menu</button>
+                        <button onclick="renderProgressScreen()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">📊 My Progress</button>
+                        <button onclick="renderLeaderboard()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">🏆 Leaderboard</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- STREAMING_CHUNK:Progress & Leaderboard Screens ---
+        function renderProgressScreen() {
+            const main = document.getElementById('main-content');
+            let historyHtml = '';
+
+            if (!currentUser.history || currentUser.history.length === 0) {
+                historyHtml = `<p class="text-xs text-slate-400 text-center py-4">No games played yet.</p>`;
+            } else {
+                currentUser.history.slice().reverse().forEach(h => {
+                    historyHtml += `
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-indigo-500/20 text-xs flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-indigo-300">${categoryLabels[h.category] || h.category} (${levelLabels[h.level] || h.level})</p>
+                                <p class="text-[10px] text-slate-400">Date: ${h.date} • Correct: ${h.correct}/${h.total}</p>
+                            </div>
+                            <span class="font-extrabold text-amber-400 text-sm">${h.score} marks</span>
+                        </div>
+                    `;
+                });
+            }
+
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto space-y-4 animate-pop">
+                    <div class="text-center">
+                        <span class="text-3xl">📊</span>
+                        <h2 class="text-xl font-extrabold text-white">MY PROGRESS</h2>
+                        <p class="text-indigo-300 text-xs">${currentUser.fullname} • Skor Tertinggi: ${currentUser.highScore}m</p>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-indigo-500/30 space-y-3 max-h-72 overflow-y-auto">
+                        ${historyHtml}
+                    </div>
+
+                    <button onclick="renderMainMenu()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">← Back to the Main Menu</button>
+                </div>
+            `;
+        }
+
+        function renderLeaderboard() {
+            let users = getUsers();
+            // Sort users by high score descending
+            users.sort((a, b) => b.highScore - a.highScore);
+
+            let lbHtml = '';
+            if (users.length === 0) {
+                lbHtml = `<p class="text-xs text-slate-400 text-center py-4">No leaderboard scores yet.</p>`;
+            } else {
+                users.forEach((u, idx) => {
+                    let medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+                    lbHtml += `
+                        <div class="bg-slate-900/80 p-3 rounded-xl border border-amber-500/20 text-xs flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-extrabold text-amber-400 text-sm w-6">${medal}</span>
+                                <span class="font-bold text-white">${u.fullname} (${u.username})</span>
+                            </div>
+                            <span class="font-extrabold text-amber-300 text-sm">${u.highScore} Marks</span>
+                        </div>
+                    `;
+                });
+            }
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="w-full max-w-md mx-auto space-y-4 animate-pop">
+                    <div class="text-center">
+                        <span class="text-3xl">🏆</span>
+                        <h2 class="text-xl font-extrabold text-white">LEADERBOARD</h2>
+                        <p class="text-amber-300 text-xs">Year 6 Player Rankings</p>
+                    </div>
+
+                    <div class="bg-slate-800 p-4 rounded-2xl border border-amber-500/30 space-y-3 max-h-72 overflow-y-auto">
+                        ${lbHtml}
+                    </div>
+
+                    <button onclick="renderMainMenu()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">← Back to the Main Menu</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

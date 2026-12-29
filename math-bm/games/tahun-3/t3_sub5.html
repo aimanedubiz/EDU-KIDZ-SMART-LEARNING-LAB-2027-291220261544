@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-bm:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATH KIDS – BERNAMA EDU KIDZ | Tahun 3 Masa dan Waktu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka for kids -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for celebratory animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        fun: ['Fredoka', 'cursive', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 505, #bae6fd 100%);
+            min-height: 100vh;
+        }
+        .bouncy-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bouncy-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .bouncy-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 4px solid #bae6fd;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        .pulse-badge {
+            animation: pulse-slow 2s infinite;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <!-- Top Bar -->
+    <header class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showScreen('home')">
+                <div class="bg-amber-400 text-indigo-900 p-2 rounded-2xl shadow-inner font-bold text-xl flex items-center justify-center w-10 h-10">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <h1 class="font-fun font-bold text-lg md:text-xl tracking-wide text-amber-300">MATH KIDS</h1>
+                    <p class="text-xs text-indigo-200 tracking-wider font-semibold">BERNAMA EDU KIDZ • TAHUN 3</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <div id="userBadgeDisplay" class="hidden md:flex items-center space-x-2 bg-indigo-700/80 px-3 py-1.5 rounded-full border border-indigo-400">
+                    <i class="fa-solid fa-user-graduate text-amber-300"></i>
+                    <span id="headerUserName" class="text-sm font-semibold">Tetamu</span>
+                </div>
+                <button onclick="app.showScreen('profile')" class="bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-1.5 rounded-xl text-sm font-semibold transition flex items-center space-x-1 shadow">
+                    <i class="fa-solid fa-id-badge"></i> <span class="hidden sm:inline">Profil</span>
+                </button>
+                <button onclick="app.showScreen('leaderboard')" class="bg-amber-500 hover:bg-amber-400 text-indigo-950 px-3 py-1.5 rounded-xl text-sm font-bold transition flex items-center space-x-1 shadow">
+                    <i class="fa-solid fa-trophy"></i> <span class="hidden sm:inline">Ranking</span>
+                </button>
+                <button onclick="app.showScreen('settings')" class="bg-indigo-700 hover:bg-indigo-800 text-white p-2 rounded-xl text-sm transition shadow">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center items-center">
+
+        <!-- 1. HOME SCREEN -->
+        <div id="screen-home" class="screen w-full max-w-4xl text-center flex flex-col items-center space-y-6">
+            <div class="space-y-2 animate-bounce">
+                <span class="bg-amber-400 text-indigo-950 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full shadow inline-block uppercase tracking-wider">
+                    🌟 Kurikulum Standard Sekolah Rendah (KSSR Semakan) 🌟
+                </span>
+                <h2 class="text-4xl md:text-6xl font-fun font-bold text-indigo-900 drop-shadow-md">
+                    Masa & Waktu Tahun 3
+                </h2>
+                <p class="text-slate-600 text-base md:text-lg max-w-xl mx-auto">
+                    Kuasai kemahiran membaca jam, mengira waktu, kalendar dan penyelesaian masalah dengan cara paling menyeronokkan!
+                </p>
+            </div>
+
+            <!-- Mascot Banner -->
+            <div class="relative bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl p-6 md:p-8 text-white shadow-xl w-full max-w-2xl flex items-center justify-between border-4 border-white">
+                <div class="text-left space-y-2">
+                    <h3 class="text-2xl md:text-3xl font-fun font-bold text-amber-300">Hai Cilik! Siapakah Jagoan Masa Hari Ini?</h3>
+                    <p class="text-indigo-100 text-sm md:text-base">Jawab 540 soalan unik, kumpul badge hebat dan jadilah Juara Waktu!</p>
+                    <div class="pt-2">
+                        <button onclick="app.showScreen('topics')" class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-fun font-bold text-lg px-6 py-3 rounded-2xl shadow-lg bouncy-btn">
+                            <i class="fa-solid fa-play mr-2"></i> MULA BERMAIN
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden sm:flex text-6xl md:text-8xl bg-white/20 p-4 rounded-2xl backdrop-blur-sm">
+                    ⏰
+                </div>
+            </div>
+
+            <!-- Menu Grid Buttons -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-3xl pt-4">
+                <button onclick="app.showScreen('topics')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🚀</span>
+                    <span class="font-fun font-bold text-base md:text-lg">PILIH TOPIK</span>
+                    <span class="text-xs text-slate-500">9 Kategori Utama</span>
+                </button>
+                <button onclick="app.showScreen('profile')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">👤</span>
+                    <span class="font-fun font-bold text-base md:text-lg">PROFIL SAYA</span>
+                    <span class="text-xs text-slate-500">Akaun & Statistik</span>
+                </button>
+                <button onclick="app.showScreen('progress')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">📊</span>
+                    <span class="font-fun font-bold text-base md:text-lg">PROGRESS</span>
+                    <span class="text-xs text-slate-500">Pencapaian Topik</span>
+                </button>
+                <button onclick="app.showScreen('leaderboard')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🏆</span>
+                    <span class="font-fun font-bold text-base md:text-lg">LEADERBOARD</span>
+                    <span class="text-xs text-slate-500">Senarai Juara</span>
+                </button>
+                <button onclick="app.showScreen('settings')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">⚙️</span>
+                    <span class="font-fun font-bold text-base md:text-lg">TETAPAN</span>
+                    <span class="text-xs text-slate-500">Bunyi & Masa</span>
+                </button>
+                <button onclick="app.showScreen('auth')" class="game-card p-5 rounded-2xl flex flex-col items-center text-indigo-900 bouncy-btn group">
+                    <span class="text-3xl md:text-4xl mb-2 group-hover:scale-125 transition">🔑</span>
+                    <span class="font-fun font-bold text-base md:text-lg">LOG MASUK</span>
+                    <span class="text-xs text-slate-500">Tukar Akaun Murid</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. TOPICS SELECTION SCREEN -->
+        <div id="screen-topics" class="screen hidden w-full max-w-5xl space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="app.showScreen('home')" class="bg-white hover:bg-slate-100 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali</span>
+                </button>
+                <h2 class="text-2xl md:text-3xl font-fun font-bold text-indigo-900">Pilih Topik Pembelajaran</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topicListContainer">
+                <!-- Topics injected dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- 3. DIFFICULTY & TIMER SELECTION MODAL / SCREEN -->
+        <div id="screen-config" class="screen hidden w-full max-w-2xl game-card p-6 md:p-8 rounded-3xl space-y-6 text-center">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('topics')" class="text-indigo-900 font-bold"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 id="configTopicTitle" class="text-2xl font-fun font-bold text-indigo-900">Rekod Waktu</h3>
+                <div class="w-6"></div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <label class="font-bold text-slate-700 block">Pilih Tahap Kesukaran:</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="app.selectDifficulty('Mudah')" id="btn-diff-Mudah" class="diff-btn p-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-800 font-bold transition">🟢 Mudah</button>
+                    <button onclick="app.selectDifficulty('Sederhana')" id="btn-diff-Sederhana" class="diff-btn p-3 rounded-2xl border-2 border-amber-300 bg-amber-50 text-amber-800 font-bold transition">🟡 Sederhana</button>
+                    <button onclick="app.selectDifficulty('Sukar')" id="btn-diff-Sukar" class="diff-btn p-3 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-800 font-bold transition">🔴 Sukar</button>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <label class="font-bold text-slate-700 block">Pilih Tempoh Masa per Soalan / Sesi:</label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="app.selectTimer(30)" id="btn-timer-30" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">⏱️ 30 Saat</button>
+                    <button onclick="app.selectTimer(60)" id="btn-timer-60" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">⏱️ 1 Minit</button>
+                    <button onclick="app.selectTimer(0)" id="btn-timer-0" class="timer-btn p-3 rounded-2xl border-2 border-indigo-200 bg-white text-indigo-900 font-bold transition">♾️ Tiada Had</button>
+                </div>
+            </div>
+
+            <button onclick="app.startGameSession()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-fun font-bold text-xl py-4 rounded-2xl shadow-lg bouncy-btn">
+                <i class="fa-solid fa-gamepad mr-2"></i> MULA CABARAN SEKARANG!
+            </button>
+        </div>
+
+        <!-- 4. ACTIVE GAME SCREEN -->
+        <div id="screen-game" class="screen hidden w-full max-w-3xl game-card p-4 md:p-8 rounded-3xl space-y-6">
+            <!-- HUD Bar -->
+            <div class="flex justify-between items-center bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                <div>
+                    <span id="gameHudTopic" class="text-xs font-bold text-indigo-600 uppercase tracking-wider block">Rekod Waktu</span>
+                    <span id="gameHudProgress" class="font-fun font-bold text-lg text-indigo-900">Soalan 1 / 20</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-xs font-bold text-slate-500 uppercase block">Markah</span>
+                    <span id="gameHudScore" class="font-fun font-bold text-xl text-emerald-600">0 / 100</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-bold text-slate-500 uppercase block">Masa</span>
+                    <span id="gameHudTimer" class="font-fun font-bold text-xl text-rose-600"><i class="fa-solid fa-stopwatch"></i> --:--</span>
+                </div>
+            </div>
+
+            <!-- Question & Visual Container -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span id="gameHudCognitive" class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full">Aras: Memahami</span>
+                    <span id="gameHudType" class="text-xs font-semibold text-slate-500">Jenis: Objektif</span>
+                </div>
+                
+                <div id="questionContainer" class="bg-white p-5 rounded-2xl border-2 border-indigo-100 shadow-sm text-lg md:text-xl font-medium text-slate-800 leading-relaxed">
+                    <!-- Dynamic Question Text -->
+                </div>
+
+                <!-- Visual / Diagram Container -->
+                <div id="visualContainer" class="flex justify-center items-center py-2">
+                    <!-- Dynamic Clock / Calendar / Table Visuals -->
+                </div>
+            </div>
+
+            <!-- Options / Interaction Container -->
+            <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                <!-- Dynamic Options -->
+            </div>
+
+            <!-- Feedback Modal Banner (Inline inside game) -->
+            <div id="feedbackBanner" class="hidden p-4 rounded-2xl text-center space-y-2 animate-fadeIn">
+                <!-- Injected Feedback -->
+            </div>
+        </div>
+
+        <!-- 5. GAME OVER / RESULT SCREEN -->
+        <div id="screen-result" class="screen hidden w-full max-w-xl game-card p-8 rounded-3xl text-center space-y-6">
+            <div class="text-6xl animate-bounce">🏆</div>
+            <h2 class="text-3xl font-fun font-bold text-indigo-900">Tahniah! Cabaran Selesai!</h2>
+            
+            <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 space-y-2">
+                <p class="text-slate-600">Markah Diperolehi:</p>
+                <div id="finalScoreText" class="font-fun font-bold text-4xl text-indigo-900">100 / 100</div>
+                <p id="finalBadgeUnlocked" class="text-sm font-semibold text-amber-600 pt-2">🏅 Badge Baharu Dibuka: MASTER MASA!</p>
+            </div>
+
+            <div class="flex space-x-3">
+                <button onclick="app.showScreen('topics')" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                    Pilih Topik Lain
+                </button>
+                <button onclick="app.restartTopic()" class="flex-1 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                    Cuba Semula
+                </button>
+            </div>
+        </div>
+
+        <!-- 6. PROFILE SCREEN -->
+        <div id="screen-profile" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Profil Murid</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="bg-gradient-to-r from-indigo-500 to-blue-600 p-6 rounded-2xl text-white flex items-center space-x-4 shadow">
+                <div class="text-5xl bg-white/20 p-4 rounded-2xl">👦</div>
+                <div>
+                    <h4 id="profileName" class="text-2xl font-fun font-bold">Ahmad Fikri</h4>
+                    <p class="text-indigo-200 text-sm">Murid Tahun 3 Bestari • SK Seri Mutiara</p>
+                    <p class="text-xs text-amber-300 font-semibold mt-1">Jumlah Markah Terkumpul: <span id="profileTotalScore">0</span></p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h5 class="font-fun font-bold text-lg text-indigo-900">Badge & Pencapaian Saya</h5>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="badgesContainer">
+                    <!-- Badges injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. PROGRESS SCREEN -->
+        <div id="screen-progress" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Progress Pembelajaran</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-4" id="progressBarsContainer">
+                <!-- Progress bars generated dynamically -->
+            </div>
+        </div>
+
+        <!-- 8. LEADERBOARD SCREEN -->
+        <div id="screen-leaderboard" class="screen hidden w-full max-w-3xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">🏆 Leaderboard Juara Waktu</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-3" id="leaderboardList">
+                <!-- Leaderboard items -->
+            </div>
+        </div>
+
+        <!-- 9. SETTINGS SCREEN -->
+        <div id="screen-settings" class="screen hidden w-full max-w-xl game-card p-6 md:p-8 rounded-3xl space-y-6">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="bg-slate-100 hover:bg-slate-200 text-indigo-900 px-4 py-2 rounded-xl font-bold shadow flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali</span>
+                </button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Tetapan Game</h3>
+                <div class="w-12"></div>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <div class="flex justify-between items-center bg-white p-4 rounded-xl border">
+                    <span class="font-semibold text-slate-700">Bunyi Kesan Kemenangan (Sound FX)</span>
+                    <input type="checkbox" id="settingSound" checked class="w-6 h-6 accent-indigo-600 rounded">
+                </div>
+                <div class="flex justify-between items-center bg-white p-4 rounded-xl border">
+                    <span class="font-semibold text-slate-700">Animasi Konfeti (Confetti Effects)</span>
+                    <input type="checkbox" id="settingConfetti" checked class="w-6 h-6 accent-indigo-600 rounded">
+                </div>
+            </div>
+
+            <button onclick="app.saveSettings()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-2xl shadow bouncy-btn">
+                Simpan Tetapan
+            </button>
+        </div>
+
+        <!-- 10. AUTH / MULTI-USER LOGIN SCREEN -->
+        <div id="screen-auth" class="screen hidden w-full max-w-xl game-card p-6 md:p-8 rounded-3xl space-y-6 text-center">
+            <div class="flex justify-between items-center">
+                <button onclick="app.showScreen('home')" class="text-indigo-900 font-bold"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 class="text-2xl font-fun font-bold text-indigo-900">Log Masuk / Daftar Murid</h3>
+                <div class="w-6"></div>
+            </div>
+
+            <p class="text-slate-600 text-sm">Pilih akaun murid sedia ada atau daftar akaun baharu untuk merekodkan progress anda secara berasingan.</p>
+
+            <div class="space-y-3 text-left">
+                <label class="font-bold text-slate-700 block text-sm">Nama Murid:</label>
+                <input type="text" id="authUserNameInput" placeholder="Cth: Siti Aminah" class="w-full p-4 rounded-xl border-2 border-indigo-200 focus:outline-none focus:border-indigo-600 font-medium">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="app.loginUser()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-fun font-bold py-3 rounded-xl shadow bouncy-btn">
+                    Log Masuk / Mula
+                </button>
+                <button onclick="app.switchUserList()" class="bg-slate-200 hover:bg-slate-300 text-indigo-900 font-fun font-bold py-3 rounded-xl shadow bouncy-btn">
+                    Pilih Akaun Lain
+                </button>
+            </div>
+
+            <div id="userListContainer" class="space-y-2 pt-2 border-t text-left">
+                <!-- Existing users list -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+
+        // Copy compatible records from the old game database once.
+        (() => {
+            const key = 'edukidz_t3_sub5_users';
+            if (schoolStorage.getItem(key) !== null) return;
+            const read = name => {
+                try { return JSON.parse(schoolStorage.getItem(name)); } catch { return null; }
+            };
+            const legacy = read('mk_users');
+            const users = legacy && typeof legacy === "object" && !Array.isArray(legacy)
+                ? Object.fromEntries(Object.entries(legacy).filter(([key, u]) => u && Number.isFinite(u.totalScore) && u.progress && Array.isArray(u.badges)))
+                : {};
+            schoolStorage.setItem(key, JSON.stringify(users));
+        })();
+
+        const TOPICS_DATA = [
+            { id: 'rekod_waktu', name: 'Rekod Waktu', icon: '🕐', desc: 'Membaca jam analog, digital & jadual waktu aktiviti.' },
+            { id: 'kenal_kalendar', name: 'Kenal Kalendar', icon: '📅', desc: 'Hari, tarikh, bulan Masihi & maklumat kalendar.' },
+            { id: 'perkaitan_masa', name: 'Perkaitan Dalam Masa', icon: '⏱️', desc: 'Hubungan minggu, hari, jam, minit & saat.' },
+            { id: 'tambah_masa', name: 'Tambah Masa', icon: '➕', desc: 'Operasi tambah jam, minit & saat dengan pengumpulan.' },
+            { id: 'tolak_masa', name: 'Tolak Masa', icon: '➖', desc: 'Operasi tolak nilai masa dengan proses meminjam.' },
+            { id: 'tambah_tolak', name: 'Tambah & Tolak Masa', icon: '➕➖', desc: 'Operasi bergabung tambah dan tolak nilai masa.' },
+            { id: 'darab_masa', name: 'Darab Masa', icon: '✖️', desc: 'Darab jam & minit dengan nombor satu digit.' },
+            { id: 'bahagi_masa', name: 'Bahagi Masa', icon: '➗', desc: 'Bahagi nilai masa dengan nombor satu digit.' },
+            { id: 'penyelesaian_masalah', name: 'Penyelesaian Masalah', icon: '🧠', desc: 'Situasi harian masa dan waktu Tahun 3.' }
+        ];
+
+        const BADGES_DATA = [
+            { id: 'MASTER_MASA', name: 'MASTER MASA', icon: '⏰', desc: 'Selesai topik Rekod Waktu' },
+            { id: 'HERO_KALENDAR', name: 'HERO KALENDAR', icon: '📅', desc: 'Selesai topik Kenal Kalendar' },
+            { id: 'PAKAR_JAM', name: 'PAKAR JAM', icon: '⏱️', desc: 'Selesai topik Perkaitan Masa' },
+            { id: 'JUARA_DARAB', name: 'JUARA DARAB', icon: '✖️', desc: 'Selesai topik Darab Masa' },
+            { id: 'JUARA_BAHAGI', name: 'JUARA BAHAGI', icon: '➗', desc: 'Selesai topik Bahagi Masa' },
+            { id: 'MATH_STAR', name: 'MATH STAR', icon: '🌟', desc: 'Kumpul 500 markah keseluruhan' },
+            { id: 'TIME_CHAMPION', name: 'TIME CHAMPION', icon: '🏆', desc: 'Jawab 20 soalan betul berturut-turut' }
+        ];
+
+        // Comprehensive Question Bank Generator (Generating authentic structured questions for all 9 topics x 3 difficulties x 20 questions = 540 questions)
+        class QuestionBank {
+            static generateAll() {
+                const bank = {};
+                TOPICS_DATA.forEach(topic => {
+                    bank[topic.id] = { Mudah: [], Sederhana: [], Sukar: [] };
+                    ['Mudah', 'Sederhana', 'Sukar'].forEach(diff => {
+                        for (let i = 1; i <= 20; i++) {
+                            const question = this.createQuestion(topic.id, diff, i);
+                            question.options = [...new Set(question.options)];
+                            bank[topic.id][diff].push(question);
+                        }
+                    });
+                });
+                return bank;
+            }
+
+            static createQuestion(topicId, diff, index) {
+                const idStr = `${topicId.substring(0,3).toUpperCase()}-${diff[0]}-${String(index).padStart(3, '0')}`;
+                
+                // Context variations to avoid duplicates
+                const contexts = ['sekolah', 'bermain', 'bersukan', 'membaca', 'menonton', 'memasak', 'perjalanan', 'bas', 'kereta api', 'aktiviti keluarga', 'kelas', 'kantin', 'perpustakaan', 'tidur', 'bangun', 'latihan', 'pertandingan', 'bercuti', 'membeli-belah', 'hujung minggu'];
+                const ctx = contexts[(index - 1) % contexts.length];
+
+                switch(topicId) {
+                    case 'rekod_waktu':
+                        return this.getRekodWaktuQuestion(diff, index, idStr, ctx);
+                    case 'kenal_kalendar':
+                        return this.getKenalKalendarQuestion(diff, index, idStr, ctx);
+                    case 'perkaitan_masa':
+                        return this.getPerkaitanMasaRefined(diff, index, idStr, ctx);
+                    case 'tambah_masa':
+                        return this.ambahMasaQuestion(diff, index, idStr, ctx);
+                    case 'tolak_masa':
+                        return this.tolakMasaQuestion(diff, index, idStr, ctx);
+                    case 'tambah_tolak':
+                        return this.getTambahTolakMasaRefined(diff, index, idStr, ctx);
+                    case 'darab_masa':
+                        return this.darabMasaQuestion(diff, index, idStr, ctx);
+                    case 'bahagi_masa':
+                        return this.bahagiMasaQuestion(diff, index, idStr, ctx);
+                    case 'penyelesaian_masalah':
+                        return this.getPenyelesaianMasalahRefined(diff, index, idStr, ctx);
+                    default:
+                        return this.getRekodWaktuQuestion(diff, index, idStr, ctx);
+                }
+            }
+
+            static getRekodWaktuQuestion(diff, index, idStr, ctx) {
+                const step = index - 1;
+                const displayTime = total => {
+                    const hour = Math.floor(total / 60);
+                    const minute = String(total % 60).padStart(2, '0');
+                    const suffix = hour < 12 ? 'pagi' : hour === 12 ? 'tengah hari' : hour < 19 ? 'petang' : 'malam';
+                    return `${hour % 12 || 12}:${minute} ${suffix}`;
+                };
+                if (diff === 'Mudah') {
+                    const hour = 1 + step % 10;
+                    const start = (step < 10 ? hour : hour + 12) * 60;
+                    const period = step < 10 ? 'pagi' : hour < 7 ? 'petang' : 'malam';
+                    return {
+                        id: idStr, topic: 'Rekod Waktu', difficulty: diff, cognitiveLevel: 'Mengingat', gameType: 'Objektif',
+                        question: `Pada waktu ${period}, jarum pendek pada angka ${hour} dan jarum panjang pada angka 12. Apakah waktu tersebut?`,
+                        options: [start, start + 15, start + 30, start + 45].map(displayTime).sort(() => Math.random() - 0.5),
+                        correctAnswer: displayTime(start),
+                        explanation: `Jarum panjang pada angka 12 menunjukkan minit sifar. Waktunya ${displayTime(start)}.`,
+                        marks: 5
+                    };
+                }
+                const medium = diff === 'Sederhana';
+                const start = (medium ? 14 : 8) * 60 + (step % 5) * 5;
+                const duration = (medium ? 20 : 45) + Math.floor(step / 5) * 10;
+                const end = start + duration;
+                const subject = medium ? 'kelas seni' : 'perjalanan bas';
+                return {
+                    id: idStr, topic: 'Rekod Waktu', difficulty: diff, cognitiveLevel: medium ? 'Memahami' : 'Mengaplikasi', gameType: 'Objektif',
+                    question: `${subject[0].toUpperCase() + subject.slice(1)} bermula pada pukul ${displayTime(start)} dan berlangsung selama ${duration} minit. Pukul berapakah ${subject} itu tamat?`,
+                    options: [end, end - 15, end - 5, end + 10].map(displayTime).sort(() => Math.random() - 0.5),
+                    correctAnswer: displayTime(end),
+                    explanation: `${displayTime(start)} ditambah ${duration} minit menjadi ${displayTime(end)}.`,
+                    marks: 5
+                };
+            }
+
+            static getKenalKalendarQuestion(diff, index, idStr, ctx) {
+                // Refined, diverse, highly accurate Masihi Calendar questions for Tahun 3 KSSR
+                const daysOfWeek = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+                const monthsOfYear = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+                
+                if (diff === 'Mudah') {
+                    const dayIndex = index % 7;
+                    const currentDay = daysOfWeek[dayIndex];
+                    const nextDay = daysOfWeek[(dayIndex + 1 + Math.floor(index / 7)) % 7];
+                    const prevDay = daysOfWeek[(dayIndex + 6) % 7];
+                    
+                    const questionTypes = [
+                        {
+                            q: `Hari ini ialah hari ${currentDay}. Apakah hari ${1 + Math.floor(index / 7)} hari selepas hari ini?`,
+                            ans: nextDay,
+                            opts: [0, 1, 2, 3].map(offset => daysOfWeek[(dayIndex + 1 + Math.floor(index / 7) + offset) % 7]),
+                            exp: `${1 + Math.floor(index / 7)} hari selepas ${currentDay} ialah ${nextDay}.`
+                        },
+                        {
+                            q: `Semalam ialah hari ${prevDay}. Apakah hari ${1 + Math.floor(index / 7)} hari selepas semalam?`,
+                            ans: daysOfWeek[(dayIndex + Math.floor(index / 7)) % 7],
+                            opts: [0, 1, 2, 3].map(offset => daysOfWeek[(dayIndex + Math.floor(index / 7) + offset) % 7]),
+                            exp: `Bermula daripada ${prevDay}, kira ${1 + Math.floor(index / 7)} hari ke hadapan.`
+                        },
+                        {
+                            q: `Jika hari ini ialah ${daysOfWeek[(index + 2) % 7]}, apakah hari 7 hari kemudian?`,
+                            ans: daysOfWeek[(index + 2) % 7],
+                            opts: [2, 3, 4, 5].map(offset => daysOfWeek[(index + offset) % 7]),
+                            exp: `Tujuh hari bersamaan satu minggu, jadi nama hari kekal sama.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Kenal Kalendar', difficulty: 'Mudah', cognitiveLevel: 'Mengingat', gameType: 'Objektif',
+                        question: qt.q,
+                        visual: `<div class="bg-amber-100 text-amber-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-days text-2xl"></i><span>Kalendar Masihi Harian</span></div>`,
+                        options: qt.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    const monthIdx = index % 12;
+                    const currentMonth = monthsOfYear[monthIdx];
+                    const nextMonth = monthsOfYear[(monthIdx + 1) % 12];
+                    const prevMonth = monthsOfYear[(monthIdx + 11) % 12];
+
+                    const questionTypes = [
+                        {
+                            q: `Bulan ${currentMonth} adalah bulan bagi program ${ctx}. Apakah bulan yang hadir SELEPAS bulan ${currentMonth}?`,
+                            ans: nextMonth,
+                            opts: [nextMonth, prevMonth, monthsOfYear[(monthIdx + 2) % 12], currentMonth],
+                            exp: `Selepas bulan ${currentMonth} ialah bulan ${nextMonth}.`
+                        },
+                        {
+                            q: `Bulan apakah yang terletak di SEBELUM bulan ${currentMonth} semasa sambutan ${ctx}?`,
+                            ans: prevMonth,
+                            opts: [prevMonth, nextMonth, monthsOfYear[(monthIdx + 3) % 12], currentMonth],
+                            exp: `Sebelum bulan ${currentMonth} ialah bulan ${prevMonth}.`
+                        },
+                        {
+                            q: `Jika 1 Februari tahun biasa ialah hari ${daysOfWeek[Math.floor(index / 3) % 7]}, hari apakah 28 Februari?`,
+                            ans: daysOfWeek[(Math.floor(index / 3) + 27) % 7],
+                            opts: [27, 28, 29, 30].map(offset => daysOfWeek[(Math.floor(index / 3) + offset) % 7]),
+                            exp: `Dari 1 Februari hingga 28 Februari ada sela 27 hari, iaitu 3 minggu dan 6 hari.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Kenal Kalendar', difficulty: 'Sederhana', cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                        question: qt.q,
+                        visual: `<div class="bg-blue-100 text-blue-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar text-2xl"></i><span>Urutan Bulan Masihi</span></div>`,
+                        options: qt.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                } else {
+                    const baseDate = index + 1;
+                    const dayName = daysOfWeek[index % 7];
+                    const futureDate = baseDate + 7;
+                    const daysToAdd = 8 + index;
+                    const endingDay = daysOfWeek[(index + daysToAdd) % 7];
+
+                    const questionTypes = [
+                        {
+                            q: `Dalam kalendar bulan ${monthsOfYear[index % 12]}, jika tarikh ${baseDate}hb jatuh pada hari ${dayName}, apakah hari bagi tarikh ${futureDate}hb pada bulan yang sama untuk acara ${ctx}?`,
+                            ans: dayName,
+                            opts: [dayName, daysOfWeek[(index + 1) % 7], daysOfWeek[(index + 2) % 7], daysOfWeek[(index + 5) % 7]],
+                            exp: `Tarikh ${baseDate}hb (${dayName}) tambah 7 hari (1 minggu) akan jatuh pada hari yang sama iaitu ${dayName}.`
+                        },
+                        {
+                            q: `Jika 1 haribulan ialah hari ${dayName}, hari apakah ${1 + daysToAdd} haribulan dalam bulan yang sama?`,
+                            ans: endingDay,
+                            opts: [endingDay, daysOfWeek[(index + daysToAdd + 1) % 7], daysOfWeek[(index + daysToAdd + 2) % 7], daysOfWeek[(index + daysToAdd + 3) % 7]],
+                            exp: `Beza tarikh ialah ${daysToAdd} hari. Selepas mengira ${daysToAdd} hari dari ${dayName}, tarikhnya jatuh pada hari ${endingDay}.`
+                        },
+                        {
+                            q: `Ahmad menyertai kem ${ctx} selama 2 minggu bermula 4hb ${monthsOfYear[index % 12]}. Pada tarikh berapakah genap 14 hari selepas kem bermula?`,
+                            ans: `${4 + 14}hb`,
+                            opts: [`${4 + 14}hb`, `${4 + 7}hb`, `${4 + 10}hb`, `${4 + 21}hb`],
+                            exp: `2 minggu = 14 hari. 4hb + 14 hari = 18hb.`
+                        }
+                    ];
+                    const qt = questionTypes[index % questionTypes.length];
+                    return {
+                        id: idStr, topic: 'Kenal Kalendar', difficulty: 'Sukar', cognitiveLevel: 'Mengaplikasi', gameType: 'Objektif',
+                        question: qt.q,
+                        visual: `<div class="bg-emerald-100 text-emerald-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-check text-2xl"></i><span>Analisis Kalendar Bulanan</span></div>`,
+                        options: qt.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: qt.ans,
+                        explanation: qt.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static getPerkaitanMasaRefined(diff, index, idStr, ctx) {
+                // Fully refined, distinct, highly rigorous Topic 3 (Perkaitan Dalam Masa) questions
+                if (diff === 'Mudah') {
+                    // Week & Day combinations and alternate unit relations
+                    const w = 2 + index;
+                    const daysTotal = w * 7;
+                    const extraDays = 1 + (index % 6);
+                    const totalDaysWithExtra = daysTotal + extraDays;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `Siti menyertai kem cuti sekolah ${ctx} selama ${w} minggu. Berapakah jumlah hari bagi kem tersebut?`,
+                            ans: `${daysTotal} hari`,
+                            opts: [`${daysTotal} hari`, `${daysTotal + 7} hari`, `${daysTotal - 7 > 0 ? daysTotal - 7 : daysTotal + 5} hari`, `${daysTotal + 3} hari`],
+                            exp: `1 minggu = 7 hari. Maka, ${w} minggu × 7 hari = ${daysTotal} hari.`
+                        },
+                        {
+                            q: `Program gotong-royong ${ctx} di sekolah telah berjalan selama ${daysTotal} hari. Berapakah bilangan minggu bagi program itu?`,
+                            ans: `${w} minggu`,
+                            opts: [`${w} minggu`, `${w + 1} minggu`, `${w > 1 ? w - 1 : 2} minggu`, `${w + 2} minggu`],
+                            exp: `7 hari = 1 minggu. Oleh itu, ${daysTotal} hari ÷ 7 = ${w} minggu.`
+                        },
+                        {
+                            q: `Adik melawat datuk di kampung semasa cuti ${ctx} selama ${w} minggu dan ${extraDays} hari. Berapakah jumlah hari kesemuanya?`,
+                            ans: `${totalDaysWithExtra} hari`,
+                            opts: [`${totalDaysWithExtra} hari`, `${daysTotal} hari`, `${totalDaysWithExtra + 3} hari`, `${totalDaysWithExtra - 2} hari`],
+                            exp: `${w} minggu = ${daysTotal} hari. Tambah ${extraDays} hari menjadi ${totalDaysWithExtra} hari.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Perkaitan Dalam Masa', difficulty: 'Mudah', cognitiveLevel: 'Mengingat', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-indigo-100 text-indigo-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-calendar-week text-2xl"></i><span>Perkaitan Minggu & Hari (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    // Minute & Second conversions
+                    const minValues = [2, 3, 4, 5, 6, 8, 10, 12, 15];
+                    const m = minValues[(index * 2) % minValues.length];
+                    const secondsTotal = m * 60;
+                    const extraSecs = 5 + (index % 10) * 5;
+                    const totalSecsWithExtra = secondsTotal + extraSecs;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `Aktiviti ${ctx} di makmal sains mengambil masa selama ${m} minit. Berapakah tempoh masa tersebut dalam unit saat?`,
+                            ans: `${secondsTotal} saat`,
+                            opts: [`${secondsTotal} saat`, `${secondsTotal + 60} saat`, `${secondsTotal - 30 > 0 ? secondsTotal - 30 : secondsTotal + 30} saat`, `${secondsTotal + 120} saat`],
+                            exp: `1 minit = 60 saat. ${m} minit × 60 = ${secondsTotal} saat.`
+                        },
+                        {
+                            q: `Ujian larian ${ctx} mencatatkan tempoh ${secondsTotal} saat. Berapakah nilai tempoh tersebut dalam minit?`,
+                            ans: `${m} minit`,
+                            opts: [`${m} minit`, `${m + 1} minit`, `${m > 1 ? m - 1 : m + 2} minit`, `${m + 2} minit`],
+                            exp: `60 saat = 1 minit. Maka ${secondsTotal} saat ÷ 60 = ${m} minit.`
+                        },
+                        {
+                            q: `Persembahan koir ${ctx} direkodkan selama ${m} minit ${extraSecs} saat. Berapakah jumlah saat kesemuanya?`,
+                            ans: `${totalSecsWithExtra} saat`,
+                            opts: [`${totalSecsWithExtra} saat`, `${secondsTotal} saat`, `${totalSecsWithExtra + 15} saat`, `${totalSecsWithExtra - 10} saat`],
+                            exp: `${m} minit = ${secondsTotal} saat. Tambah ${extraSecs} saat menjadi ${totalSecsWithExtra} saat.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Perkaitan Dalam Masa', difficulty: 'Sederhana', cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-blue-100 text-blue-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-stopwatch text-2xl"></i><span>Perkaitan Minit & Saat (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else {
+                    // Complex conversions (Hours & Minutes, Years & Months)
+                    const hourValues = [2, 3, 4, 5];
+                    const h = hourValues[index % hourValues.length];
+                    const minsInHours = h * 60;
+                    const extraMins = 15 + (index % 35);
+                    const totalMinsCombined = minsInHours + extraMins;
+                    
+                    const yearsVal = 2 + (index % 3);
+                    const monthsExtra = 3 + (index % 8);
+                    const totalMonthsCombined = (yearsVal * 12) + monthsExtra;
+
+                    const qOptionsGroup = [
+                        {
+                            q: `Pasukan ${ctx} menjalani latihan intensif selama ${h} jam ${extraMins} minit. Berapakah jumlah masa dalam minit?`,
+                            ans: `${totalMinsCombined} minit`,
+                            opts: [`${totalMinsCombined} minit`, `${minsInHours} minit`, `${totalMinsCombined + 15} minit`, `${totalMinsCombined - 20} minit`],
+                            exp: `${h} jam = ${minsInHours} minit. ${minsInHours} minit + ${extraMins} minit = ${totalMinsCombined} minit.`
+                        },
+                        {
+                            q: `Projek pembinaan model ${ctx} siap dalam tempoh ${totalMinsCombined} minit. Apakah bentuk masa dalam jam dan minit?`,
+                            ans: `${h} jam ${extraMins} minit`,
+                            opts: [`${h} jam ${extraMins} minit`, `${h + 1} jam ${extraMins} minit`, `${h} jam ${extraMins + 10} minit`, `${h - 1 > 0 ? h - 1 : 1} jam ${extraMins} minit`],
+                            exp: `${totalMinsCombined} minit ÷ 60 = ${h} jam dengan baki ${extraMins} minit.`
+                        },
+                        {
+                            q: `Kontrak program ${ctx} telah berlangsung selama ${yearsVal} tahun ${monthsExtra} bulan. Berapakah jumlah bulan keseluruhan?`,
+                            ans: `${totalMonthsCombined} bulan`,
+                            opts: [`${totalMonthsCombined} bulan`, `${yearsVal * 12} bulan`, `${totalMonthsCombined + 3} bulan`, `${totalMonthsCombined - 2} bulan`],
+                            exp: `${yearsVal} tahun = ${yearsVal * 12} bulan. Tambah ${monthsExtra} bulan menjadi ${totalMonthsCombined} bulan.`
+                        }
+                    ];
+                    const selected = qOptionsGroup[index % qOptionsGroup.length];
+                    return {
+                        id: idStr, topic: 'Perkaitan Dalam Masa', difficulty: 'Sukar', cognitiveLevel: 'Mengaplikasi', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-emerald-100 text-emerald-900 p-4 rounded-xl font-bold flex items-center justify-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-2xl"></i><span>Penukaran Kompleks Masa (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static ambahMasaQuestion(diff, index, idStr, ctx) {
+                const m1 = 10 + index + 20 * ['Mudah', 'Sederhana', 'Sukar'].indexOf(diff);
+                const m2 = 15 + (index % 25);
+                const total = m1 + m2;
+                const h = Math.floor(total / 60);
+                const m = total % 60;
+                const ansStr = h > 0 ? `${h} jam ${m} minit` : `${total} minit`;
+                return {
+                    id: idStr, topic: 'Tambah Masa', difficulty: diff, cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                    question: `Hitungkan jumlah masa ${ctx}: ${m1} minit + ${m2} minit = ?`,
+                    visual: `<div class="bg-amber-50 border p-4 rounded-xl font-mono text-lg">${m1} minit + ${m2} minit</div>`,
+                    options: [ansStr, `${total + 10} minit`, `${total - 5} minit`, `${total + 15} minit`],
+                    correctAnswer: ansStr,
+                    explanation: `${m1} + ${m2} = ${total} minit${h > 0 ? ` (${h} jam ${m} minit)` : ''}.`,
+                    marks: 5
+                };
+            }
+
+            static tolakMasaQuestion(diff, index, idStr, ctx) {
+                const m1 = 40 + index + 20 * ['Mudah', 'Sederhana', 'Sukar'].indexOf(diff);
+                const m2 = 10 + (index % 15);
+                const total = m1 - m2;
+                return {
+                    id: idStr, topic: 'Tolak Masa', difficulty: diff, cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                    question: `Dalam sesi ${ctx}, tempoh ${m1} minit dikurangkan sebanyak ${m2} minit. Berapakah baki masa?`,
+                    visual: `<div class="bg-rose-50 border p-4 rounded-xl font-mono text-lg">${m1} minit - ${m2} minit</div>`,
+                    options: [`${total} minit`, `${total + 5} minit`, `${total - 10} minit`, `${total + 10} minit`],
+                    correctAnswer: `${total} minit`,
+                    explanation: `${m1} - ${m2} = ${total} minit.`,
+                    marks: 5
+                };
+            }
+
+            static getTambahTolakMasaRefined(diff, index, idStr, ctx) {
+                // Completely refined Topic 6 (Tambah dan Tolak Masa) with strictly realistic numbers & logical real-life Year 3 KSSR contexts
+                if (diff === 'Mudah') {
+                    // Single unit mixed operations (Hours or Minutes or Seconds) with strictly logical time values
+                    const val1 = 20 + (index * 2); // 20, 22, 24, 26, 28... minit
+                    const val2 = 10 + (index % 5);  // 10, 11, 12, 13, 14... minit
+                    const val3 = 5 + (index % 4);   // 5, 6, 7, 8... minit
+
+                    const questionVariants = [
+                        {
+                            q: `Siti membaca buku cerita ${ctx} selama ${val1} minit. Dia menyambung membaca lagi ${val2} minit, kemudian berhenti ${val3} minit awal untuk berehat. Berapakah jumlah masa dia membaca?`,
+                            ans: `${val1 + val2 - val3} minit`,
+                            opts: [`${val1 + val2 - val3} minit`, `${val1 + val2 + val3} minit`, `${val1 + val2} minit`, `${val1 - val3} minit`],
+                            exp: `${val1} minit + ${val2} minit = ${val1 + val2} minit. Kemudian tolak ${val3} minit = ${val1 + val2 - val3} minit.`
+                        },
+                        {
+                            q: `Peserta larian ${ctx} mengambil masa ${val1 + val3} saat untuk pusingan pertama. Pusingan kedua dikurangkan ${val3} saat, tetapi ditambah ${val2} saat untuk pusingan penamat. Berapakah masa keseluruhan?`,
+                            ans: `${val1 + val2} saat`,
+                            opts: [`${val1 + val2} saat`, `${val1 + val2 + val3} saat`, `${val1 + val3} saat`, `${val1 + val2 - val3} saat`],
+                            exp: `${val1 + val3} saat - ${val3} saat = ${val1} saat. Kemudian tambah ${val2} saat = ${val1 + val2} saat.`
+                        },
+                        {
+                            q: `Perjalanan bas ${ctx} mengambil masa ${val1} jam bagi fasa pertama. Fasa kedua menambah ${val2} jam, tetapi bas tiba ${val3} jam lebih awal daripada jangkaan. Berapakah tempoh perjalanan sebenar?`,
+                            ans: `${val1 + val2 - val3} jam`,
+                            opts: [`${val1 + val2 - val3} jam`, `${val1 + val2 + val3} jam`, `${val1 + val2} jam`, `${val1 - val3} jam`],
+                            exp: `${val1} jam + ${val2} jam = ${val1 + val2} jam. Tolak ${val3} jam = ${val1 + val2 - val3} jam.`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Tambah dan Tolak Masa', difficulty: 'Mudah', cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-blue-50 border border-blue-200 p-4 rounded-xl text-blue-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-calculator text-xl text-blue-600"></i><span>Operasi Bergabung Logik (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else if (diff === 'Sederhana') {
+                    // Logically grouped values with smooth regrouping into hours and minutes
+                    const minsInitial = 25 + (index % 15); // 25 to 39 mins
+                    const minsAdded = 35 + (index % 15);   // 35 to 49 mins
+                    const minsSubtracted = 10 + (index % 10); // 10 to 19 mins
+
+                    const totalMins = (minsInitial + minsAdded) - minsSubtracted;
+                    const resultHours = Math.floor(totalMins / 60);
+                    const resultMins = totalMins % 60;
+                    const formattedAns = resultHours > 0 ? `${resultHours} jam ${resultMins} minit` : `${totalMins} minit`;
+
+                    const questionVariants = [
+                        {
+                            q: `Murid Tahun 3 menjalani latihan sukan ${ctx} selama ${minsInitial} minit dan perlawanan persahabatan selama ${minsAdded} minit. Sekiranya waktu rehat ${minsSubtracted} minit ditolak, berapakah masa aktif sukan mereka?`,
+                            ans: formattedAns,
+                            opts: [formattedAns, `${resultHours + 1} jam ${resultMins} minit`, `${resultHours} jam ${resultMins + 10} minit`, `${totalMins + 15} minit`],
+                            exp: `${minsInitial} minit + ${minsAdded} minit = ${minsInitial + minsAdded} minit. Tolak ${minsSubtracted} minit = ${totalMins} minit (${formattedAns}).`
+                        },
+                        {
+                            q: `Ibu memasak hidangan ${ctx} selama ${minsInitial} minit dan membuat pencuci mulut ${minsAdded} minit. Beliau menggunakan pembuat automatik yang menjimatkan masa ${minsSubtracted} minit. Berapakah masa memasak sebenar?`,
+                            ans: formattedAns,
+                            opts: [formattedAns, `${resultHours} jam ${resultMins + 5} minit`, `${totalMins + 10} minit`, `${resultHours > 0 ? resultHours - 1 : 0} jam ${resultMins + 15} minit`],
+                            exp: `${minsInitial} minit + ${minsAdded} minit = ${minsInitial + minsAdded} minit. Tolak jimat masa ${minsSubtracted} minit = ${totalMins} minit (${formattedAns}).`
+                        },
+                        {
+                            q: `Dalam rakaman persembahan ${ctx}, babak pertama berdurasi ${minsInitial} saat dan babak kedua ${minsAdded} saat. Penyunting memotong bahagian rosak sepanjang ${minsSubtracted} saat. Berapakah durasi video baharu?`,
+                            ans: `${Math.floor(totalMins/60)} minit ${totalMins % 60} saat`,
+                            opts: [`${Math.floor(totalMins/60)} minit ${totalMins % 60} saat`, `${totalMins} minit`, `${Math.floor(totalMins/60) + 1} minit ${totalMins % 60} saat`, `${totalMins - 5} saat`],
+                            exp: `${minsInitial} saat + ${minsAdded} saat = ${minsInitial + minsAdded} saat. Tolak ${minsSubtracted} saat = ${totalMins} saat (${Math.floor(totalMins/60)} minit ${totalMins % 60} saat).`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Tambah dan Tolak Masa', difficulty: 'Sederhana', cognitiveLevel: 'Mengaplikasi', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-indigo-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-xl text-indigo-600"></i><span>Pengumpulan Semula Logik (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                } else {
+                    // Realistic multi-unit hour & minute story problems
+                    const h1 = 1; 
+                    const m1 = 15 + (index % 15); // 15 to 29 mins
+                    const h2 = 1; 
+                    const m2 = 20 + (index % 20); // 20 to 39 mins
+                    const m3 = 10 + (index % 15); // 10 to 24 mins to subtract
+
+                    const totalMinsStep1 = (h1 * 60 + m1) + (h2 * 60 + m2);
+                    const finalMins = totalMinsStep1 - m3;
+                    const finalH = Math.floor(finalMins / 60);
+                    const finalM = finalMins % 60;
+                    const correctAnsStr = `${finalH} jam ${finalM} minit`;
+
+                    const questionVariants = [
+                        {
+                            q: `Lawatan kelas ${ctx} mengambil masa ${h1} jam ${m1} minit di muzium dan ${h2} jam ${m2} minit di taman sains. Sekiranya taklimat awal dipendekkan ${m3} minit, berapakah jumlah masa lawatan?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH + 1} jam ${finalM} minit`, `${finalH} jam ${finalM + 10} minit`, `${finalH - 1 > 0 ? finalH - 1 : 1} jam ${finalM + 5} minit`],
+                            exp: `(${h1} jam ${m1} minit + ${h2} jam ${m2} minit) - ${m3} minit = 2 jam ${m1 + m2} minit - ${m3} minit = ${correctAnsStr}.`
+                        },
+                        {
+                            q: `Faizal belajar subjek Matematik ${h1} jam ${m1} minit dan Sains ${h2} jam ${m2} minit. Dia mengurangkan masa belajar mengikut cadangan jadual sebanyak ${m3} minit. Berapakah baki masa belajarnya?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH} jam ${finalM + 15} minit`, `${finalH + 1} jam ${finalM} minit`, `${finalH} jam ${finalM - 5 > 0 ? finalM - 5 : finalM + 5} minit`],
+                            exp: `Jumlah belajar = ${h1} jam ${m1} minit + ${h2} jam ${m2} minit - ${m3} minit = ${correctAnsStr}.`
+                        },
+                        {
+                            q: `Satu penerbangan transit ${ctx} mengambil masa ${h1} jam ${m1} minit untuk sektor pertama dan ${h2} jam ${m2} minit untuk sektor kedua. Kerana angin kencang, penerbangan dipercepatkan ${m3} minit. Berapakah masa penerbangan sebenar?`,
+                            ans: correctAnsStr,
+                            opts: [correctAnsStr, `${finalH + 1} jam ${finalM + 5} minit`, `${finalH} jam ${finalM + 20} minit`, `${finalH - 1 > 0 ? finalH - 1 : 2} jam ${finalM} minit`],
+                            exp: `Jumlahkan masa kedua-dua sektor penerbangan, kemudian tolakkan ${m3} minit untuk mendapat ${correctAnsStr}.`
+                        }
+                    ];
+                    const selected = questionVariants[index % questionVariants.length];
+                    return {
+                        id: idStr, topic: 'Tambah dan Tolak Masa', difficulty: 'Sukar', cognitiveLevel: 'Mengaplikasi', gameType: 'Objektif',
+                        question: selected.q,
+                        visual: `<div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-layer-group text-xl text-emerald-600"></i><span>Operasi Bergabung Jam & Minit (Tahun 3)</span></div>`,
+                        options: selected.opts.sort(() => Math.random() - 0.5),
+                        correctAnswer: selected.ans,
+                        explanation: selected.exp,
+                        marks: 5
+                    };
+                }
+            }
+
+            static darabMasaQuestion(diff, index, idStr, ctx) {
+                const baseMins = 5 + index + 20 * ['Mudah', 'Sederhana', 'Sukar'].indexOf(diff);
+                const factor = 2 + (index % 4); // 2 to 5
+                const totalMins = baseMins * factor;
+                const h = Math.floor(totalMins / 60);
+                const m = totalMins % 60;
+                const ansStr = h > 0 ? `${h} jam ${m} minit` : `${totalMins} minit`;
+
+                return {
+                    id: idStr, topic: 'Darab Masa', difficulty: diff, cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                    question: `Jika satu sesi ${ctx} mengambil masa ${baseMins} minit, berapakah masa yang diperlukan untuk ${factor} sesi yang sama?`,
+                    visual: `<div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-indigo-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-xmark text-xl text-indigo-600"></i><span>${baseMins} minit × ${factor}</span></div>`,
+                    options: [ansStr, `${totalMins + 10} minit`, `${totalMins - 5} minit`, `${totalMins + 15} minit`].sort(() => Math.random() - 0.5),
+                    correctAnswer: ansStr,
+                    explanation: `${baseMins} minit × ${factor} = ${totalMins} minit${h > 0 ? ` (${h} jam ${m} minit)` : ''}.`,
+                    marks: 5
+                };
+            }
+
+            static bahagiMasaQuestion(diff, index, idStr, ctx) {
+                const divisor = 2 + (index % 4); // 2 to 5
+                const quotient = 5 + index + 20 * ['Mudah', 'Sederhana', 'Sukar'].indexOf(diff);
+                const totalMins = quotient * divisor;
+
+                return {
+                    id: idStr, topic: 'Bahagi Masa', difficulty: diff, cognitiveLevel: 'Memahami', gameType: 'Objektif',
+                    question: `Jumlah masa sebanyak ${totalMins} minit dibahagikan secara sama rata kepada ${divisor} sesi ${ctx}. Berapakah masa bagi setiap sesi?`,
+                    visual: `<div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-900 font-semibold flex items-center justify-center space-x-2"><i class="fa-solid fa-divide text-xl text-amber-600"></i><span>${totalMins} minit ÷ ${divisor}</span></div>`,
+                    options: [`${quotient} minit`, `${quotient + 2} minit`, `${quotient - 2} minit`, `${quotient + 5} minit`].sort(() => Math.random() - 0.5),
+                    correctAnswer: `${quotient} minit`,
+                    explanation: `${totalMins} minit ÷ ${divisor} = ${quotient} minit.`,
+                    marks: 5
+                };
+            }
+
+            static getPenyelesaianMasalahRefined(diff, index, idStr, ctx) {
+                const level = ['Mudah', 'Sederhana', 'Sukar'].indexOf(diff);
+                const start = (8 + level * 2) * 60 + 5 * ((index - 1) % 5);
+                const duration = 20 + 5 * Math.floor((index - 1) / 5) + level * 30;
+                const end = start + duration;
+                const clock = total => {
+                    const hour = Math.floor(total / 60);
+                    const minute = String(total % 60).padStart(2, '0');
+                    const period = hour < 12 ? 'pagi' : hour === 12 ? 'tengah hari' : 'petang';
+                    return `${hour % 12 || 12}:${minute} ${period}`;
+                };
+                return {
+                    id: idStr, topic: 'Penyelesaian Masalah', difficulty: diff, cognitiveLevel: 'Mengaplikasi', gameType: 'Objektif',
+                    question: `Aktiviti sekolah bermula pada pukul ${clock(start)} dan mengambil masa ${duration} minit. Bilakah aktiviti selesai?`,
+                    options: [end, end - 5, end + 5, end + 15].map(clock).sort(() => Math.random() - 0.5),
+                    correctAnswer: clock(end),
+                    explanation: `${clock(start)} ditambah ${duration} minit menjadi ${clock(end)}.`,
+                    marks: 5
+                };
+            }
+        }
+
+        // Main Application Controller
+        class MathKidsApp {
+            constructor() {
+                this.currentUser = 'Ahmad Fikri';
+                this.users = JSON.parse(schoolStorage.getItem('edukidz_t3_sub5_users')) || {
+                    'Ahmad Fikri': { totalScore: 0, progress: {}, badges: ['MATH_STAR'] }
+                };
+                this.questionBank = QuestionBank.generateAll();
+                this.selectedTopic = 'rekod_waktu';
+                this.selectedDifficulty = 'Mudah';
+                this.selectedTimer = 30; // seconds
+                
+                this.activeSession = {
+                    questions: [],
+                    currentIndex: 0,
+                    answered: false,
+                    saved: false,
+                    score: 0,
+                    timer: null,
+                    timeLeft: 0
+                };
+
+                this.settings = {
+                    sound: true,
+                    confetti: true
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.renderTopicCards();
+                this.renderUserBadges();
+                this.renderProgressBars();
+                this.renderLeaderboard();
+                this.renderUserList();
+                this.updateHeaderUser();
+            }
+
+            updateHeaderUser() {
+                document.getElementById('headerUserName').innerText = this.currentUser;
+                document.getElementById('profileName').innerText = this.currentUser;
+                const userObj = this.users[this.currentUser] || { totalScore: 0 };
+                document.getElementById('profileTotalScore').innerText = userObj.totalScore || 0;
+            }
+
+            showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+                const target = document.getElementById(`screen-${screenId}`);
+                if (target) {
+                    target.classList.remove('hidden');
+                }
+            }
+
+            renderTopicCards() {
+                const container = document.getElementById('topicListContainer');
+                container.innerHTML = TOPICS_DATA.map(t => `
+                    <div onclick="app.openTopicConfig('${t.id}')" class="game-card p-5 rounded-2xl flex flex-col justify-between cursor-pointer bouncy-btn group">
+                        <div>
+                            <div class="text-4xl mb-2 group-hover:scale-110 transition">${t.icon}</div>
+                            <h4 class="font-fun font-bold text-lg text-indigo-900">${t.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${t.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t flex justify-between items-center">
+                            <span class="text-xs font-bold text-indigo-600">20 Soalan x 3 Tahap</span>
+                            <span class="bg-amber-400 text-indigo-950 px-3 py-1 rounded-full text-xs font-bold">Main Now</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            openTopicConfig(topicId) {
+                this.selectedTopic = topicId;
+                const tObj = TOPICS_DATA.find(t => t.id === topicId);
+                document.getElementById('configTopicTitle').innerText = `${tObj.icon} ${tObj.name}`;
+                this.selectDifficulty('Mudah');
+                this.selectTimer(30);
+                this.showScreen('config');
+            }
+
+            selectDifficulty(diff) {
+                this.selectedDifficulty = diff;
+                document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-400'));
+                const target = document.getElementById(`btn-diff-${diff}`);
+                if (target) target.classList.add('ring-4', 'ring-indigo-400');
+            }
+
+            selectTimer(seconds) {
+                this.selectedTimer = seconds;
+                document.querySelectorAll('.timer-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-400'));
+                const target = document.getElementById(`btn-timer-${seconds}`);
+                if (target) target.classList.add('ring-4', 'ring-indigo-400');
+            }
+
+            startGameSession() {
+                const list = this.questionBank[this.selectedTopic][this.selectedDifficulty] || [];
+                // Shuffle questions for randomized experience
+                const shuffled = [...list].sort(() => Math.random() - 0.5);
+
+                this.activeSession = {
+                    questions: shuffled,
+                    currentIndex: 0,
+                    score: 0,
+                    timer: null,
+                    timeLeft: this.selectedTimer
+                };
+
+                const tObj = TOPICS_DATA.find(t => t.id === this.selectedTopic);
+                document.getElementById('gameHudTopic').innerText = tObj.name;
+                this.showScreen('game');
+                this.loadCurrentQuestion();
+            }
+
+            loadCurrentQuestion() {
+                if (this.activeSession.timer) clearInterval(this.activeSession.timer);
+
+                const currentQ = this.activeSession.questions[this.activeSession.currentIndex];
+                if (!currentQ) {
+                    this.finishGameSession();
+                    return;
+                }
+
+                // Update HUD
+                document.getElementById('gameHudProgress').innerText = `Soalan ${this.activeSession.currentIndex + 1} / ${this.activeSession.questions.length}`;
+                document.getElementById('gameHudScore').innerText = `${this.activeSession.score} / 100`;
+                document.getElementById('gameHudCognitive').innerText = `Aras: ${currentQ.cognitiveLevel}`;
+                document.getElementById('gameHudType').innerText = `Jenis: ${currentQ.gameType}`;
+                document.getElementById('feedbackBanner').classList.add('hidden');
+
+                // Set question & visual
+                document.getElementById('questionContainer').innerHTML = currentQ.question;
+                document.getElementById('visualContainer').innerHTML = currentQ.visual || '';
+
+                // Render Options
+                const optsContainer = document.getElementById('optionsContainer');
+                optsContainer.innerHTML = currentQ.options.map((opt, idx) => `
+                    <button onclick="app.submitAnswer('${opt.replace(/'/g, "\\'")}')" class="bg-white hover:bg-indigo-50 border-2 border-indigo-100 hover:border-indigo-400 p-4 rounded-2xl text-indigo-950 font-bold text-left transition shadow-sm flex items-center space-x-3 bouncy-btn">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-xl w-8 h-8 flex items-center justify-center text-sm font-extrabold">${String.fromCharCode(65 + idx)}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                // Start timer if applicable
+                if (this.selectedTimer > 0) {
+                    this.activeSession.timeLeft = this.selectedTimer;
+                    this.updateTimerDisplay();
+                    this.activeSession.timer = setInterval(() => {
+                        this.activeSession.timeLeft--;
+                        this.updateTimerDisplay();
+                        if (this.activeSession.timeLeft <= 0) {
+                            clearInterval(this.activeSession.timer);
+                            this.handleTimeout();
+                        }
+                    }, 1000);
+                } else {
+                    document.getElementById('gameHudTimer').innerText = `♾️ Tiada Had`;
+                }
+            }
+
+            updateTimerDisplay() {
+                const sec = this.activeSession.timeLeft;
+                document.getElementById('gameHudTimer').innerText = `⏱️ ${sec}s`;
+            }
+
+            handleTimeout() {
+                const session = this.activeSession;
+                const question = session?.questions[session.currentIndex];
+                if (!question || session.answered) return;
+                session.answered = true;
+                this.showFeedback(false, "Masa telah tamat untuk soalan ini!", question.correctAnswer);
+            }
+
+            submitAnswer(userAns) {
+                const session = this.activeSession;
+                if (!session?.questions[session.currentIndex] || session.answered) return;
+                session.answered = true;
+                if (this.activeSession.timer) clearInterval(this.activeSession.timer);
+
+                const currentQ = this.activeSession.questions[this.activeSession.currentIndex];
+                const isCorrect = userAns === currentQ.correctAnswer;
+
+                if (isCorrect) {
+                    this.activeSession.score += 5;
+                    if (this.settings.confetti && typeof confetti === 'function') {
+                        confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+                    }
+                }
+
+                this.showFeedback(isCorrect, currentQ.explanation, currentQ.correctAnswer);
+            }
+
+            showFeedback(isCorrect, explanation, correctAns = '') {
+                const banner = document.getElementById('feedbackBanner');
+                banner.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+                if (isCorrect) {
+                    banner.classList.add('bg-emerald-100', 'text-emerald-900');
+                    banner.innerHTML = `
+                        <h4 class="font-fun font-bold text-xl">🎉 BETUL! ⭐ +5 MARKAH</h4>
+                        <p class="text-sm font-medium">${explanation}</p>
+                        <button onclick="app.nextQuestion()" class="mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-fun font-bold px-6 py-2 rounded-xl text-sm">Teruskan <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    `;
+                } else {
+                    banner.classList.add('bg-rose-100', 'text-rose-900');
+                    banner.innerHTML = `
+                        <h4 class="font-fun font-bold text-xl">❌ BELUM BETUL</h4>
+                        <p class="text-sm font-semibold">Jawapan Tepat: <span class="underline">${correctAns}</span></p>
+                        <p class="text-xs mt-1">${explanation}</p>
+                        <button onclick="app.nextQuestion()" class="mt-2 bg-rose-600 hover:bg-rose-500 text-white font-fun font-bold px-6 py-2 rounded-xl text-sm">Soalan Seterusnya <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    `;
+                }
+            }
+
+            nextQuestion() {
+                const session = this.activeSession;
+                if (!session?.answered || !session.questions[session.currentIndex]) return;
+                session.answered = false;
+                session.currentIndex++;
+                this.loadCurrentQuestion();
+            }
+
+            finishGameSession() {
+                const session = this.activeSession;
+                if (!session || session.saved || session.currentIndex !== session.questions.length) return;
+                session.saved = true;
+                const finalScore = this.activeSession.score;
+                document.getElementById('finalScoreText').innerText = `${finalScore} / 100`;
+
+                // Save score to user profile
+                if (!this.users[this.currentUser]) {
+                    this.users[this.currentUser] = { totalScore: 0, progress: {}, badges: [] };
+                }
+
+                const userObj = this.users[this.currentUser];
+                userObj.totalScore = (userObj.totalScore || 0) + finalScore;
+
+                if (!userObj.progress[this.selectedTopic]) {
+                    userObj.progress[this.selectedTopic] = 0;
+                }
+                userObj.progress[this.selectedTopic] = Math.max(userObj.progress[this.selectedTopic], Math.round((finalScore / 100) * 100));
+
+                schoolStorage.setItem('edukidz_t3_sub5_users', JSON.stringify(this.users));
+                this.updateHeaderUser();
+                this.renderProgressBars();
+
+                this.showScreen('result');
+            }
+
+            restartTopic() {
+                this.startGameSession();
+            }
+
+            renderUserBadges() {
+                const container = document.getElementById('badgesContainer');
+                container.innerHTML = BADGES_DATA.map(b => `
+                    <div class="bg-white p-4 rounded-2xl border text-center space-y-1 shadow-sm">
+                        <div class="text-3xl">${b.icon}</div>
+                        <h6 class="font-fun font-bold text-xs text-indigo-900">${b.name}</h6>
+                        <p class="text-[10px] text-slate-500 leading-tight">${b.desc}</p>
+                    </div>
+                `).join('');
+            }
+
+            renderProgressBars() {
+                const container = document.getElementById('progressBarsContainer');
+                const userObj = this.users[this.currentUser] || { progress: {} };
+
+                container.innerHTML = TOPICS_DATA.map(t => {
+                    const pct = userObj.progress[t.id] || 0;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold text-slate-700">
+                                <span>${t.icon} ${t.name}</span>
+                                <span>${pct}%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full transition-all duration-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderLeaderboard() {
+                const container = document.getElementById('leaderboardList');
+                const mockList = [
+                    { name: 'Siti Aminah', score: 980 },
+                    { name: 'Ahmad Fikri', score: 940 },
+                    { name: 'Adam Harith', score: 910 },
+                    { name: 'Nur Zara', score: 875 },
+                    { name: 'Muhammad Rayyan', score: 850 }
+                ];
+
+                container.innerHTML = mockList.map((item, index) => `
+                    <div class="flex justify-between items-center bg-white p-4 rounded-2xl border shadow-sm">
+                        <div class="flex items-center space-x-3">
+                            <span class="font-fun font-bold text-lg w-6 text-center ${index === 0 ? 'text-amber-500' : 'text-slate-400'}">#${index + 1}</span>
+                            <span class="font-fun font-bold text-slate-800">${item.name}</span>
+                        </div>
+                        <span class="font-fun font-bold text-indigo-600 text-lg">${item.score} pts</span>
+                    </div>
+                `).join('');
+            }
+
+            renderUserList() {
+                const container = document.getElementById('userListContainer');
+                const userKeys = Object.keys(this.users);
+
+                container.innerHTML = userKeys.map(u => `
+                    <div onclick="app.selectUser('${u}')" class="p-3 bg-white hover:bg-indigo-50 border rounded-xl flex justify-between items-center cursor-pointer">
+                        <span class="font-bold text-slate-800">${u}</span>
+                        <span class="text-xs text-indigo-600 font-semibold">${this.users[u].totalScore || 0} pts</span>
+                    </div>
+                `).join('');
+            }
+
+            selectUser(username) {
+                this.currentUser = username;
+                this.updateHeaderUser();
+                this.renderProgressBars();
+                this.showScreen('home');
+            }
+
+            loginUser() {
+                const val = document.getElementById('authUserNameInput').value.trim();
+                if (val) {
+                    if (!this.users[val]) {
+                        this.users[val] = { totalScore: 0, progress: {}, badges: ['MATH_STAR'] };
+                        schoolStorage.setItem('edukidz_t3_sub5_users', JSON.stringify(this.users));
+                    }
+                    this.selectUser(val);
+                }
+            }
+
+            switchUserList() {
+                document.getElementById('userListContainer').classList.toggle('hidden');
+            }
+
+            saveSettings() {
+                this.settings.sound = document.getElementById('settingSound').checked;
+                this.settings.confetti = document.getElementById('settingConfetti').checked;
+                this.showScreen('home');
+            }
+        }
+
+        // Initialize application when DOM is ready
+        let app;
+        window.onload = function() {
+            app = new MathKidsApp();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+EDU KIDZ SMART LEARNING LAB 2027 — EDISI SEKOLAH
+================================================
+Kandungan:
+• Math Heroes BM V1.0 (49 halaman topik Tahun 1–6 dan 3 halaman prasekolah).
+• Math Heroes DLP V1.0 (49 halaman topik Year 1–6 dan 3 halaman prasekolah).
+• English Mastery Adventure (30 misi, fail audio dan grafik asal).
+• Tiada Math Heroes V2.0 atau fail kunci/pembungkusan English Mastery.
+
+Penerbitan GitHub Pages:
+1. Ekstrak fail ZIP. Muat naik kandungan di dalamnya, bukan satu fail ZIP, ke repositori baharu.
+2. Pastikan index.html, belajar.html, .nojekyll dan semua folder modul berada di akar.
+3. Aktifkan GitHub Pages bagi repositori itu. Semak URL yang GitHub berikan.
+4. Uji ketiga-tiga modul, sambungan internet, pembesar suara/fon kepala dan skrin penuh pada komputer makmal.
+
+Akses: Edisi ini disumbangkan secara percuma untuk kegunaan makmal komputer sekolah sahaja, tanpa login, pendaftaran atau kod akses. Portal ini ialah fail statik; jika diterbitkan secara awam, sesiapa yang mempunyai URL boleh mengaksesnya.
+Jangan letakkan kod akses pembeli atau rahsia jualan dalam repositori awam.
+
+Modul asal Matematik menggunakan CDN untuk sebahagian gaya dan fon. Sambungan internet disyorkan.
+English Mastery menyimpan kemajuan pada pelayar setempat; gunakan profil yang betul di komputer berkongsi.
+
+Rekod Matematik BM dan DLP dipisahkan melalui ruang nama penyimpanan setempat
+supaya gabungan pada satu domain tidak mencampurkan rekod antara dua edisi.
+
+Mod Murid: pilih salah satu dunia pembelajaran.
+Mod Guru: pilih program, tahun dan topik, kemudian buka aktiviti.
+Nama/lencana sekolah boleh disimpan pada pelayar melalui Mod Guru. Ia setempat pada komputer berkenaan; tidak disegerakkan.
+Halaman utama mengandungi grafik dan CSS terbina dalam, tetapi semua folder modul tetap diperlukan untuk bermain.
+
+Reka bentuk Smart Learning Lab: navigasi sisi, Mod Guru, panduan dan pautan pelajaran. Halaman utama menggunakan fail gambar daripada folder portal-assets/; folder itu mesti berada di akar bersama index.html.

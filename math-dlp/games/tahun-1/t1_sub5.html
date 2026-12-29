@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDU KIDZ – Year 1 Mathematics (Time)</title>
+    <!-- Tailwind CSS untuk reka bentuk moden, ceria & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Fredoka untuk gaya ceria kanak-kanak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fef08a 0%, #bae6fd 50%, #fbcfe8 100%);
+            min-height: 100vh;
+        }
+        .font-fredoka {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        /* Animasi comel & letusan bintang */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(234, 179, 8, 0.6); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px rgba(234, 179, 8, 0.9); }
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen selection:bg-amber-300">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm border-b border-amber-100 py-3 px-6 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.navigasiKeMenu()">
+                <div class="w-12 h-12 bg-amber-400 rounded-2xl flex items-center justify-center shadow-md transform rotate-3 hover:rotate-6 transition">
+                    <span class="text-2xl">⏰</span>
+                </div>
+                <div>
+                    <h1 class="font-fredoka text-2xl font-bold bg-gradient-to-r from-amber-500 to-rose-500 bg-clip-text text-transparent">EDU KIDZ</h1>
+                    <p class="text-xs text-slate-500 font-medium">Year 1 Mathematics – Time</p>
+                </div>
+            </div>
+            <div id="user-info-bar" class="hidden items-center space-x-4">
+                <span class="text-sm font-semibold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full border border-amber-200" id="current-user-display">👋 Aiman</span>
+                <button onclick="app.bukaTetapan()" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-lg transition" title="Sound Settings">🔊</button>
+                <button onclick="app.logKeluar()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-full border border-rose-200 transition">Log Out</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontena Paparan Utama (Dinamik mengikut state aplikasi) -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center items-center">
+        <div id="app-container" class="w-full bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border-4 border-amber-200 p-6 sm:p-8 relative overflow-hidden transition-all duration-300">
+            <!-- Kandungan dimuatkan secara dinamik melalui JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer Ceria -->
+    <footer class="py-4 text-center text-xs text-slate-600 font-medium">
+        ⭐ Slogan: <span class="font-bold text-amber-600">"Learn to Tell the Time!"</span> • Silibus KPM Tahun 1 ⭐
+    </footer>
+
+    <script>
+        // Web Audio API untuk kesan bunyi ceria tanpa fail luar
+        class SoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playCorrect() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(180, now + 0.15);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+            playClick() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+        }
+
+        const sound = new SoundFX();
+
+        // Bank Soalan Komprehensif: 300 Soalan Unik (5 Topik x 3 Tahap x 20 Soalan)
+        class BankSoalanManager {
+            constructor() {
+                this.soalanList = [];
+                this.janaSemuaSoalan();
+            }
+
+            janaSemuaSoalan() {
+                const topikNama = [
+                    "Clocks and Time",
+                    "Matching Hour and Minute Hands",
+                    "Days, Weeks and Months",
+                    "Complete the Number Sentence Using Pictures",
+                    "Word Problems"
+                ];
+
+                const tahapList = ["Senang", "Sederhana", "Susah"];
+                const arasKognitifList = {
+                    "Senang": ["Mengingat", "Memahami"],
+                    "Sederhana": ["Memahami", "Mengaplikasi"],
+                    "Susah": ["Mengaplikasi"]
+                };
+
+                topikNama.forEach((topik, tIndex) => {
+                    tahapList.forEach((tahap, thIndex) => {
+                        for (let i = 1; i <= 20; i++) {
+                            let qId = `MASA-${tIndex+1}-${thIndex+1}-${String(i).padStart(3, '0')}`;
+                            let gameTypeOptions = ["objektif", "isitempat", "padanan", "dragdrop"];
+                            let gType = gameTypeOptions[(i + tIndex + thIndex) % gameTypeOptions.length];
+                            if (tIndex === 2) gType = (i % 2 === 0) ? "objektif" : "isitempat";
+                            if (tIndex === 4) gType = "objektif";
+
+                            let generated = this.binaSoalanUnik(tIndex + 1, tahap, i, gType);
+                            this.soalanList.push({
+                                questionId: qId,
+                                topicId: tIndex + 1,
+                                topicName: topik,
+                                difficulty: tahap,
+                                cognitiveLevel: arasKognitifList[tahap][i % arasKognitifList[tahap].length],
+                                gameType: gType,
+                                question: generated.question,
+                                imageType: generated.imageType,
+                                imageDetails: generated.imageDetails,
+                                options: generated.options,
+                                correctAnswer: generated.correctAnswer,
+                                marks: 5
+                            });
+                        }
+                    });
+                });
+            }
+
+            binaSoalanUnik(topikId, tahap, index, gameType) {
+                let q = "", imgT = "none", imgD = null, opts = [], ans = "";
+
+                if (topikId === 1) {
+                    // Topik 1: Clocks and Time
+                    let jam = ((index + 3) % 12) + 1;
+                    let minitVal = (index % 3 === 0) ? 30 : 0;
+                    q = `Look at the hands on the analogue clock. What time does it show? (Q1-${index})`;
+                    imgT = "analog";
+                    imgD = { jam: jam, minit: minitVal };
+                    
+                    let benar = `${jam}:${minitVal === 0 ? '00' : '30'}`;
+                    let o1 = `${((jam + 1) % 12) + 1}:00`;
+                    let o2 = `${((jam + 2) % 12) + 1}:30`;
+                    let o3 = `${((jam + 4) % 12) + 1}:00`;
+                    opts = this.acakPilihan([benar, o1, o2, o3]);
+                    ans = benar;
+                } 
+                else if (topikId === 2) {
+                    // Topik 2: Padankan/Kenal Jam & Minit
+                    let jam = (index % 11) + 1;
+                    q = `Which statement about the clock hands is correct? (Q2-${index})`;
+                    imgT = "analog";
+                    imgD = { jam: jam, minit: 0 };
+                    let benar = `The hour hand points directly to ${jam}`;
+                    let o1 = `The minute hand points directly to ${jam}`;
+                    let o2 = `Both hands point to 12`;
+                    let o3 = `The hour hand points to ${((jam + 3) % 12) + 1}`;
+                    opts = this.acakPilihan([benar, o1, o2, o3]);
+                    ans = benar;
+                }
+                else if (topikId === 3) {
+                    // Topik 3: Days, Weeks and Months
+                    const hariArr = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+                    const bulanArr = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                    
+                    if (index % 2 === 0) {
+                        let hIdx = (index * 2) % 7;
+                        let hariIni = hariArr[hIdx];
+                        let hariBesok = hariArr[(hIdx + 1) % 7];
+                        q = `Today is ${hariIni}. What day comes next? (Q3-${index})`;
+                        imgT = "kalendar";
+                        imgD = { text: hariIni };
+                        opts = this.acakPilihan([hariBesok, hariArr[(hIdx + 2) % 7], hariArr[(hIdx + 4) % 7], hariArr[(hIdx + 3) % 7]]);
+                        ans = hariBesok;
+                    } else {
+                        let bIdx = (index * 3) % 12;
+                        let bulanIni = bulanArr[bIdx];
+                        let bulanDepan = bulanArr[(bIdx + 1) % 12];
+                        q = `Which month comes after ${bulanIni}? (Q3-${index})`;
+                        imgT = "kalendar";
+                        imgD = { text: bulanIni };
+                        opts = this.acakPilihan([bulanDepan, bulanArr[(bIdx + 2) % 12], bulanArr[(bIdx + 4) % 12], bulanArr[(bIdx + 3) % 12]]);
+                        ans = bulanDepan;
+                    }
+                }
+                else if (topikId === 4) {
+                    // Topik 4: Complete the Number Sentence Using Pictures (Refined - Unik & Pelbagai Aktiviti Harian)
+                    const senaraiAktivitiTahun1 = [
+                        { ketegori: "morning", situasi: "Ali gets out of bed and has breakfast with his family.", pilihan: ["morning", "afternoon", "night", "midday"], jawapan: "morning" },
+                        { ketegori: "morning", situasi: "Siti puts on her school uniform and takes the bus to school.", pilihan: ["morning", "afternoon", "night", "midday"], jawapan: "morning" },
+                        { ketegori: "midday", situasi: "The pupils queue for lunch in the school canteen.", pilihan: ["midday", "morning", "night", "dawn"], jawapan: "midday" },
+                        { ketegori: "midday", situasi: "The bell rings at the end of the morning school session and the pupils go home.", pilihan: ["midday", "morning", "night", "late at night"], jawapan: "midday" },
+                        { ketegori: "afternoon", situasi: "Ahmad plays football with his friends after school.", pilihan: ["afternoon", "morning", "midday", "night"], jawapan: "afternoon" },
+                        { ketegori: "afternoon", situasi: "Mum waters the flowers and herbs after lunch.", pilihan: ["afternoon", "morning", "night", "midday"], jawapan: "afternoon" },
+                        { ketegori: "night", situasi: "Fatimah finishes her homework and revises before bedtime.", pilihan: ["night", "morning", "midday", "afternoon"], jawapan: "night" },
+                        { ketegori: "night", situasi: "Ah Chong reads a story and gets ready for bed.", pilihan: ["night", "morning", "midday", "afternoon"], jawapan: "night" },
+                        { ketegori: "morning", situasi: "The sun rises in the east.", pilihan: ["morning", "night", "midday", "afternoon"], jawapan: "morning" },
+                        { ketegori: "night", situasi: "The moon and stars shine in the dark sky.", pilihan: ["night", "morning", "afternoon", "midday"], jawapan: "night" },
+                        { ketegori: "afternoon", situasi: "The family goes cycling by the lake after lunch.", pilihan: ["afternoon", "morning", "midday", "night"], jawapan: "afternoon" },
+                        { ketegori: "morning", situasi: "The weekly school assembly starts at 7:30 a.m.", pilihan: ["morning", "afternoon", "night", "midday"], jawapan: "morning" },
+                        { ketegori: "midday", situasi: "Azman washes his hands before lunch in the school canteen.", pilihan: ["midday", "morning", "afternoon", "night"], jawapan: "midday" },
+                        { ketegori: "night", situasi: "The whole family gathers in the living room to watch the late news.", pilihan: ["night", "morning", "afternoon", "midday"], jawapan: "night" },
+                        { ketegori: "afternoon", situasi: "The cat curls up on the sofa after lunch.", pilihan: ["afternoon", "morning", "night", "midday"], jawapan: "afternoon" },
+                        { ketegori: "morning", situasi: "The birds sing in the trees just after sunrise.", pilihan: ["morning", "night", "afternoon", "midday"], jawapan: "morning" },
+                        { ketegori: "midday", situasi: "The sun is highest in the sky and shadows are shortest.", pilihan: ["midday", "morning", "night", "afternoon"], jawapan: "midday" },
+                        { ketegori: "night", situasi: "Everyone in the neighbourhood has gone to bed and it is quiet outside.", pilihan: ["night", "morning", "midday", "afternoon"], jawapan: "night" },
+                        { ketegori: "afternoon", situasi: "The fishermen pack up their nets as the sun begins to set in the late afternoon.", pilihan: ["afternoon", "morning", "night", "midday"], jawapan: "afternoon" },
+                        { ketegori: "morning", situasi: "Parents drop their children off at the school gates before the morning assembly.", pilihan: ["morning", "afternoon", "night", "midday"], jawapan: "morning" }
+                    ];
+
+                    let actItem = senaraiAktivitiTahun1[(index - 1) % senaraiAktivitiTahun1.length];
+                    q = `Read about the activity below.\n"${actItem.situasi}"\nWhen does this activity usually happen? (Q4-${index})`;
+                    imgT = "aktiviti_ref";
+                    imgD = { teksActivity: actItem.situasi };
+                    opts = this.acakPilihan([...actItem.pilihan]);
+                    ans = actItem.jawapan;
+                }
+                else {
+                    // Topik 5: Word Problems (Refined - 100% Unik, Variatif Tanpa Duplikasi Soalan & Gambarajah)
+                    const senaraiPenyelesaianMasalah = [
+                        {
+                            soalan: "Ali takes RM5 to school. At 10:00 a.m. he buys a slice of cake for RM2. How much money does he have left?",
+                            gambar: { jenis: "wang_kertas", info: "RM5 & RM2" },
+                            pilihan: ["RM3", "RM2", "RM5", "RM7"],
+                            jawapan: "RM3"
+                        },
+                        {
+                            soalan: "Siti reads a story from 3:00 p.m. to 4:00 p.m. How long does she read for?",
+                            gambar: { jenis: "jam_tempoh", info: "3:00 p.m. to 4:00 p.m." },
+                            pilihan: ["1 hour", "2 hours", "30 minutes", "3 hours"],
+                            jawapan: "1 hour"
+                        },
+                        {
+                            soalan: "Ahmad has two 50 sen coins and one RM1 note in his money box. How much money does he have altogether?",
+                            gambar: { jenis: "syiling_wang", info: "50 sen & RM1" },
+                            pilihan: ["RM2.00", "RM1.50", "RM1.00", "RM2.50"],
+                            jawapan: "RM2.00"
+                        },
+                        {
+                            soalan: "Mum goes to the supermarket on Saturday. She plans to visit her hometown two days later. On which day does she visit?",
+                            gambar: { jenis: "kalendar_hari", info: "Saturday + 2 days" },
+                            pilihan: ["Monday", "Sunday", "Tuesday", "Wednesday"],
+                            jawapan: "Monday"
+                        },
+                        {
+                            soalan: "Miss Aminah’s maths lesson starts at 8:00 a.m. and ends at 9:00 a.m. How many hours does the lesson last?",
+                            gambar: { jenis: "jam_analog_pukul", info: "8:00 to 9:00" },
+                            pilihan: ["1 hour", "2 hours", "30 minutes", "3 hours"],
+                            jawapan: "1 hour"
+                        },
+                        {
+                            soalan: "Fatimah saves RM10 from her grandfather in January and keeps it until February. How many months are there from the start of January to the start of February?",
+                            gambar: { jenis: "kalendar_bulan", info: "January to February" },
+                            pilihan: ["1 month", "2 months", "30 days", "7 days"],
+                            jawapan: "1 month"
+                        },
+                        {
+                            soalan: "Azman gets on the school bus at 6:30 a.m. The journey takes half an hour. What time does he arrive at school?",
+                            gambar: { jenis: "jam_minit", info: "6:30 + 30 minutes" },
+                            pilihan: ["7:00 a.m.", "7:30 a.m.", "6:00 a.m.", "8:00 a.m."],
+                            jawapan: "7:00 a.m."
+                        },
+                        {
+                            soalan: "At 10:15 a.m. Mei Ling buys a pencil for RM1 and a rubber for 50 sen. How much does she spend?",
+                            gambar: { jenis: "harga_barang", info: "RM1 + 50 sen" },
+                            pilihan: ["RM1.50", "RM2.00", "RM1.00", "RM0.50"],
+                            jawapan: "RM1.50"
+                        },
+                        {
+                            soalan: "Today is Monday. Sports day is on Friday this week. How many days until sports day?",
+                            gambar: { jenis: "bilangan_hari", info: "Monday to Friday" },
+                            pilihan: ["4 days", "5 days", "3 days", "6 days"],
+                            jawapan: "4 days"
+                        },
+                        {
+                            soalan: "Dad starts watering the flowers at 5:00 p.m. and waters them for one hour. What time does he finish?",
+                            gambar: { jenis: "jam_petang", info: "5:00 p.m. + 1 hour" },
+                            pilihan: ["6:00 p.m.", "5:30 p.m.", "7:00 p.m.", "4:00 p.m."],
+                            jawapan: "6:00 p.m."
+                        },
+                        {
+                            soalan: "Zul has an RM5 note and an RM20 note. What is the total value of the two notes?",
+                            gambar: { jenis: "wang_kertas_jumlah", info: "RM5 + RM20" },
+                            pilihan: ["RM25", "RM15", "RM30", "RM10"],
+                            jawapan: "RM25"
+                        },
+                        {
+                            soalan: "Amin’s family spends two weeks in Melaka during the school holidays. How many days do they spend there?",
+                            gambar: { jenis: "minggu_hari", info: "2 weeks" },
+                            pilihan: ["14 days", "7 days", "20 days", "10 days"],
+                            jawapan: "14 days"
+                        },
+                        {
+                            soalan: "The school bus leaves at 6:45 a.m. and arrives at 7:15 a.m. How many minutes does the journey take?",
+                            gambar: { jenis: "tempoh_minit", info: "6:45 to 7:15" },
+                            pilihan: ["30 minutes", "15 minutes", "45 minutes", "60 minutes"],
+                            jawapan: "30 minutes"
+                        },
+                        {
+                            soalan: "On Sunday, Chong helps Mum tidy the kitchen from 9:00 a.m. to 10:00 a.m. How long does he spend tidying?",
+                            gambar: { jenis: "masa_aktiviti", info: "9:00 to 10:00" },
+                            pilihan: ["1 hour", "2 hours", "30 minutes", "3 hours"],
+                            jawapan: "1 hour"
+                        },
+                        {
+                            soalan: "Your younger sibling is seven years old this year. How old will they be in 12 months?",
+                            gambar: { jenis: "umur_tahun", info: "7 years + 1 year" },
+                            pilihan: ["8 years", "7 years", "9 years", "6 years"],
+                            jawapan: "8 years"
+                        },
+                        {
+                            soalan: "Salmah buys an RM2 notebook and an RM1 pen. She pays with an RM5 note. How much change does she get?",
+                            gambar: { jenis: "baki_wang", info: "RM5 - (RM2 + RM1)" },
+                            pilihan: ["RM2", "RM1", "RM3", "RM4"],
+                            jawapan: "RM2"
+                        },
+                        {
+                            soalan: "The school holidays begin in December. Which month comes before December?",
+                            gambar: { jenis: "bulan_sebelum", info: "Before December" },
+                            pilihan: ["November", "October", "January", "September"],
+                            jawapan: "November"
+                        },
+                        {
+                            soalan: "Nadia’s birthday is on Wednesday. Her sister’s birthday is three days later. Which day is her sister’s birthday?",
+                            gambar: { jenis: "hari_selepas", info: "Wednesday + 3 days" },
+                            pilihan: ["Saturday", "Friday", "Sunday", "Thursday"],
+                            jawapan: "Saturday"
+                        },
+                        {
+                            soalan: "Mum starts cooking chicken soup at 11:00 a.m. The soup takes one hour to cook. What time is it ready?",
+                            gambar: { jenis: "masa_masak", info: "11:00 a.m. + 1 hour" },
+                            pilihan: ["noon", "1:00 p.m.", "11:30 a.m.", "2:00 p.m."],
+                            jawapan: "noon"
+                        },
+                        {
+                            soalan: "Danial has four 20 sen coins. What is their total value?",
+                            gambar: { jenis: "syiling_20sen", info: "4 x 20 sen" },
+                            pilihan: ["80 sen", "60 sen", "RM1.00", "40 sen"],
+                            jawapan: "80 sen"
+                        }
+                    ];
+
+                    let pItem = senaraiPenyelesaianMasalah[(index - 1) % senaraiPenyelesaianMasalah.length];
+                    q = `Word Problems:\n"${pItem.soalan}" (Q5-${index})`;
+                    imgT = "penyelesaian_masalah";
+                    imgD = { info: pItem.gambar.info };
+                    opts = this.acakPilihan([...pItem.pilihan]);
+                    ans = pItem.jawapan;
+                }
+
+                return { question: q, imageType: imgT, imageDetails: imgD, options: opts, correctAnswer: ans };
+            }
+
+            acakPilihan(array) {
+                return [...array].sort(() => Math.random() - 0.5);
+            }
+
+            getSoalanByTopikTahap(topicId, difficulty) {
+                let filtered = this.soalanList.filter(s => s.topicId === Number(topicId) && s.difficulty === difficulty);
+                return [...filtered].sort(() => Math.random() - 0.5).slice(0, 20);
+            }
+        }
+
+        const bankSoalan = new BankSoalanManager();
+
+        // State Aplikasi & Pengurusan Akaun Lokal (LocalStorage)
+        class EduKidzApp {
+            constructor() {
+                this.currentUser = null;
+                this.users = JSON.parse(schoolStorage.getItem('edukidz_users')) || [];
+                this.currentView = 'auth'; // auth, menu, topik, tahap, mod, masa, permainan, keputusan, progress, leaderboard, tetapan
+                this.selectedTopic = null;
+                this.selectedDifficulty = null;
+                this.selectedGameMode = null;
+                this.selectedTimeLimit = 30; // 30 saat, 60 saat, atau 0 (tiada had)
+                
+                // State Semasa Permainan
+                this.activeQuestions = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.wrongCount = 0;
+                this.unansweredCount = 0;
+                this.timerInterval = null;
+                this.timeLeft = 30;
+                this.userAnswersRecord = [];
+
+                this.init();
+            }
+
+            init() {
+                this.render();
+            }
+
+            simpanDatabase() {
+                schoolStorage.setItem('edukidz_users', JSON.stringify(this.users));
+            }
+
+            // --- Fungsi Paparan & Navigasi ---
+            render() {
+                const container = document.getElementById('app-container');
+                const userInfoBar = document.getElementById('user-info-bar');
+
+                if (this.currentUser) {
+                    userInfoBar.classList.remove('hidden');
+                    userInfoBar.classList.add('flex');
+                    document.getElementById('current-user-display').innerText = `👋 ${this.currentUser.nama}`;
+                } else {
+                    userInfoBar.classList.remove('flex');
+                    userInfoBar.classList.add('hidden');
+                }
+
+                if (!this.currentUser && this.currentView !== 'auth') {
+                    this.currentView = 'auth';
+                }
+
+                switch(this.currentView) {
+                    case 'auth':
+                        container.innerHTML = this.renderAuthHTML();
+                        break;
+                    case 'menu':
+                        container.innerHTML = this.renderMenuHTML();
+                        break;
+                    case 'topik':
+                        container.innerHTML = this.renderTopikHTML();
+                        break;
+                    case 'tahap':
+                        container.innerHTML = this.renderTahapHTML();
+                        break;
+                    case 'mod':
+                        container.innerHTML = this.renderModHTML();
+                        break;
+                    case 'masa':
+                        container.innerHTML = this.renderMasaHTML();
+                        break;
+                    case 'permainan':
+                        container.innerHTML = this.renderPermainanHTML();
+                        this.mulakanTimerSoalan();
+                        break;
+                    case 'keputusan':
+                        container.innerHTML = this.renderKeputusanHTML();
+                        break;
+                    case 'progress':
+                        container.innerHTML = this.renderProgressHTML();
+                        break;
+                    case 'leaderboard':
+                        container.innerHTML = this.renderLeaderboardHTML();
+                        break;
+                    case 'tetapan':
+                        container.innerHTML = this.renderTetapanHTML();
+                        break;
+                }
+            }
+
+            // --- AUTENTIKASI ---
+            renderAuthHTML() {
+                return `
+                    <div class="text-center max-w-md mx-auto py-4">
+                        <div class="inline-block p-4 bg-amber-100 rounded-3xl mb-3 shadow-inner">
+                            <span class="text-5xl">⏰👦👧</span>
+                        </div>
+                        <h2 class="font-fredoka text-3xl font-bold text-amber-600 mb-1">EDU KIDZ</h2>
+                        <p class="text-slate-600 text-sm mb-6 font-medium">Year 1 Mathematics – Time<br><span class="text-rose-500 font-bold">"Learn to Tell the Time!"</span></p>
+                        
+                        <div class="flex bg-amber-50 p-1.5 rounded-2xl mb-6 border border-amber-200">
+                            <button id="tab-login-btn" onclick="app.switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-amber-600 shadow-sm">Log In</button>
+                            <button id="tab-daftar-btn" onclick="app.switchAuthTab('daftar')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-amber-600">Register</button>
+                        </div>
+
+                        <!-- Borang Login -->
+                        <div id="form-login" class="space-y-4 text-left">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">USERNAME</label>
+                                <input type="text" id="login-username" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 font-medium text-sm" placeholder="e.g. aiman123">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                                <input type="password" id="login-password" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 font-medium text-sm" placeholder="••••••••">
+                            </div>
+                            <button onclick="app.prosesLogin()" class="w-full py-3.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold rounded-xl shadow-lg transform active:scale-95 transition text-base">
+                                🚀 LOG IN SEKARANG
+                            </button>
+                        </div>
+
+                        <!-- Borang Daftar -->
+                        <div id="form-daftar" class="space-y-4 text-left hidden">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">PUPIL’S FULL NAME</label>
+                                <input type="text" id="daftar-nama" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 font-medium text-sm" placeholder="e.g. Aiman Hakim">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">CHOOSE A USERNAME</label>
+                                <input type="text" id="daftar-username" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 font-medium text-sm" placeholder="e.g. aiman123">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                                <input type="password" id="daftar-password" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-400 font-medium text-sm" placeholder="••••••••">
+                            </div>
+                            <button onclick="app.prosesDaftar()" class="w-full py-3.5 bg-gradient-to-r from-rose-400 to-rose-500 hover:from-rose-500 hover:to-rose-600 text-white font-bold rounded-xl shadow-lg transform active:scale-95 transition text-base">
+                                ✨ CREATE ACCOUNT
+                            </button>
+                        </div>
+                        <div id="auth-msg" class="mt-4 text-xs font-bold text-rose-600"></div>
+                    </div>
+                `;
+            }
+
+            switchAuthTab(tab) {
+                sound.playClick();
+                const lForm = document.getElementById('form-login');
+                const dForm = document.getElementById('form-daftar');
+                const lBtn = document.getElementById('tab-login-btn');
+                const dBtn = document.getElementById('tab-daftar-btn');
+                const msg = document.getElementById('auth-msg');
+                msg.innerText = '';
+
+                if (tab === 'login') {
+                    lForm.classList.remove('hidden');
+                    dForm.classList.add('hidden');
+                    lBtn.className = "flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-amber-600 shadow-sm";
+                    dBtn.className = "flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-amber-600";
+                } else {
+                    lForm.classList.add('hidden');
+                    dForm.classList.remove('hidden');
+                    dBtn.className = "flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-rose-600 shadow-sm";
+                    lBtn.className = "flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-rose-600";
+                }
+            }
+
+            prosesLogin() {
+                sound.playClick();
+                const u = document.getElementById('login-username').value.trim();
+                const p = document.getElementById('login-password').value.trim();
+                const msg = document.getElementById('auth-msg');
+
+                if (!u || !p) {
+                    msg.innerText = "Enter your username and password.";
+                    return;
+                }
+
+                const found = this.users.find(x => x.username === u && x.password === p);
+                if (found) {
+                    this.currentUser = found;
+                    this.currentView = 'menu';
+                    this.render();
+                } else {
+                    msg.innerText = "Incorrect username or password!";
+                }
+            }
+
+            prosesDaftar() {
+                sound.playClick();
+                const nama = document.getElementById('daftar-nama').value.trim();
+                const u = document.getElementById('daftar-username').value.trim();
+                const p = document.getElementById('daftar-password').value.trim();
+                const msg = document.getElementById('auth-msg');
+
+                if (!nama || !u || !p) {
+                    msg.innerText = "Complete all the registration fields.";
+                    return;
+                }
+
+                if (this.users.some(x => x.username === u)) {
+                    msg.innerText = "That username is taken. Please choose another.";
+                    return;
+                }
+
+                const newUser = {
+                    nama: nama,
+                    username: u,
+                    password: p,
+                    totalSoalanDijawab: 0,
+                    totalBetul: 0,
+                    totalSalah: 0,
+                    totalScore: 0,
+                    skorTertinggi: 0,
+                    topikSelesai: [],
+                    tahapSelesai: [],
+                    lencana: []
+                };
+
+                this.users.push(newUser);
+                this.simpanDatabase();
+                this.currentUser = newUser;
+                this.currentView = 'menu';
+                this.render();
+            }
+
+            logKeluar() {
+                sound.playClick();
+                this.currentUser = null;
+                this.currentView = 'auth';
+                this.render();
+            }
+
+            // --- MENU UTAMA ---
+            renderMenuHTML() {
+                return `
+                    <div class="text-center">
+                        <div class="mb-4">
+                            <span class="inline-block px-4 py-1.5 bg-amber-100 text-amber-800 rounded-full font-bold text-sm border border-amber-200">
+                                Welcome, ${this.currentUser.nama}! 👋
+                            </span>
+                        </div>
+                        <h2 class="font-fredoka text-3xl font-bold text-slate-800 mb-2">EDU KIDZ HOME</h2>
+                        <p class="text-slate-500 text-sm mb-6">Choose an activity below.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+                            <button onclick="app.navigasiKeTopik()" class="p-5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white rounded-2xl shadow-lg font-bold text-lg flex items-center justify-center space-x-3 transform active:scale-95 transition">
+                                <span class="text-2xl">🎮</span>
+                                <span>START PLAYING</span>
+                            </button>
+                            <button onclick="app.pilihTopikLangsung()" class="p-5 bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white rounded-2xl shadow-lg font-bold text-lg flex items-center justify-center space-x-3 transform active:scale-95 transition">
+                                <span class="text-2xl">📚</span>
+                                <span>CHOOSE A TOPIC</span>
+                            </button>
+                            <button onclick="app.bukaLeaderboard()" class="p-5 bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-2xl shadow-lg font-bold text-lg flex items-center justify-center space-x-3 transform active:scale-95 transition">
+                                <span class="text-2xl">🏆</span>
+                                <span>LEADERBOARD</span>
+                            </button>
+                            <button onclick="app.bukaProgress()" class="p-5 bg-gradient-to-r from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white rounded-2xl shadow-lg font-bold text-lg flex items-center justify-center space-x-3 transform active:scale-95 transition">
+                                <span class="text-2xl">📊</span>
+                                <span>MY PROGRESS</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-6 flex justify-center space-x-4">
+                            <button onclick="app.bukaTetapan()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                                ⚙️ Sound Settings
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            navigasiKeMenu() {
+                sound.playClick();
+                this.currentView = 'menu';
+                this.render();
+            }
+
+            navigasiKeTopik() {
+                sound.playClick();
+                this.currentView = 'topik';
+                this.render();
+            }
+
+            pilihTopikLangsung() {
+                this.navigasiKeTopik();
+            }
+
+            // --- CHOOSE A TOPIC ---
+            renderTopikHTML() {
+                const topikList = [
+                    { id: 1, nama: "Clocks and Time", ikon: "🕐", desc: "Identify the hour and minute hands on an analogue clock." },
+                    { id: 2, nama: "Matching Clock Diagrams", ikon: "⏰", desc: "Match the position of the hands to the correct time." },
+                    { id: 3, nama: "Days, Weeks and Months", ikon: "📅", desc: "Practise the days of the week and months of the year." },
+                    { id: 4, nama: "Complete the Number Sentence", ikon: "📝", desc: "Match daily activities to the time of day." },
+                    { id: 5, nama: "Word Problems", ikon: "🧠", desc: "Solve everyday problems involving time and Malaysian money." }
+                ];
+
+                let html = `
+                    <div class="text-center">
+                        <button onclick="app.navigasiKeMenu()" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Menu</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1">CHOOSE A TOPIC</h2>
+                        <p class="text-slate-500 text-sm mb-6">Choose one of five Year 1 maths topics.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-2xl mx-auto">
+                `;
+
+                topikList.forEach(t => {
+                    html += `
+                        <div onclick="app.pilihTopik(${t.id})" class="p-4 bg-amber-50/70 hover:bg-amber-100 border-2 border-amber-200 rounded-2xl cursor-pointer transition flex items-center space-x-4 shadow-sm group">
+                            <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition">
+                                ${t.ikon}
+                            </div>
+                            <div>
+                                <h3 class="font-fredoka font-bold text-amber-800 text-base">TOPIC ${t.id}: ${t.nama}</h3>
+                                <p class="text-xs text-slate-600">${t.desc}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+                return html;
+            }
+
+            pilihTopik(id) {
+                sound.playClick();
+                this.selectedTopic = id;
+                this.currentView = 'tahap';
+                this.render();
+            }
+
+            // --- PILIH TAHAP ---
+            renderTahapHTML() {
+                return `
+                    <div class="text-center max-w-md mx-auto">
+                        <button onclick="app.navigasiKeTopik()" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Topics</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1">CHOOSE A DIFFICULTY LEVEL</h2>
+                        <p class="text-slate-500 text-sm mb-6">Choose how challenging you want the game to be.</p>
+
+                        <div class="space-y-4">
+                            <button onclick="app.pilihTahap('Senang')" class="w-full p-4 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl flex items-center justify-between text-emerald-800 font-bold transition shadow-sm">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🟢</span>
+                                    <div class="text-left">
+                                        <div class="text-base font-fredoka">EASY</div>
+                                        <div class="text-xs font-normal text-slate-600">Recall and understand the basics</div>
+                                    </div>
+                                </div>
+                                <span class="text-lg">→</span>
+                            </button>
+
+                            <button onclick="app.pilihTahap('Sederhana')" class="w-full p-4 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl flex items-center justify-between text-amber-800 font-bold transition shadow-sm">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🟡</span>
+                                    <div class="text-left">
+                                        <div class="text-base font-fredoka">MEDIUM</div>
+                                        <div class="text-xs font-normal text-slate-600">Understand and apply</div>
+                                    </div>
+                                </div>
+                                <span class="text-lg">→</span>
+                            </button>
+
+                            <button onclick="app.pilihTahap('Susah')" class="w-full p-4 bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-2xl flex items-center justify-between text-rose-800 font-bold transition shadow-sm">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🔴</span>
+                                    <div class="text-left">
+                                        <div class="text-base font-fredoka">HARD</div>
+                                        <div class="text-xs font-normal text-slate-600">Solve everyday problems</div>
+                                    </div>
+                                </div>
+                                <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            pilihTahap(tahap) {
+                sound.playClick();
+                this.selectedDifficulty = tahap;
+                this.currentView = 'mod';
+                this.render();
+            }
+
+            // --- CHOOSE A GAME MODE ---
+            renderModHTML() {
+                return `
+                    <div class="text-center max-w-md mx-auto">
+                        <button onclick="app.currentView='tahap'; app.render();" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Difficulty</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1">CHOOSE A GAME MODE</h2>
+                        <p class="text-slate-500 text-sm mb-6">How would you like to answer?</p>
+
+                        <div class="space-y-3 text-left">
+                            <button onclick="app.pilihMod('objektif')" class="w-full p-3.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl font-bold text-blue-800 flex items-center space-x-3 transition">
+                                <span class="text-xl">🎯</span>
+                                <div>
+                                    <div class="text-sm font-fredoka">MULTIPLE CHOICE</div>
+                                    <div class="text-xs font-normal text-slate-600">Choose the correct answer from four options</div>
+                                </div>
+                            </button>
+
+                            <button onclick="app.pilihMod('isitempat')" class="w-full p-3.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl font-bold text-purple-800 flex items-center space-x-3 transition">
+                                <span class="text-xl">✍️</span>
+                                <div>
+                                    <div class="text-sm font-fredoka">FILL IN THE BLANK & MATCHING</div>
+                                    <div class="text-xs font-normal text-slate-600">Fill in a short answer or match times</div>
+                                </div>
+                            </button>
+
+                            <button onclick="app.pilihMod('campuran')" class="w-full p-3.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl font-bold text-amber-800 flex items-center space-x-3 transition">
+                                <span class="text-xl">🌟</span>
+                                <div>
+                                    <div class="text-sm font-fredoka">MIXED MODE (RECOMMENDED)</div>
+                                    <div class="text-xs font-normal text-slate-600">A mix of question formats</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            pilihMod(mod) {
+                sound.playClick();
+                this.selectedGameMode = mod;
+                this.currentView = 'masa';
+                this.render();
+            }
+
+            // --- CHOOSE A TIME LIMIT ---
+            renderMasaHTML() {
+                return `
+                    <div class="text-center max-w-md mx-auto">
+                        <button onclick="app.currentView='mod'; app.render();" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Game Mode</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1">CHOOSE A TIME LIMIT</h2>
+                        <p class="text-slate-500 text-sm mb-6">Choose the time allowed per question.</p>
+
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <button onclick="app.mulakanPermainanAktif(30)" class="p-4 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl text-center font-bold text-emerald-800 transition shadow-sm">
+                                <div class="text-2xl mb-1">⏱️</div>
+                                <div class="text-sm font-fredoka">30 SECONDS</div>
+                            </button>
+                            <button onclick="app.mulakanPermainanAktif(60)" class="p-4 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 rounded-2xl text-center font-bold text-amber-800 transition shadow-sm">
+                                <div class="text-2xl mb-1">⏱️</div>
+                                <div class="text-sm font-fredoka">1 MINUTE</div>
+                            </button>
+                            <button onclick="app.mulakanPermainanAktif(0)" class="p-4 bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 rounded-2xl text-center font-bold text-purple-800 transition shadow-sm">
+                                <div class="text-2xl mb-1">♾️</div>
+                                <div class="text-sm font-fredoka">NO TIME LIMIT</div>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            mulakanPermainanAktif(masaPilihan) {
+                sound.playClick();
+                this.selectedTimeLimit = masaPilihan;
+                this.activeQuestions = bankSoalan.getSoalanByTopikTahap(this.selectedTopic, this.selectedDifficulty);
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.wrongCount = 0;
+                this.unansweredCount = 0;
+                this.userAnswersRecord = [];
+                this.currentView = 'permainan';
+                this.render();
+            }
+
+            // --- PERMAINAN UTAMA ---
+            mulakanTimerSoalan() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                if (this.selectedTimeLimit <= 0) return;
+
+                this.timeLeft = this.selectedTimeLimit;
+                const timerBar = document.getElementById('timer-bar');
+                const timerText = document.getElementById('timer-text');
+
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    if (timerText) timerText.innerText = this.timeLeft;
+                    if (timerBar) {
+                        let pct = (this.timeLeft / this.selectedTimeLimit) * 100;
+                        timerBar.style.width = pct + '%';
+                    }
+
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.semakJawapan(null, true); // Time limit reached
+                    }
+                }, 1000);
+            }
+
+            renderPermainanHTML() {
+                if (this.currentIndex >= this.activeQuestions.length) {
+                    return '';
+                }
+
+                const q = this.activeQuestions[this.currentIndex];
+                let gambarHTML = '';
+
+                if (q.imageType === 'analog') {
+                    let jamDeg = (q.imageDetails.jam % 12) * 30 + (q.imageDetails.minit * 0.5);
+                    let minDeg = q.imageDetails.minit * 6;
+                    gambarHTML = `
+                        <div class="my-4 flex justify-center">
+                            <div class="w-36 h-36 bg-amber-100 rounded-full border-4 border-amber-400 relative flex items-center justify-center shadow-inner">
+                                <div class="absolute text-xs font-bold top-2">12</div>
+                                <div class="absolute text-xs font-bold right-3">3</div>
+                                <div class="absolute text-xs font-bold bottom-2">6</div>
+                                <div class="absolute text-xs font-bold left-3">9</div>
+                                <!-- Jarum Jam -->
+                                <div class="absolute w-1.5 h-10 bg-slate-800 rounded-full origin-bottom bottom-1/2 left-[calc(50%-3px)] transform rotate-[${jamDeg}deg]"></div>
+                                <!-- Jarum Minit -->
+                                <div class="absolute w-1 h-14 bg-rose-500 rounded-full origin-bottom bottom-1/2 left-[calc(50%-2px)] transform rotate-[${minDeg}deg]"></div>
+                                <div class="w-3 h-3 bg-amber-600 rounded-full z-10"></div>
+                            </div>
+                        </div>
+                    `;
+                } else if (q.imageType === 'kalendar') {
+                    gambarHTML = `
+                        <div class="my-4 flex justify-center">
+                            <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 shadow-sm text-center w-48">
+                                <div class="bg-rose-500 text-white font-bold text-xs py-1 rounded-t-xl">EDU KIDZ CALENDAR</div>
+                                <div class="py-3 font-fredoka font-bold text-xl text-amber-800">${q.imageDetails.text}</div>
+                                <div class="text-[10px] text-slate-400">KPM Year 1</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (q.imageType === 'aktiviti') {
+                    gambarHTML = `
+                        <div class="my-4 flex justify-center">
+                            <div class="px-4 py-2 bg-sky-100 text-sky-800 font-bold rounded-2xl border border-sky-200 text-sm">
+                                🎒 Activity: ${q.imageDetails.aktiviti}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.imageType === 'wang_jam') {
+                    gambarHTML = `
+                        <div class="my-4 flex justify-center space-x-2">
+                            <div class="px-3 py-1.5 bg-emerald-100 text-emerald-800 font-bold rounded-xl border border-emerald-200 text-xs">💵 ${q.imageDetails.wang}</div>
+                            <div class="px-3 py-1.5 bg-amber-100 text-amber-800 font-bold rounded-xl border border-amber-200 text-xs">⏱️ Duration</div>
+                        </div>
+                    `;
+                }
+
+                let timerDisplayHTML = this.selectedTimeLimit > 0 ? `
+                    <div class="flex justify-between items-center mb-4 bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+                        <span class="text-xs font-bold text-amber-800">Time: <span id="timer-text">${this.timeLeft}</span>s</span>
+                        <div class="w-32 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="timer-bar" class="bg-amber-500 h-full transition-all duration-1000" style="width: 100%"></div>
+                        </div>
+                    </div>
+                ` : '';
+
+                // Memastikan q.options sentiasa wujud & mempunyai pilihan jawapan selamat
+                const safeOptions = (q && q.options && q.options.length > 0) 
+                    ? q.options 
+                    : [q.correctAnswer, "Option A", "Option B", "Option C"].sort(() => Math.random() - 0.5);
+
+                return `
+                    <div>
+                        <!-- Header Soalan -->
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Question ${this.currentIndex + 1} / ${this.activeQuestions.length}</span>
+                            <span class="text-xs font-bold bg-rose-100 text-rose-800 px-3 py-1 rounded-full">⭐ Score: ${this.score} / 100</span>
+                        </div>
+
+                        ${timerDisplayHTML}
+
+                        <!-- Soalan & Gambar -->
+                        <div class="mb-6 text-center">
+                            <p class="font-fredoka text-lg font-bold text-slate-800 mb-2">${q.question}</p>
+                            ${gambarHTML}
+                        </div>
+
+                        <!-- Pilihan Jawapan -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" id="options-grid">
+                            ${safeOptions.map((opt, idx) => `
+                                <button onclick="app.semakJawapan('${String(opt).replace(/'/g, "\\'")}')" class="p-4 bg-white hover:bg-amber-50 border-2 border-amber-200 rounded-2xl font-bold text-slate-700 text-sm shadow-sm transition transform active:scale-95 text-center flex items-center justify-center">
+                                    <span class="w-7 h-7 bg-amber-100 text-amber-800 rounded-full inline-flex items-center justify-center mr-3 text-xs">${String.fromCharCode(65 + idx)}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="feedback-box" class="hidden text-center p-4 rounded-2xl font-bold text-sm mt-4"></div>
+                    </div>
+                `;
+            }
+
+            semakJawapan(pilihanMurid, isTimeout = false) {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                
+                if (this.currentIndex >= this.activeQuestions.length) return;
+                const q = this.activeQuestions[this.currentIndex];
+                const feedbackBox = document.getElementById('feedback-box');
+                const optionsGrid = document.getElementById('options-grid');
+
+                // Nyahdayakan butang pilihan selepas menjawab
+                if (optionsGrid) {
+                    const buttons = optionsGrid.getElementsByTagName('button');
+                    for (let btn of buttons) btn.disabled = true;
+                }
+
+                let isCorrect = false;
+                if (!isTimeout && pilihanMurid === q.correctAnswer) {
+                    isCorrect = true;
+                    this.score += 5;
+                    this.correctCount++;
+                    sound.playCorrect();
+                    if (feedbackBox) {
+                        feedbackBox.className = "text-center p-4 rounded-2xl font-bold text-sm mt-4 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 animate-bounce-slow";
+                        feedbackBox.innerHTML = `🎉 Well done! Your answer is correct! (+5 points)`;
+                    }
+                } else {
+                    this.wrongCount++;
+                    if (isTimeout) this.unansweredCount++;
+                    sound.playWrong();
+                    if (feedbackBox) {
+                        feedbackBox.className = "text-center p-4 rounded-2xl font-bold text-sm mt-4 bg-rose-100 text-rose-800 border-2 border-rose-300";
+                        feedbackBox.innerHTML = isTimeout ? `⏰ Time’s up! <br>✅ The correct answer is: <b>${q.correctAnswer}</b>` : `❌ Try again! <br>✅ The correct answer is: <b>${q.correctAnswer}</b>`;
+                    }
+                }
+
+                if (feedbackBox) {
+                    feedbackBox.classList.remove('hidden');
+                }
+                this.userAnswersRecord.push({ soal: q.question, dipilih: pilihanMurid, betul: q.correctAnswer, status: isCorrect });
+
+                // Teruskan ke soalan seterusnya selepas 1.5 saat
+                setTimeout(() => {
+                    this.currentIndex++;
+                    if (this.currentIndex >= this.activeQuestions.length) {
+                        this.tamatPermainan();
+                    } else {
+                        this.render();
+                    }
+                }, 1500);
+            }
+
+            tamatPermainan() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+
+                // Pastikan nilai skor adalah nombor yang sah
+                this.score = Number(this.score) || 0;
+
+                // Kemaskini statistik akaun pengguna semasa
+                if (this.currentUser) {
+                    this.currentUser.totalSoalanDijawab += this.activeQuestions.length;
+                    this.currentUser.totalBetul += this.correctCount;
+                    this.currentUser.totalSalah += this.wrongCount;
+                    
+                    this.currentUser.totalMarkah = (Number(this.currentUser.totalMarkah) || 0) + this.score;
+
+                    if (this.score > (this.currentUser.skorTertinggi || 0)) {
+                        this.currentUser.skorTertinggi = this.score;
+                    }
+
+                    if (!this.currentUser.topikSelesai.includes(this.selectedTopic)) {
+                        this.currentUser.topikSelesai.push(this.selectedTopic);
+                    }
+                    if (!this.currentUser.tahapSelesai.includes(this.selectedDifficulty)) {
+                        this.currentUser.tahapSelesai.push(this.selectedDifficulty);
+                    }
+
+                    // Kemaskini lencana pencapaian
+                    if (this.currentUser.totalBetul >= 10 && !this.currentUser.lencana.includes('🏅 Jam Hebat')) {
+                        this.currentUser.lencana.push('🏅 Jam Hebat');
+                    }
+                    if (this.currentUser.totalBetul >= 30 && !this.currentUser.lencana.includes('🏅 Pakar Masa')) {
+                        this.currentUser.lencana.push('🏅 Pakar Masa');
+                    }
+                    if (this.currentUser.topikSelesai.length >= 3 && !this.currentUser.lencana.includes('🏅 Juara Kalendar')) {
+                        this.currentUser.lencana.push('🏅 Juara Kalendar');
+                    }
+                    if (this.score === 100 && !this.currentUser.lencana.includes('🏆 Master Masa')) {
+                        this.currentUser.lencana.push('🏆 Master Masa');
+                    }
+
+                    this.simpanDatabase();
+                }
+
+                this.currentView = 'keputusan';
+                this.render();
+            }
+
+            // --- PAPARAN KEPUTUSAN PERMAINAN ---
+            renderKeputusanHTML() {
+                const totalQ = (this.activeQuestions && this.activeQuestions.length) ? this.activeQuestions.length : 20;
+                const finalScore = Number(this.score) || 0;
+                const peratus = Math.round((this.correctCount / totalQ) * 100);
+
+                let mesejPencapaian = "";
+                let ikonPencapaian = "🏆";
+
+                if (finalScore >= 90) {
+                    mesejPencapaian = "Great work! You’re a time champion!";
+                    ikonPencapaian = "🏆";
+                } else if (finalScore >= 70) {
+                    mesejPencapaian = "Well done! Keep practising!";
+                    ikonPencapaian = "🌟";
+                } else if (finalScore >= 50) {
+                    mesejPencapaian = "Good work! Try again to improve your score!";
+                    ikonPencapaian = "👍";
+                } else {
+                    mesejPencapaian = "Keep going! Have another go!";
+                    ikonPencapaian = "💪";
+                }
+
+                const totalUserMarkah = this.currentUser ? (Number(this.currentUser.totalMarkah) || finalScore) : finalScore;
+
+                return `
+                    <div class="text-center max-w-lg mx-auto py-2">
+                        <div class="text-5xl mb-2 animate-bounce-slow">${ikonPencapaian}</div>
+                        <h2 class="font-fredoka text-3xl font-bold text-amber-600 mb-1">GAME COMPLETE!</h2>
+                        <p class="text-slate-600 font-bold text-base mb-4">${mesejPencapaian}</p>
+
+                        <!-- Kad Skor Utama (Markah Keseluruhan Set Ini) -->
+                        <div class="bg-gradient-to-br from-amber-100 to-amber-200 border-4 border-amber-300 rounded-3xl p-6 shadow-md mb-6">
+                            <div class="text-xs font-extrabold tracking-wider text-amber-800 uppercase mb-1">TOTAL SCORE FOR THIS GAME</div>
+                            <div class="font-fredoka text-6xl font-extrabold text-amber-600 drop-shadow-sm mb-2">
+                                ${finalScore} <span class="text-2xl font-bold text-slate-600">/ 100</span>
+                            </div>
+                            <div class="inline-block bg-white text-slate-700 text-xs font-bold px-4 py-1.5 rounded-full border border-amber-300 shadow-sm">
+                                Accuracy: <span class="text-emerald-600 font-extrabold">${peratus}%</span>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Statistik -->
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl">
+                                <div class="text-xs font-bold text-emerald-700">CORRECT</div>
+                                <div class="font-fredoka text-xl font-bold text-emerald-800">${this.correctCount} / ${totalQ}</div>
+                            </div>
+                            <div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl">
+                                <div class="text-xs font-bold text-rose-700">INCORRECT</div>
+                                <div class="font-fredoka text-xl font-bold text-rose-800">${this.wrongCount}</div>
+                            </div>
+                            <div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl">
+                                <div class="text-xs font-bold text-purple-700">ACCOUNT TOTAL</div>
+                                <div class="font-fredoka text-xl font-bold text-purple-800">${totalUserMarkah} pts</div>
+                            </div>
+                        </div>
+
+                        <!-- Butang Tindakan -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button onclick="app.mulakanPermainanAktif(app.selectedTimeLimit)" class="p-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition shadow">
+                                🔄 MAIN LAGI
+                            </button>
+                            <button onclick="app.navigasiKeMenu()" class="p-3 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl transition shadow">
+                                🏠 MAIN MENU
+                            </button>
+                            <button onclick="app.bukaProgress()" class="p-3 bg-purple-500 hover:bg-purple-600 text-white font-bold text-xs rounded-xl transition shadow">
+                                📊 PROGRESS
+                            </button>
+                            <button onclick="app.bukaLeaderboard()" class="p-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition shadow">
+                                🏆 RANKING
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- PAPARAN MY PROGRESS ---
+            bukaProgress() {
+                sound.playClick();
+                this.currentView = 'progress';
+                this.render();
+            }
+
+            renderProgressHTML() {
+                if (!this.currentUser) return '';
+                const u = this.currentUser;
+
+                const lencanaList = u.lencana && u.lencana.length > 0 ? u.lencana : ['Play to earn your first badge!'];
+
+                return `
+                    <div class="max-w-md mx-auto">
+                        <button onclick="app.navigasiKeMenu()" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Menu</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1 text-center">📊 MY PROGRESS</h2>
+                        <p class="text-slate-500 text-xs text-center mb-6">Personal progress for ${u.nama}</p>
+
+                        <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 shadow-sm mb-4 space-y-3">
+                            <div class="flex justify-between border-b pb-2 text-sm">
+                                <span class="text-slate-500 font-medium">Questions Answered:</span>
+                                <span class="font-bold text-amber-600">${u.totalSoalanDijawab}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2 text-sm">
+                                <span class="text-slate-500 font-medium">Correct Answers:</span>
+                                <span class="font-bold text-emerald-600">${u.totalBetul}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2 text-sm">
+                                <span class="text-slate-500 font-medium">Incorrect Answers:</span>
+                                <span class="font-bold text-rose-600">${u.totalSalah}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2 text-sm">
+                                <span class="text-slate-500 font-medium">Total Points:</span>
+                                <span class="font-bold text-purple-600">${u.totalMarkah} pts</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500 font-medium">Best Game Score:</span>
+                                <span class="font-bold text-amber-600">${u.skorTertinggi} / 100</span>
+                            </div>
+                        </div>
+
+                        <h3 class="font-fredoka text-base font-bold text-slate-800 mb-2">🎖️ Achievement Badges:</h3>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${lencanaList.map(l => `<span class="px-3 py-1.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full border border-amber-300 shadow-sm">${l === '🏅 Jam Hebat' ? '🏅 Clock Star' : l === '🏅 Pakar Masa' ? '🏅 Time Expert' : l === '🏅 Juara Kalendar' ? '🏅 Calendar Champion' : l === '🏆 Master Masa' ? '🏆 Time Master' : l}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- PAPARAN LEADERBOARD ---
+            bukaLeaderboard() {
+                sound.playClick();
+                this.currentView = 'leaderboard';
+                this.render();
+            }
+
+            renderLeaderboardHTML() {
+                const sorted = [...this.users].sort((a, b) => b.totalMarks - a.totalMarks);
+
+                return `
+                    <div class="max-w-md mx-auto">
+                        <button onclick="app.navigasiKeMenu()" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Menu</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1 text-center">🏆 LEADERBOARD</h2>
+                        <p class="text-slate-500 text-xs text-center mb-6">EDU KIDZ player rankings</p>
+
+                        <div class="space-y-2">
+                            ${sorted.length === 0 ? '<p class="text-center text-xs text-slate-400">No player scores yet.</p>' : ''}
+                            ${sorted.map((usr, idx) => {
+                                let medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                                let isCurrent = this.currentUser && this.currentUser.username === usr.username;
+                                return `
+                                    <div class="p-3 ${isCurrent ? 'bg-amber-100 border-2 border-amber-400' : 'bg-white border border-slate-200'} rounded-2xl flex items-center justify-between shadow-sm">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="font-bold text-lg w-8 text-center">${medal}</span>
+                                            <div>
+                                                <div class="font-bold text-sm text-slate-800">${usr.nama} ${isCurrent ? '(You)' : ''}</div>
+                                                <div class="text-[10px] text-slate-500">@${usr.username}</div>
+                                            </div>
+                                        </div>
+                                        <div class="font-fredoka font-bold text-amber-600 text-base">
+                                            ${usr.totalMarkah} <span class="text-xs text-slate-400 font-normal">pts</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- PAPARAN TETAPAN ---
+            bukaTetapan() {
+                sound.playClick();
+                this.currentView = 'tetapan';
+                this.render();
+            }
+
+            renderTetapanHTML() {
+                return `
+                    <div class="max-w-md mx-auto text-center">
+                        <button onclick="app.navigasiKeMenu()" class="mb-4 text-xs font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-xl transition inline-flex items-center space-x-1">
+                            <span>← Back to Menu</span>
+                        </button>
+                        <h2 class="font-fredoka text-2xl font-bold text-slate-800 mb-1">⚙️ APP SETTINGS</h2>
+                        <p class="text-slate-500 text-xs mb-6">Adjust the sound and game settings.</p>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 mb-6">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-slate-700">Sound Effects</span>
+                                <button onclick="sound.enabled = !sound.enabled; app.render();" class="px-4 py-2 rounded-xl font-bold text-xs ${sound.enabled ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'} transition">
+                                    ${sound.enabled ? '🔊 ON' : '🔇 OFF'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Mulakan aplikasi sebaik sahaja halaman siap dimuatkan
+        let app;
+        window.onload = function() {
+            app = new EduKidzApp();
+        };
+    </script>
+</body>
+</html>

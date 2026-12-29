@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Edu Kidz Year 6 | Measurement</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Fireworks/Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        /* Custom scrollbars & smooth transitions */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+        }
+        /* Custom animations */
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <div id="app" class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8">
+        
+        <!-- Top Navigation / Header bar -->
+        <header id="main-header" class="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm p-4 mb-6 flex flex-wrap items-center justify-between gap-4 border border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-3 rounded-xl shadow-md flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Math Kids – Edu Kidz Year 6</h1>
+                    <p class="text-xs text-slate-500 font-medium">Measurement • “Practise Measurement”</p>
+                </div>
+            </div>
+
+            <div id="user-status-container" class="flex items-center gap-3">
+                <!-- Dynamically populated user info & logout -->
+            </div>
+        </header>
+
+        <!-- Main Dynamic View Area -->
+        <main id="view-container" class="flex-1 flex flex-col">
+            <!-- Views will be injected here via JavaScript -->
+        </main>
+
+        <!-- Footer / Orientation info -->
+        <footer class="mt-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-200/60 pt-4">
+            <p>© 2026 Math Kids Edu Kidz • Kurikulum Standard Sekolah Rendah (KSSR) Year 6 Malaysia</p>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleOrientationNotice()" class="hover:text-indigo-600 transition flex items-center gap-1">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Mod Lanskap & Potret Disokong
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Modal for Notifications / Alerts -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform scale-95 transition-all duration-300" id="modal-box">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modal-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-indigo-600 text-lg">
+                    <i class="fa-solid fa-info"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Mesej Sistem</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 mb-6 text-sm leading-relaxed">Kandungan mesej di sini...</p>
+            <div class="flex justify-end">
+                <button onclick="closeModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl shadow-md transition text-sm">
+                    OK, Faham
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- APPLICATION STATE ---
+        let appState = {
+            currentView: 'auth', // 'auth', 'menu', 'topic_select', 'level_select', 'timer_select', 'game', 'result', 'progress', 'leaderboard', 'profile', 'howto'
+            currentUser: null,
+            users: JSON.parse(schoolStorage.getItem('edu_kidz_users') || '[]'),
+            selectedTopic: null, // 1: Panjang, 2: Isipadu, 3: Jisim
+            selectedLevel: null, // 'Mudah', 'Sederhana', 'Sukar'
+            selectedTimer: 30, // 30, 60, Infinity
+            currentQuestions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            timerInterval: null,
+            timeLeft: 30,
+            draggedItem: null
+        };
+
+        // --- COMPREHENSIVE QUESTION BANK (180 UNIQUE QUESTIONS) ---
+        // 60 Questions per Topic: 20 Mudah, 20 Sederhana, 20 Sukar
+        const QUESTION_BANK = {
+            1: [ // TOPIK 1: Length, Distance and Space (60 Questions)
+                // --- MUDAH (1-20) ---
+                {
+                    id: "PJR_M_001", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Convert 3 m 45 cm to centimetres.",
+                    pilihan_jawapan: ["A. 345 cm", "B. 3,045 cm", "C. 435 cm", "D. 354 cm"],
+                    jawapan_betul: "A. 345 cm",
+                    penerangan_jawapan: "3 × 100 + 45 = 345 cm.",
+                    markah: 5, jenis_gambar: "Ruler", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_002", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Isi Tempat Kosong",
+                    soalan: "Complete the conversion: 5 km 80 m = _____ m.",
+                    jawapan_betul: "5080",
+                    penerangan_jawapan: "5 × 1,000 + 80 = 5,080 m.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_003", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A pencil is 14.5 cm long. How long is it in millimetres?",
+                    pilihan_jawapan: ["A. 1.45 mm", "B. 14.5 mm", "C. 145 mm", "D. 1,450 mm"],
+                    jawapan_betul: "C. 145 mm",
+                    penerangan_jawapan: "14.5 × 10 = 145 mm.",
+                    markah: 5, jenis_gambar: "Pencil", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_004", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Padanan",
+                    soalan: "Which measurement is equivalent to 2.5 m?",
+                    pilihan_jawapan: ["250 cm", "25 cm", "2,500 cm", "205 cm"],
+                    jawapan_betul: "250 cm",
+                    penerangan_jawapan: "Multiply by 100. 2.5 m = 250 cm.",
+                    markah: 5, jenis_gambar: "Equivalent lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_005", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many metres are in 7.2 km?",
+                    pilihan_jawapan: ["A. 72 m", "B. 720 m", "C. 7,200 m", "D. 72,000 m"],
+                    jawapan_betul: "C. 7,200 m",
+                    penerangan_jawapan: "7.2 × 1,000 = 7,200 m.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_006", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Add 2 m 30 cm and 1 m 60 cm.",
+                    pilihan_jawapan: ["A. 3 m 90 cm", "B. 3 m 80 cm", "C. 4 m 10 cm", "D. 3 m 70 cm"],
+                    jawapan_betul: "A. 3 m 90 cm",
+                    penerangan_jawapan: "Add the metres and centimetres separately to get 3 m 90 cm.",
+                    markah: 5, jenis_gambar: "Two lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_007", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Isi Tempat Kosong",
+                    soalan: "Convert 4,200 m to kilometres and metres. Enter only the number of whole kilometres.",
+                    jawapan_betul: "4",
+                    penerangan_jawapan: "4,200 m = 4 km 200 m, so enter 4.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_008", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A table is 1.8 m long. Write its length in centimetres.",
+                    pilihan_jawapan: ["A. 18 cm", "B. 180 cm", "C. 1,800 cm", "D. 18,000 cm"],
+                    jawapan_betul: "B. 180 cm",
+                    penerangan_jawapan: "1.8 × 100 = 180 cm.",
+                    markah: 5, jenis_gambar: "Table", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_009", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which unit is most suitable for the distance from Kuala Lumpur to Melaka?",
+                    pilihan_jawapan: ["A. Millimetre", "B. Centimetre", "C. Metre", "D. Kilometre"],
+                    jawapan_betul: "D. Kilometre",
+                    penerangan_jawapan: "Kilometres are suitable for measuring distances between cities.",
+                    markah: 5, jenis_gambar: "Map", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_010", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 6 × 45 cm. Give your answer in metres and centimetres.",
+                    pilihan_jawapan: ["A. 2 m 70 cm", "B. 2 m 50 cm", "C. 3 m 20 cm", "D. 2 m 40 cm"],
+                    jawapan_betul: "A. 2 m 70 cm",
+                    penerangan_jawapan: "6 × 45 = 270 cm, or 2 m 70 cm.",
+                    markah: 5, jenis_gambar: "Six equal lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_011", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many millimetres are in 5 cm?",
+                    pilihan_jawapan: ["A. 0.5 mm", "B. 5 mm", "C. 50 mm", "D. 500 mm"],
+                    jawapan_betul: "C. 50 mm",
+                    penerangan_jawapan: "5 × 10 = 50 mm.",
+                    markah: 5, jenis_gambar: "Ruler", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_012", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Subtract 3 m 20 cm from 7 m 50 cm.",
+                    pilihan_jawapan: ["A. 4 m 30 cm", "B. 4 m 20 cm", "C. 3 m 30 cm", "D. 4 m 40 cm"],
+                    jawapan_betul: "A. 4 m 30 cm",
+                    penerangan_jawapan: "Subtract the metres and centimetres separately to get 4 m 30 cm.",
+                    markah: 5, jenis_gambar: "Two lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_013", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 950 m in kilometres as a decimal.",
+                    pilihan_jawapan: ["A. 0.095 km", "B. 0.95 km", "C. 9.5 km", "D. 95 km"],
+                    jawapan_betul: "B. 0.95 km",
+                    penerangan_jawapan: "950 ÷ 1,000 = 0.95 km.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_014", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which of these units of length is the smallest?",
+                    pilihan_jawapan: ["A. Kilometre", "B. Metre", "C. Centimetre", "D. Millimetre"],
+                    jawapan_betul: "D. Millimetre",
+                    penerangan_jawapan: "A millimetre is smaller than a centimetre, metre or kilometre.",
+                    markah: 5, jenis_gambar: "Length units", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_015", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 8 m 40 cm by four.",
+                    pilihan_jawapan: ["A. 2 m 10 cm", "B. 2 m 20 cm", "C. 2 m 5 cm", "D. 2 m 15 cm"],
+                    jawapan_betul: "A. 2 m 10 cm",
+                    penerangan_jawapan: "840 ÷ 4 = 210 cm, or 2 m 10 cm.",
+                    markah: 5, jenis_gambar: "Four equal lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_016", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many centimetres are in 1 m?",
+                    pilihan_jawapan: ["A. 10 cm", "B. 100 cm", "C. 1,000 cm", "D. 10,000 cm"],
+                    jawapan_betul: "B. 100 cm",
+                    penerangan_jawapan: "1 m = 100 cm.",
+                    markah: 5, jenis_gambar: "Metre rule", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_017", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Work out 3.2 m + 45 cm in centimetres.",
+                    pilihan_jawapan: ["A. 365 cm", "B. 324.5 cm", "C. 770 cm", "D. 320.45 cm"],
+                    jawapan_betul: "A. 365 cm",
+                    penerangan_jawapan: "320 + 45 = 365 cm.",
+                    markah: 5, jenis_gambar: "Two lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_018", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Convert 120 cm to metres.",
+                    pilihan_jawapan: ["A. 1.2 m", "B. 12 m", "C. 0.12 m", "D. 120 m"],
+                    jawapan_betul: "A. 1.2 m",
+                    penerangan_jawapan: "120 ÷ 100 = 1.2 m.",
+                    markah: 5, jenis_gambar: "Ruler", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_019", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Find the difference between 5 km and 2,300 m in metres.",
+                    pilihan_jawapan: ["A. 2,700 m", "B. 3,700 m", "C. 2,300 m", "D. 7,300 m"],
+                    jawapan_betul: "A. 2,700 m",
+                    penerangan_jawapan: "5,000 − 2,300 = 2,700 m.",
+                    markah: 5, jenis_gambar: "Distance comparison", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_M_020", topik: "Length, Distance and Space", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which tool is best for measuring around a pupil’s head?",
+                    pilihan_jawapan: ["A. Plastic ruler", "B. Flexible tape measure", "C. Road measuring tape", "D. Metre persegi"],
+                    jawapan_betul: "B. Flexible tape measure",
+                    penerangan_jawapan: "A flexible tape measure follows the curve of the head.",
+                    markah: 5, jenis_gambar: "Measuring tools", deskripsi_gambar: ""
+                },
+                // --- SEDERHANA (21-40) ---
+                {
+                    id: "PJR_S_021", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Amir runs 1 km 450 m on Monday and 2 km 80 m on Tuesday. How far does he run in total, in kilometres?",
+                    pilihan_jawapan: ["A. 3.53 km", "B. 3.453 km", "C. 3.503 km", "D. 3.23 km"],
+                    jawapan_betul: "A. 3.53 km",
+                    penerangan_jawapan: "1.450 + 2.080 = 3.530 km.",
+                    markah: 5, jenis_gambar: "Running route", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_022", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A wooden peg is 4.8 cm long. What is the total length of five identical pegs in millimetres?",
+                    pilihan_jawapan: ["A. 24 mm", "B. 240 mm", "C. 2,400 mm", "D. 2.4 mm"],
+                    jawapan_betul: "B. 240 mm",
+                    penerangan_jawapan: "Each peg is 48 mm long. 5 × 48 = 240 mm.",
+                    markah: 5, jenis_gambar: "Wooden pegs", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_023", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Siti cuts 3.4 m and 2 m 75 cm from a 12 m piece of fabric. How many centimetres are left?",
+                    pilihan_jawapan: ["A. 585 cm", "B. 615 cm", "C. 5.85 cm", "D. 685 cm"],
+                    jawapan_betul: "A. 585 cm",
+                    penerangan_jawapan: "1,200 − 340 − 275 = 585 cm.",
+                    markah: 5, jenis_gambar: "Fabric", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_024", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Ravi walks 3 km 250 m to school and the same distance home each day. How far does he walk over five school days?",
+                    pilihan_jawapan: ["A. 32.5 km", "B. 16.25 km", "C. 6.5 km", "D. 29.5 km"],
+                    jawapan_betul: "A. 32.5 km",
+                    penerangan_jawapan: "3.25 × 2 × 5 = 32.5 km.",
+                    markah: 5, jenis_gambar: "School route", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_025", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A rectangular field is 85 m long and 45 m wide. Find its perimeter in metres.",
+                    pilihan_jawapan: ["A. 260 m", "B. 130 m", "C. 3,825 m", "D. 170 m"],
+                    jawapan_betul: "A. 260 m",
+                    penerangan_jawapan: "2 × (85 + 45) = 260 m.",
+                    markah: 5, jenis_gambar: "Rectangular field", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_026", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four ropes of 1.25 m, 90 cm, 2 m 10 cm and 85 cm are joined end to end. What is the total length in metres?",
+                    pilihan_jawapan: ["A. 5.1 m", "B. 51 m", "C. 4.2 m", "D. 6.1 m"],
+                    jawapan_betul: "A. 5.1 m",
+                    penerangan_jawapan: "1.25 + 0.90 + 2.10 + 0.85 = 5.10 m.",
+                    markah: 5, jenis_gambar: "Four ropes", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_027", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 7 km 85 m in kilometres as a decimal.",
+                    pilihan_jawapan: ["A. 7.85 km", "B. 7.085 km", "C. 7.805 km", "D. 78.5 km"],
+                    jawapan_betul: "B. 7.085 km",
+                    penerangan_jawapan: "85 m = 0.085 km, so the total is 7.085 km.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_028", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A bus travels 45 km 600 m, then another 32.4 km. How far does it travel in total, in kilometres?",
+                    pilihan_jawapan: ["A. 78 km", "B. 78.1 km", "C. 77.9 km", "D. 78.2 km"],
+                    jawapan_betul: "A. 78 km",
+                    penerangan_jawapan: "45.6 + 32.4 = 78 km.",
+                    markah: 5, jenis_gambar: "Bus journey", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_029", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 8 × (3 m 45 cm). Give your answer in metres.",
+                    pilihan_jawapan: ["A. 27.6 m", "B. 24.5 m", "C. 28.4 m", "D. 27.0 m"],
+                    jawapan_betul: "A. 27.6 m",
+                    penerangan_jawapan: "8 × 3.45 = 27.6 m.",
+                    markah: 5, jenis_gambar: "Eight equal lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_030", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 6 m wire is cut into four equal pieces. How many centimetres long is each piece?",
+                    pilihan_jawapan: ["A. 150 cm", "B. 15 cm", "C. 1,500 cm", "D. 240 cm"],
+                    jawapan_betul: "A. 150 cm",
+                    penerangan_jawapan: "600 ÷ 4 = 150 cm.",
+                    markah: 5, jenis_gambar: "Cutting wire", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_031", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Ali is 1 m 42 cm tall. His sibling is 28 cm shorter. How tall is his sibling in centimetres?",
+                    pilihan_jawapan: ["A. 114 cm", "B. 124 cm", "C. 104 cm", "D. 116 cm"],
+                    jawapan_betul: "A. 114 cm",
+                    penerangan_jawapan: "142 − 28 = 114 cm.",
+                    markah: 5, jenis_gambar: "Height comparison", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_032", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "The library is 2.35 km from home. The bookshop is 1 km 800 m beyond the library. What is the return distance from home to the bookshop via the library?",
+                    pilihan_jawapan: ["A. 8.3 km", "B. 4.15 km", "C. 8.2 km", "D. 7.9 km"],
+                    jawapan_betul: "A. 8.3 km",
+                    penerangan_jawapan: "2 × (2.35 + 1.8) = 8.3 km.",
+                    markah: 5, jenis_gambar: "Return journey", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_033", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 14 km 500 m by five.",
+                    pilihan_jawapan: ["A. 2 km 900 m", "B. 2 km 800 m", "C. 3 km 100 m", "D. 2.09 km"],
+                    jawapan_betul: "A. 2 km 900 m",
+                    penerangan_jawapan: "14,500 ÷ 5 = 2,900 m, or 2 km 900 m.",
+                    markah: 5, jenis_gambar: "Five equal distances", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_034", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A square picture frame has sides of 35 cm. What is its perimeter in metres?",
+                    pilihan_jawapan: ["A. 1.4 m", "B. 14 m", "C. 0.14 m", "D. 1.22 m"],
+                    jawapan_betul: "A. 1.4 m",
+                    penerangan_jawapan: "4 × 35 = 140 cm, or 1.4 m.",
+                    markah: 5, jenis_gambar: "Square frame", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_035", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 3,075 m in kilometres as a decimal.",
+                    pilihan_jawapan: ["A. 3.075 km", "B. 3.75 km", "C. 30.75 km", "D. 3.705 km"],
+                    jawapan_betul: "A. 3.075 km",
+                    penerangan_jawapan: "3,075 ÷ 1,000 = 3.075 km.",
+                    markah: 5, jenis_gambar: "Distance scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_036", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 5.2 m flagpole has 1.65 m painted white. The rest is red. How long is the red section in centimetres?",
+                    pilihan_jawapan: ["A. 355 cm", "B. 3.55 cm", "C. 365 cm", "D. 345 cm"],
+                    jawapan_betul: "A. 355 cm",
+                    penerangan_jawapan: "520 − 165 = 355 cm.",
+                    markah: 5, jenis_gambar: "Flagpole", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_037", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 9 km 200 m − 3 km 750 m. Give your answer in metres.",
+                    pilihan_jawapan: ["A. 5,450 m", "B. 5,550 m", "C. 6,450 m", "D. 5,350 m"],
+                    jawapan_betul: "A. 5,450 m",
+                    penerangan_jawapan: "9,200 − 3,750 = 5,450 m.",
+                    markah: 5, jenis_gambar: "Distance comparison", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_038", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A rectangular pool is 25 m long and 10 m wide. What is the distance around its edge three times?",
+                    pilihan_jawapan: ["A. 210 m", "B. 70 m", "C. 140 m", "D. 350 m"],
+                    jawapan_betul: "A. 210 m",
+                    penerangan_jawapan: "One circuit is 2 × (25 + 10) = 70 m. Three circuits total 210 m.",
+                    markah: 5, jenis_gambar: "Rectangular pool", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_039", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 45 mm in centimetres as a decimal.",
+                    pilihan_jawapan: ["A. 4.5 cm", "B. 0.45 cm", "C. 45 cm", "D. 450 cm"],
+                    jawapan_betul: "A. 4.5 cm",
+                    penerangan_jawapan: "45 ÷ 10 = 4.5 cm.",
+                    markah: 5, jenis_gambar: "Ruler", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_S_040", topik: "Length, Distance and Space", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Ahmad drives 142.5 km in two hours. What is the mean distance he covers per hour?",
+                    pilihan_jawapan: ["A. 71.25 km", "B. 71.5 km", "C. 70.25 km", "D. 72.5 km"],
+                    jawapan_betul: "A. 71.25 km",
+                    penerangan_jawapan: "142.5 ÷ 2 = 71.25 km per hour.",
+                    markah: 5, jenis_gambar: "Car journey", deskripsi_gambar: ""
+                },
+                // --- SUKAR (41-60) ---
+                {
+                    id: "PJR_K_041", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A lorry travels 124 km 300 m on day one and 28 km 750 m farther on day two. How far does it travel over both days, in kilometres?",
+                    pilihan_jawapan: ["A. 277.35 km", "B. 253.05 km", "C. 277.05 km", "D. 248.6 km"],
+                    jawapan_betul: "A. 277.35 km",
+                    penerangan_jawapan: "Day two is 153.05 km. Add 124.3 km to get 277.35 km.",
+                    markah: 5, jenis_gambar: "Two-day lorry journey", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_042", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 15.6 m rope is cut into three pieces. The first is 4 m 25 cm and the second is 1.5 m longer than the first. How long is the third piece in centimetres?",
+
+                    pilihan_jawapan: ["A. 560 cm", "B. 173.5 cm", "C. 192 cm", "D. 180 cm"],
+                    jawapan_betul: "A. 560 cm",
+                    penerangan_jawapan: "The first two pieces total 4.25 + 5.75 = 10 m. The third is 5.6 m, or 560 cm.",
+                    markah: 5, jenis_gambar: "Three pieces of rope", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_043", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 40 m by 20 m rectangle and a 20 m square form a park. They share one full 20 m side. What is the outside perimeter?",
+                    pilihan_jawapan: ["A. 160 m", "B. 140 m", "C. 180 m", "D. 200 m"],
+                    jawapan_betul: "A. 160 m",
+                    penerangan_jawapan: "Add 120 m and 80 m, then subtract the shared side twice. The result is 160 m.",
+                    markah: 5, jenis_gambar: "Composite park", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_044", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Aina runs 3/4 km each weekday and 1.5 km each weekend day. How far does she run in a week, in metres?",
+                    pilihan_jawapan: ["A. 6,750 m", "B. 5,250 m", "C. 7,500 m", "D. 6,000 m"],
+                    jawapan_betul: "A. 6,750 m",
+                    penerangan_jawapan: "5 × 750 + 2 × 1,500 = 6,750 m.",
+                    markah: 5, jenis_gambar: "Weekly running distances", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_045", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four pipes are joined end to end. The first is 2.4 m long. The second is 0.6 m longer than the first. The third is twice as long as the second. The fourth is 1.2 m shorter than the third. What is their total length in centimetres?",
+                    pilihan_jawapan: ["A. 1,620 cm", "B. 1,520 cm", "C. 1,480 cm", "D. 1,680 cm"],
+                    jawapan_betul: "A. 1,620 cm",
+                    penerangan_jawapan: "The lengths are 2.4 m, 3 m, 6 m and 4.8 m. Together they make 16.2 m or 1,620 cm.",
+                    markah: 5, jenis_gambar: "Four pipes", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_046", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A cyclist travels 12 km 450 m in 45 minutes, then cycles for another hour at the same speed. How far does the cyclist travel altogether, in kilometres?",
+                    pilihan_jawapan: ["A. 29.05 km", "B. 27.8 km", "C. 28.5 km", "D. 30.1 km"],
+                    jawapan_betul: "A. 29.05 km",
+                    penerangan_jawapan: "The hourly distance is 12.45 ÷ 0.75 = 16.6 km. Add 12.45 km to get 29.05 km.",
+                    markah: 5, jenis_gambar: "Cycle route", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_047", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A classroom floor measures 9 m by 6 m. How many square tiles of side 30 cm cover it?",
+                    pilihan_jawapan: ["A. 600 tiles", "B. 540 tiles", "C. 450 tiles", "D. 900 tiles"],
+                    jawapan_betul: "A. 600 tiles",
+                    penerangan_jawapan: "There are 900 ÷ 30 = 30 tiles along the length and 600 ÷ 30 = 20 along the width. 30 × 20 = 600 tiles.",
+                    markah: 5, jenis_gambar: "Tiled floor", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_048", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Cities X and Y are 215.8 km apart. A car and a lorry set off towards each other, one from each city. They are now 35.8 km apart and have not passed each other. How far have they travelled altogether?",
+                    pilihan_jawapan: ["A. 180 km", "B. 251.6 km", "C. 195.5 km", "D. 215.8 km"],
+                    jawapan_betul: "A. 180 km",
+                    penerangan_jawapan: "215.8 − 35.8 = 180 km.",
+                    markah: 5, jenis_gambar: "Two vehicles", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_049", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A rope is cut into lengths in the ratio 2 : 3 : 5. The longest piece is 4.5 m. What was the original length in centimetres?",
+                    pilihan_jawapan: ["A. 900 cm", "B. 450 cm", "C. 1,000 cm", "D. 850 cm"],
+                    jawapan_betul: "A. 900 cm",
+                    penerangan_jawapan: "Each ratio part is 4.5 ÷ 5 = 0.9 m. Ten parts make 9 m, or 900 cm.",
+                    markah: 5, jenis_gambar: "Three rope lengths", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_050", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A football pitch is 110 m long and 70 m wide. A player runs 4.5 laps around it. How far does the player run in kilometres?",
+                    pilihan_jawapan: ["A. 1.62 km", "B. 1.54 km", "C. 1.71 km", "D. 1.48 km"],
+                    jawapan_betul: "A. 1.62 km",
+                    penerangan_jawapan: "One lap is 360 m. 4.5 laps cover 1,620 m, or 1.62 km.",
+                    markah: 5, jenis_gambar: "Football pitch", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_051", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Hassan fences a 60 m by 40 m plot using three strands of wire. What is the minimum total length of wire in metres?",
+                    pilihan_jawapan: ["A. 600 m", "B. 200 m", "C. 400 m", "D. 500 m"],
+                    jawapan_betul: "A. 600 m",
+                    penerangan_jawapan: "Each strand follows a 200 m perimeter. Three strands need 600 m.",
+                    markah: 5, jenis_gambar: "Fenced plot", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_052", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A train travels 345 km in 3 hours 30 minutes and 280 km in 2 hours 30 minutes. Find its mean speed in km/h to two decimal places.",
+                    pilihan_jawapan: ["A. 104.17 km/h", "B. 98.5 km/h", "C. 110.2 km/h", "D. 100.0 km/h"],
+                    jawapan_betul: "A. 104.17 km/h",
+                    penerangan_jawapan: "The train covers 625 km in 6 hours. 625 ÷ 6 rounds to 104.17 km/h.",
+                    markah: 5, jenis_gambar: "Train journey", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_053", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four equal boards have a combined length of 8.4 m. Each board is cut into three equal pieces. How long is each small piece in centimetres?",
+                    pilihan_jawapan: ["A. 70 cm", "B. 65 cm", "C. 75 cm", "D. 80 cm"],
+                    jawapan_betul: "A. 70 cm",
+                    penerangan_jawapan: "8.4 m = 840 cm. Divide by 12 to get 70 cm.",
+                    markah: 5, jenis_gambar: "Boards", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_054", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Azmi’s school is 2 km 450 m from home. The distance from school to the playground is 1 km 800 m less than twice the home-to-school distance. What is the distance from home to the playground via school?",
+                    pilihan_jawapan: ["A. 5.55 km", "B. 6.25 km", "C. 4.95 km", "D. 5.15 km"],
+                    jawapan_betul: "A. 5.55 km",
+                    penerangan_jawapan: "The second leg is 2 × 2.45 − 1.80 = 3.10 km. Add 2.45 km to get 5.55 km.",
+                    markah: 5, jenis_gambar: "Route via school", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_055", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 24.5 m ribbon is used to wrap 15 identical gifts, leaving 2.5 m. How many centimetres are used for each gift? Round to two decimal places.",
+                    pilihan_jawapan: ["A. 146.67 cm", "B. 150 cm", "C. 160 cm", "D. 130 cm"],
+                    jawapan_betul: "A. 146.67 cm",
+                    penerangan_jawapan: "22 m = 2,200 cm. Divide by 15 and round to get 146.67 cm.",
+                    markah: 5, jenis_gambar: "Ribbon and gifts", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_056", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A running track has two 100 m straights and two semicircular ends. Together the curved ends measure about 201 m. Estimate the perimeter.",
+                    pilihan_jawapan: ["A. 401 m", "B. 364 m", "C. 420 m", "D. 385 m"],
+                    jawapan_betul: "A. 401 m",
+                    penerangan_jawapan: "100 + 100 + 201 = 401 m.",
+                    markah: 5, jenis_gambar: "Running track", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_057", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Lim drives 78.4 km, then 65.2 km and finally 42.8 km. What is his total distance in kilometres?",
+                    pilihan_jawapan: ["A. 186.4 km", "B. 176.4 km", "C. 192.0 km", "D. 180.5 km"],
+                    jawapan_betul: "A. 186.4 km",
+                    penerangan_jawapan: "78.4 + 65.2 + 42.8 = 186.4 km.",
+                    markah: 5, jenis_gambar: "Three stages of a journey", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_058", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Ropes of 3.2 m, 4 m 50 cm, 2.85 m and 3.9 m are joined. Each of the three joins uses a 5 cm overlap. What is the final length in metres?",
+                    pilihan_jawapan: ["A. 14.3 m", "B. 14.45 m", "C. 14.6 m", "D. 14.15 m"],
+                    jawapan_betul: "A. 14.3 m",
+                    penerangan_jawapan: "The ropes total 14.45 m. Subtract 0.15 m of overlap to get 14.30 m.",
+                    markah: 5, jenis_gambar: "Overlapping rope joins", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_059", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A rectangular pond is 12 m by 7 m. A path 1 m wide surrounds it. Find the area of the path in square metres.",
+                    pilihan_jawapan: ["A. 42 m²", "B. 126 m²", "C. 84 m²", "D. 38 m²"],
+                    jawapan_betul: "A. 42 m²",
+                    penerangan_jawapan: "The outer rectangle is 14 m by 9 m. Subtract the pond area: 126 − 84 = 42 m².",
+                    markah: 5, jenis_gambar: "Pond and surrounding path", deskripsi_gambar: ""
+                },
+                {
+                    id: "PJR_K_060", topik: "Length, Distance and Space", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A flight from Kuala Lumpur to Kuching covers two thirds of its planned 960 km route before turning back 45 km along the same route. How far is the plane from Kuala Lumpur?",
+                    pilihan_jawapan: ["A. 595 km", "B. 640 km", "C. 685 km", "D. 550 km"],
+                    jawapan_betul: "A. 595 km",
+                    penerangan_jawapan: "Two thirds of 960 km is 640 km. Subtract 45 km to get 595 km.",
+                    markah: 5, jenis_gambar: "Flight route", deskripsi_gambar: ""
+                }
+            ],
+            2: [ // TOPIK 2: Isipadu (60 Questions)
+                // --- MUDAH (1-20) ---
+                {
+                    id: "IS_M_001", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Convert 2 L 350 mL to millilitres.",
+                    pilihan_jawapan: ["A. 2,350 mL", "B. 2,035 mL", "C. 235 mL", "D. 23,500 mL"],
+                    jawapan_betul: "A. 2,350 mL",
+                    penerangan_jawapan: "2,000 + 350 = 2,350 mL.",
+                    markah: 5, jenis_gambar: "Measuring jug", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_002", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Isi Tempat Kosong",
+                    soalan: "Complete 4,050 mL = _____ L _____ mL. Enter only the whole number of litres.",
+                    jawapan_betul: "4",
+                    penerangan_jawapan: "4,050 mL is 4 L 50 mL, so enter 4.",
+                    markah: 5, jenis_gambar: "Measuring jug", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_003", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "How many millilitres are in 3.7 L?",
+                    pilihan_jawapan: ["A. 370 mL", "B. 3,700 mL", "C. 37 mL", "D. 37,000 mL"],
+                    jawapan_betul: "B. 3,700 mL",
+                    penerangan_jawapan: "3.7 × 1,000 = 3,700 mL.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_004", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Add 1 L 200 mL and 2 L 500 mL.",
+                    pilihan_jawapan: ["A. 3 L 700 mL", "B. 3 L 600 mL", "C. 4 L 200 mL", "D. 3 L 500 mL"],
+                    jawapan_betul: "A. 3 L 700 mL",
+                    penerangan_jawapan: "Add the litres and millilitres separately to get 3 L 700 mL.",
+                    markah: 5, jenis_gambar: "Two containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_005", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Write 850 mL in litres as a decimal.",
+                    pilihan_jawapan: ["A. 0.85 L", "B. 8.5 L", "C. 0.085 L", "D. 85 L"],
+                    jawapan_betul: "A. 0.85 L",
+                    penerangan_jawapan: "850 ÷ 1,000 = 0.85 L.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_006", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A jug contains 3.5 L of water. After pouring out 1,200 mL, how many millilitres remain?",
+                    pilihan_jawapan: ["A. 2,300 mL", "B. 2,100 mL", "C. 2,500 mL", "D. 2,200 mL"],
+                    jawapan_betul: "A. 2,300 mL",
+                    penerangan_jawapan: "3,500 − 1,200 = 2,300 mL.",
+                    markah: 5, jenis_gambar: "Water jug", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_007", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which of these units is most suitable for the volume of water in a large swimming pool?",
+                    pilihan_jawapan: ["A. Millilitre", "B. Cubic centimetre", "C. Cubic metre", "D. Gram"],
+                    jawapan_betul: "C. Cubic metre",
+                    penerangan_jawapan: "A pool holds a large volume, so cubic metres are suitable.",
+                    markah: 5, jenis_gambar: "Swimming pool", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_008", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 4 × 750 mL. Give your answer in litres.",
+                    pilihan_jawapan: ["A. 3 L", "B. 3.5 L", "C. 4 L", "D. 2.5 L"],
+                    jawapan_betul: "A. 3 L",
+                    penerangan_jawapan: "4 × 750 = 3,000 mL, or 3 L.",
+                    markah: 5, jenis_gambar: "Four equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_009", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many millilitres are in 1 L?",
+                    pilihan_jawapan: ["A. 10 mL", "B. 100 mL", "C. 1,000 mL", "D. 10,000 mL"],
+                    jawapan_betul: "C. 1,000 mL",
+                    penerangan_jawapan: "1 L = 1,000 mL.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_010", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Subtract 1 L 400 mL from 5 L.",
+                    pilihan_jawapan: ["A. 3 L 600 mL", "B. 4 L 600 mL", "C. 3 L 400 mL", "D. 4 L 400 mL"],
+                    jawapan_betul: "A. 3 L 600 mL",
+                    penerangan_jawapan: "5,000 − 1,400 = 3,600 mL, or 3 L 600 mL.",
+                    markah: 5, jenis_gambar: "Volume difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_011", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 6,200 mL in litres as a decimal.",
+                    pilihan_jawapan: ["A. 6.2 L", "B. 62 L", "C. 0.62 L", "D. 6.02 L"],
+                    jawapan_betul: "A. 6.2 L",
+                    penerangan_jawapan: "6,200 ÷ 1,000 = 6.2 L.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_012", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 9 L 600 mL by three.",
+                    pilihan_jawapan: ["A. 3 L 200 mL", "B. 3 L 300 mL", "C. 3 L 100 mL", "D. 3 L 400 mL"],
+                    jawapan_betul: "A. 3 L 200 mL",
+                    penerangan_jawapan: "9,600 ÷ 3 = 3,200 mL, or 3 L 200 mL.",
+                    markah: 5, jenis_gambar: "Three equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_013", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which laboratory instrument measures liquid volume accurately?",
+                    pilihan_jawapan: ["A. Weighing scale", "B. Measuring cylinder", "C. Ruler", "D. Tape measure"],
+                    jawapan_betul: "B. Measuring cylinder",
+                    penerangan_jawapan: "A measuring cylinder has a graduated scale for reading liquid volume.",
+                    markah: 5, jenis_gambar: "Laboratory instruments", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_014", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 2.4 L + 750 mL in millilitres.",
+                    pilihan_jawapan: ["A. 3,150 mL", "B. 2,950 mL", "C. 3,250 mL", "D. 3,050 mL"],
+                    jawapan_betul: "A. 3,150 mL",
+                    penerangan_jawapan: "2,400 + 750 = 3,150 mL.",
+                    markah: 5, jenis_gambar: "Two volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_015", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Convert 450 mL to litres.",
+                    pilihan_jawapan: ["A. 0.45 L", "B. 4.5 L", "C. 0.045 L", "D. 45 L"],
+                    jawapan_betul: "A. 0.45 L",
+                    penerangan_jawapan: "450 ÷ 1,000 = 0.45 L.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_016", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many millilitres are in 0.5 L?",
+                    pilihan_jawapan: ["A. 5 mL", "B. 50 mL", "C. 500 mL", "D. 5,000 mL"],
+                    jawapan_betul: "C. 500 mL",
+                    penerangan_jawapan: "0.5 × 1,000 = 500 mL.",
+                    markah: 5, jenis_gambar: "Half a litre", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_017", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Find the difference between 4 L and 2 L 300 mL.",
+                    pilihan_jawapan: ["A. 1 L 700 mL", "B. 1 L 800 mL", "C. 2 L 300 mL", "D. 1 L 500 mL"],
+                    jawapan_betul: "A. 1 L 700 mL",
+                    penerangan_jawapan: "4,000 − 2,300 = 1,700 mL, or 1 L 700 mL.",
+                    markah: 5, jenis_gambar: "Volume difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_018", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Express 125 mL as a fraction of a litre in its simplest form.",
+                    pilihan_jawapan: ["A. 1/8 L", "B. 1/4 L", "C. 1/2 L", "D. 3/4 L"],
+                    jawapan_betul: "A. 1/8 L",
+                    penerangan_jawapan: "125/1,000 simplifies to 1/8 L.",
+                    markah: 5, jenis_gambar: "Fraction of a litre", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_019", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 5 × 350 mL. Give your answer in litres and millilitres.",
+                    pilihan_jawapan: ["A. 1 L 750 mL", "B. 1 L 500 mL", "C. 2 L 250 mL", "D. 1 L 850 mL"],
+                    jawapan_betul: "A. 1 L 750 mL",
+                    penerangan_jawapan: "5 × 350 = 1,750 mL, or 1 L 750 mL.",
+                    markah: 5, jenis_gambar: "Five equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_M_020", topik: "Volume of Liquid", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "What is the symbol for millilitre?",
+                    pilihan_jawapan: ["A. m", "B. mL", "C. mm", "D. mg"],
+                    jawapan_betul: "B. mL",
+                    penerangan_jawapan: "The symbol for millilitre is mL.",
+                    markah: 5, jenis_gambar: "Volume units", deskripsi_gambar: ""
+                },
+                // --- SEDERHANA (21-40) ---
+                {
+                    id: "IS_S_021", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A bucket holds 8 L 400 mL of water. Mum pours 2 L 750 mL into a pot and 3 L 200 mL into a kettle. How many millilitres remain in the bucket?",
+                    pilihan_jawapan: ["A. 2,450 mL", "B. 2,550 mL", "C. 2,350 mL", "D. 2,650 mL"],
+                    jawapan_betul: "A. 2,450 mL",
+                    penerangan_jawapan: "8,400 − 2,750 − 3,200 = 2,450 mL.",
+                    markah: 5, jenis_gambar: "Bucket, pot and kettle", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_022", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A bottle contains 1.25 L of orange juice. How many litres do six identical bottles contain?",
+                    pilihan_jawapan: ["A. 7.5 L", "B. 7.0 L", "C. 8.0 L", "D. 6.5 L"],
+                    jawapan_betul: "A. 7.5 L",
+                    penerangan_jawapan: "6 × 1.25 = 7.5 L.",
+                    markah: 5, jenis_gambar: "Juice bottles", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_023", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Aminah makes 4.5 L of bandung for a class party. The pupils drink 3 L 250 mL. How many millilitres remain?",
+                    pilihan_jawapan: ["A. 1,250 mL", "B. 1,350 mL", "C. 1,150 mL", "D. 1,450 mL"],
+                    jawapan_betul: "A. 1,250 mL",
+                    penerangan_jawapan: "4,500 − 3,250 = 1,250 mL.",
+                    markah: 5, jenis_gambar: "Class party drinks", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_024", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Three containers hold 1.6 L, 2 L 400 mL and 950 mL of water. What is their total volume in litres?",
+                    pilihan_jawapan: ["A. 4.95 L", "B. 4.5 L", "C. 5.05 L", "D. 4.85 L"],
+                    jawapan_betul: "A. 4.95 L",
+                    penerangan_jawapan: "1.6 + 2.4 + 0.95 = 4.95 L.",
+                    markah: 5, jenis_gambar: "Three containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_025", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 5,075 mL in litres as a decimal.",
+                    pilihan_jawapan: ["A. 5.075 L", "B. 5.75 L", "C. 50.75 L", "D. 5.705 L"],
+                    jawapan_betul: "A. 5.075 L",
+                    penerangan_jawapan: "5,075 ÷ 1,000 = 5.075 L.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_026", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A barrel contains 15 L of water. Three fifths is used to water plants. How many millilitres remain?",
+                    pilihan_jawapan: ["A. 6,000 mL", "B. 9,000 mL", "C. 5,000 mL", "D. 4,000 mL"],
+                    jawapan_betul: "A. 6,000 mL",
+                    penerangan_jawapan: "Two fifths remain. 15,000 × 2/5 = 6,000 mL.",
+                    markah: 5, jenis_gambar: "Water barrel", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_027", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 18 L 400 mL by eight. Give your answer in litres.",
+                    pilihan_jawapan: ["A. 2.3 L", "B. 2.15 L", "C. 2.45 L", "D. 2.25 L"],
+                    jawapan_betul: "A. 2.3 L",
+                    penerangan_jawapan: "18.4 ÷ 8 = 2.3 L.",
+                    markah: 5, jenis_gambar: "Eight equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_028", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A tank starts with 250 L of water. Then 45.2 L is used one day and 68 L 500 mL the next. How many litres are left?",
+                    pilihan_jawapan: ["A. 136.3 L", "B. 145.2 L", "C. 135.8 L", "D. 137.5 L"],
+                    jawapan_betul: "A. 136.3 L",
+                    penerangan_jawapan: "250 − 45.2 − 68.5 = 136.3 L.",
+                    markah: 5, jenis_gambar: "Water tank", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_029", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 7 × (1 L 450 mL). Give your answer in millilitres.",
+                    pilihan_jawapan: ["A. 10,150 mL", "B. 9,850 mL", "C. 10,500 mL", "D. 11,150 mL"],
+                    jawapan_betul: "A. 10,150 mL",
+                    penerangan_jawapan: "7 × 1,450 = 10,150 mL.",
+                    markah: 5, jenis_gambar: "Seven equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_030", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A jug contains 2.4 L of mango juice. It is shared equally among eight glasses. How many millilitres go into each glass?",
+                    pilihan_jawapan: ["A. 300 mL", "B. 250 mL", "C. 350 mL", "D. 400 mL"],
+                    jawapan_betul: "A. 300 mL",
+                    penerangan_jawapan: "2,400 ÷ 8 = 300 mL.",
+                    markah: 5, jenis_gambar: "Eight glasses", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_031", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Subtract 3 L 850 mL from 7 L 200 mL.",
+                    pilihan_jawapan: ["A. 3 L 350 mL", "B. 3 L 450 mL", "C. 4 L 350 mL", "D. 3 L 250 mL"],
+                    jawapan_betul: "A. 3 L 350 mL",
+                    penerangan_jawapan: "7,200 − 3,850 = 3,350 mL, or 3 L 350 mL.",
+                    markah: 5, jenis_gambar: "Volume difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_032", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A bottle contains 250 mL of medicine. Ali takes 10 mL three times a day for five days. How many millilitres remain?",
+                    pilihan_jawapan: ["A. 100 mL", "B. 150 mL", "C. 120 mL", "D. 80 mL"],
+                    jawapan_betul: "A. 100 mL",
+                    penerangan_jawapan: "250 − (10 × 3 × 5) = 100 mL.",
+                    markah: 5, jenis_gambar: "Medicine bottle", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_033", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 7,350 mL in litres and millilitres.",
+                    pilihan_jawapan: ["A. 7 L 350 mL", "B. 73 L 50 mL", "C. 7 L 35 mL", "D. 70 L 350 mL"],
+                    jawapan_betul: "A. 7 L 350 mL",
+                    penerangan_jawapan: "7,350 mL = 7 L 350 mL.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_034", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four bottles each contain 1.5 L of water. After using 2.8 L to make tea, how many litres remain?",
+                    pilihan_jawapan: ["A. 3.2 L", "B. 3.0 L", "C. 3.5 L", "D. 2.8 L"],
+                    jawapan_betul: "A. 3.2 L",
+                    penerangan_jawapan: "4 × 1.5 − 2.8 = 3.2 L.",
+                    markah: 5, jenis_gambar: "Water bottles", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_035", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 12.6 L ÷ 4. Give your answer in millilitres.",
+                    pilihan_jawapan: ["A. 3,150 mL", "B. 3,250 mL", "C. 3,050 mL", "D. 3,100 mL"],
+                    jawapan_betul: "A. 3,150 mL",
+                    penerangan_jawapan: "12,600 ÷ 4 = 3,150 mL.",
+                    markah: 5, jenis_gambar: "Four equal volumes", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_036", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A pot holds 3 L of water. During heating, 450 mL evaporates. How many millilitres remain?",
+                    pilihan_jawapan: ["A. 2,550 mL", "B. 2,450 mL", "C. 2,650 mL", "D. 2,350 mL"],
+                    jawapan_betul: "A. 2,550 mL",
+                    penerangan_jawapan: "3,000 − 450 = 2,550 mL.",
+                    markah: 5, jenis_gambar: "Heated pot", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_037", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Convert 0.075 L to millilitres.",
+                    pilihan_jawapan: ["A. 7.5 mL", "B. 75 mL", "C. 750 mL", "D. 0.75 mL"],
+                    jawapan_betul: "B. 75 mL",
+                    penerangan_jawapan: "0.075 × 1,000 = 75 mL.",
+                    markah: 5, jenis_gambar: "Volume scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_038", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A cook uses 2 L 300 mL of coconut milk on Saturday and 3 L 80 mL on Sunday. How many millilitres are used altogether?",
+                    pilihan_jawapan: ["A. 5,380 mL", "B. 5,300 mL", "C. 5,830 mL", "D. 5,400 mL"],
+                    jawapan_betul: "A. 5,380 mL",
+                    penerangan_jawapan: "2,300 + 3,080 = 5,380 mL.",
+                    markah: 5, jenis_gambar: "Coconut milk", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_039", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Find the difference between 8.4 L and 4 L 900 mL in millilitres.",
+                    pilihan_jawapan: ["A. 3,500 mL", "B. 3,400 mL", "C. 3,600 mL", "D. 3,300 mL"],
+                    jawapan_betul: "A. 3,500 mL",
+                    penerangan_jawapan: "8,400 − 4,900 = 3,500 mL.",
+                    markah: 5, jenis_gambar: "Volume difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_S_040", topik: "Volume of Liquid", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A dispenser contains 20 L of water. Pupils take 45 cups of 250 mL each. How many litres are left?",
+                    pilihan_jawapan: ["A. 8.75 L", "B. 9.25 L", "C. 8.25 L", "D. 7.75 L"],
+                    jawapan_betul: "A. 8.75 L",
+                    penerangan_jawapan: "45 × 250 = 11,250 mL. Subtract 11.25 L from 20 L to get 8.75 L.",
+                    markah: 5, jenis_gambar: "Water dispenser", deskripsi_gambar: ""
+                },
+                // --- SUKAR (41-60) ---
+                {
+                    id: "IS_K_041", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A drum holds 120 L of water. Two fifths of it is shared equally among three small drums. How many millilitres go into each small drum?",
+                    pilihan_jawapan: ["A. 16,000 mL", "B. 24,000 mL", "C. 15,000 mL", "D. 18,000 mL"],
+                    jawapan_betul: "A. 16,000 mL",
+                    penerangan_jawapan: "120 × 2/5 = 48 L. Divide by three to get 16 L or 16,000 mL.",
+                    markah: 5, jenis_gambar: "Three small drums", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_042", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Container A holds 2.4 L of water. B holds 750 mL more than A. C holds half the total volume in A and B. D holds 1.2 L less than C. How much does D hold?",
+                    pilihan_jawapan: ["A. 1.8 kg? L", "B. 1.575 L", "C. 2.15 L", "D. 1.85 L"],
+                    jawapan_betul: "B. 1.575 L",
+                    penerangan_jawapan: "B holds 3.15 L. C holds (2.4 + 3.15) ÷ 2 = 2.775 L. D holds 2.775 − 1.2 = 1.575 L.",
+                    markah: 5, jenis_gambar: "Four containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_043", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A cuboid pond is 3 m long, 2 m wide and 50 cm deep. How many litres can it hold?",
+                    pilihan_jawapan: ["A. 3,000 L", "B. 300 L", "C. 30,000 L", "D. 30 L"],
+                    jawapan_betul: "A. 3,000 L",
+                    penerangan_jawapan: "3 × 2 × 0.5 = 3 m³. Each cubic metre holds 1,000 L, so the pond holds 3,000 L.",
+                    markah: 5, jenis_gambar: "Cuboid pond", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_044", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Lina makes 18.5 L of orange juice. She fills twelve 1.25 L bottles and shares the rest equally among five large cups. How many millilitres go into each cup?",
+                    pilihan_jawapan: ["A. 700 mL", "B. 650 mL", "C. 750 mL", "D. 800 mL"],
+                    jawapan_betul: "A. 700 mL",
+                    penerangan_jawapan: "The bottles use 15 L. Divide the remaining 3.5 L by five to get 700 mL.",
+                    markah: 5, jenis_gambar: "Bottles and cups", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_045", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A factory tank starts with 4,500 L. Each day 650 L is used and each night 300 L is added. How much remains after five complete days and nights?",
+                    pilihan_jawapan: ["A. 2,750 L", "B. 3,250 L", "C. 2,950 L", "D. 2,500 L"],
+                    jawapan_betul: "A. 2,750 L",
+                    penerangan_jawapan: "The daily decrease is 350 L. 4,500 − 5 × 350 = 2,750 L.",
+                    markah: 5, jenis_gambar: "Factory water tank", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_046", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Container P holds 4.2 L. Q holds 1.5 L less than P and R holds twice as much as Q. What is their total volume in litres?",
+                    pilihan_jawapan: ["A. 12.3 L", "B. 11.2 L", "C. 9.8 L", "D. 12.0 L"],
+                    jawapan_betul: "A. 12.3 L",
+                    penerangan_jawapan: "Q holds 2.7 L and R holds 5.4 L. Their total is 4.2 + 2.7 + 5.4 = 12.3 L.",
+                    markah: 5, jenis_gambar: "Three containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_047", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A reservoir normally supplies 24,500 L a day. After heavy rain the supply increases by 35%. How many litres are supplied that day?",
+                    pilihan_jawapan: ["A. 33,075 L", "B. 31,500 L", "C. 32,150 L", "D. 34,200 L"],
+                    jawapan_betul: "A. 33,075 L",
+                    penerangan_jawapan: "24,500 × 1.35 = 33,075 L.",
+                    markah: 5, jenis_gambar: "Reservoir", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_048", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Amir buys five 5 L tins of paint. He uses three quarters of the paint and shares the rest equally among four small tins. How many millilitres go into each?",
+                    pilihan_jawapan: ["A. 1,562.5 mL", "B. 1,250 mL", "C. 1,600 mL", "D. 1,450 mL"],
+                    jawapan_betul: "A. 1,562.5 mL",
+                    penerangan_jawapan: "A quarter of 25 L is 6.25 L. Divide 6,250 mL by four to get 1,562.5 mL.",
+                    markah: 5, jenis_gambar: "Paint tins", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_049", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "An aquarium is 80 cm long, 40 cm wide and 50 cm high. The water is 35 cm deep. How many litres of water are in the aquarium?",
+                    pilihan_jawapan: ["A. 112 L", "B. 160 L", "C. 96 L", "D. 128 L"],
+                    jawapan_betul: "A. 112 L",
+                    penerangan_jawapan: "80 × 40 × 35 = 112,000 cm³. Divide by 1,000 to get 112 L.",
+                    markah: 5, jenis_gambar: "Aquarium", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_050", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Liquids A, B and C are mixed in the ratio 2 : 3 : 5. C has a volume of 750 mL. What is the total volume in litres?",
+                    pilihan_jawapan: ["A. 1.5 L", "B. 2.0 L", "C. 1.25 L", "D. 1.75 L"],
+                    jawapan_betul: "A. 1.5 L",
+                    penerangan_jawapan: "Five parts are 750 mL, so ten parts are 1,500 mL or 1.5 L.",
+                    markah: 5, jenis_gambar: "Liquid mixture", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_051", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A tanker carries 12,500 L of petrol. It delivers 3,450 L and 4,800 L to the first two stations and shares the remainder equally between the third and fourth. How many litres does the fourth station get?",
+                    pilihan_jawapan: ["A. 2,125 L", "B. 1,950 L", "C. 2,250 L", "D. 2,050 L"],
+                    jawapan_betul: "A. 2,125 L",
+                    penerangan_jawapan: "12,500 − 3,450 − 4,800 = 4,250 L. Divide by two to get 2,125 L.",
+                    markah: 5, jenis_gambar: "Petrol tanker", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_052", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Six 1.5 L bottles are filled with apple juice. Pupils drink 3.4 L, then share the remainder equally among eight cups. How many millilitres go into each cup?",
+                    pilihan_jawapan: ["A. 700 mL", "B. 650 mL", "C. 750 mL", "D. 600 mL"],
+                    jawapan_betul: "A. 700 mL",
+                    penerangan_jawapan: "9 − 3.4 = 5.6 L. Divide 5,600 mL by eight to get 700 mL.",
+                    markah: 5, jenis_gambar: "Juice bottles and cups", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_053", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A container has 45 L of water. It fills twenty-five 750 mL bottles. How many litres remain?",
+                    pilihan_jawapan: ["A. 26.25 L", "B. 27.5 L", "C. 25.75 L", "D. 28.0 L"],
+                    jawapan_betul: "A. 26.25 L",
+                    penerangan_jawapan: "The bottles use 18.75 L. Subtract from 45 L to get 26.25 L.",
+                    markah: 5, jenis_gambar: "Filling bottles", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_054", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A bottle holds 2.5 L of floor cleaner. Each wash uses 125 mL, and the floor is washed three times a week. For how many complete weeks is there enough cleaner?",
+                    pilihan_jawapan: ["A. 6 weeks", "B. 5 weeks", "C. 7 weeks", "D. 8 weeks"],
+                    jawapan_betul: "A. 6 weeks",
+                    penerangan_jawapan: "2,500 ÷ 125 = 20 washes. This covers six complete weeks with enough left for two more washes.",
+                    markah: 5, jenis_gambar: "Floor cleaner", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_055", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Container A holds 3 L 200 mL. B holds 1 L 400 mL more than A. C holds half the combined volume of A and B. Find the total volume in litres.",
+                    pilihan_jawapan: ["A. 11.7 L", "B. 10.8 L", "C. 12.0 L", "D. 9.6 L"],
+                    jawapan_betul: "A. 11.7 L",
+                    penerangan_jawapan: "A holds 3.2 L, B holds 4.6 L and C holds 3.9 L. Together they hold 11.7 L.",
+                    markah: 5, jenis_gambar: "Three containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_056", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A paddling pool is 5 m long, 3 m wide and 40 cm deep. How long does it take to fill at a flow rate of 150 L per minute?",
+                    pilihan_jawapan: ["A. 40 minutes", "B. 35 minutes", "C. 45 minutes", "D. 50 minutes"],
+                    jawapan_betul: "A. 40 minutes",
+                    penerangan_jawapan: "The pool holds 5 × 3 × 0.4 = 6 m³ or 6,000 L. Divide by 150 to get 40 minutes.",
+                    markah: 5, jenis_gambar: "Paddling pool", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_057", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Noraini makes 12.5 L of tea. She fills twenty 500 mL flasks and pours the rest into one large mug. How many litres go into the mug?",
+                    pilihan_jawapan: ["A. 2.5 L", "B. 2.0 L", "C. 3.0 L", "D. 1.5 L"],
+                    jawapan_betul: "A. 2.5 L",
+                    penerangan_jawapan: "The flasks take 10 L. Subtract from 12.5 L to get 2.5 L.",
+                    markah: 5, jenis_gambar: "Tea flasks", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_058", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A cuboid tank has a base area of 2 m² and is 1.5 m high. Water reaches two thirds of its height. How many litres does it contain?",
+                    pilihan_jawapan: ["A. 2,000 L", "B. 1,500 L", "C. 2,500 L", "D. 1,800 L"],
+                    jawapan_betul: "A. 2,000 L",
+                    penerangan_jawapan: "The water is 1 m deep, so its volume is 2 m³ or 2,000 L.",
+                    markah: 5, jenis_gambar: "Cuboid tank", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_059", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four 2.25 L bottles of cordial are mixed with 15 L of water. The drink is shared equally among 50 small jugs. How many millilitres go into each jug?",
+                    pilihan_jawapan: ["A. 480 mL", "B. 500 mL", "C. 450 mL", "D. 520 mL"],
+                    jawapan_betul: "A. 480 mL",
+                    penerangan_jawapan: "4 × 2.25 + 15 = 24 L. Divide 24,000 mL by 50 to get 480 mL.",
+                    markah: 5, jenis_gambar: "Drink mixture", deskripsi_gambar: ""
+                },
+                {
+                    id: "IS_K_060", topik: "Volume of Liquid", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Eight measuring cylinders each contain 450 mL of liquid. One third of the total spills. How many litres remain?",
+                    pilihan_jawapan: ["A. 2.4 L", "B. 2.7 L", "C. 2.1 L", "D. 3.0 L"],
+                    jawapan_betul: "A. 2.4 L",
+                    penerangan_jawapan: "The total is 3,600 mL. Two thirds remain, giving 2,400 mL or 2.4 L.",
+                    markah: 5, jenis_gambar: "Measuring cylinders", deskripsi_gambar: ""
+                }
+            ],
+            3: [ // TOPIK 3: Jisim (60 Questions)
+                // --- MUDAH (1-20) ---
+                {
+                    id: "JS_M_001", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Convert 3 kg 400 g to grams.",
+                    pilihan_jawapan: ["A. 3,400 g", "B. 3,040 g", "C. 340 g", "D. 34,000 g"],
+                    jawapan_betul: "A. 3,400 g",
+                    penerangan_jawapan: "3,000 + 400 = 3,400 g.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_002", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Isi Tempat Kosong",
+                    soalan: "Complete 5,200 g = _____ kg _____ g. Enter the number of whole kilograms only.",
+                    jawapan_betul: "5",
+                    penerangan_jawapan: "5,200 g equals 5 kg 200 g, so enter 5.",
+                    markah: 5, jenis_gambar: "Mixed units", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_003", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "How many grams are in 4.2 kg?",
+                    pilihan_jawapan: ["A. 420 g", "B. 4,200 g", "C. 42 g", "D. 42,000 g"],
+                    jawapan_betul: "B. 4,200 g",
+                    penerangan_jawapan: "4.2 × 1,000 = 4,200 g.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_004", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Add 2 kg 300 g and 1 kg 500 g.",
+                    pilihan_jawapan: ["A. 3 kg 800 g", "B. 3 kg 700 g", "C. 4 kg 100 g", "D. 3 kg 600 g"],
+                    jawapan_betul: "A. 3 kg 800 g",
+                    penerangan_jawapan: "The total is 3,800 g, or 3 kg 800 g.",
+                    markah: 5, jenis_gambar: "Two masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_005", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Write 750 g in kilograms as a decimal.",
+                    pilihan_jawapan: ["A. 0.75 kg", "B. 7.5 kg", "C. 0.075 kg", "D. 75 kg"],
+                    jawapan_betul: "A. 0.75 kg",
+                    penerangan_jawapan: "750 ÷ 1,000 = 0.75 kg.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_006", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A box and its contents have a mass of 6.5 kg. Items with a mass of 1,800 g are removed. What is the remaining mass in grams?",
+                    pilihan_jawapan: ["A. 4,700 g", "B. 4,800 g", "C. 5,300 g", "D. 4,500 g"],
+                    jawapan_betul: "A. 4,700 g",
+                    penerangan_jawapan: "6,500 − 1,800 = 4,700 g.",
+                    markah: 5, jenis_gambar: "Box and contents", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_007", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which unit is most suitable for measuring the mass of an apple?",
+                    pilihan_jawapan: ["A. Milligram", "B. Gram", "C. Kilogram", "D. Tonne"],
+                    jawapan_betul: "B. Gram",
+                    penerangan_jawapan: "Grams are suitable for measuring the mass of small objects.",
+                    markah: 5, jenis_gambar: "Apple", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_008", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 5 × 450 g. Give your answer in kilograms and grams.",
+                    pilihan_jawapan: ["A. 2 kg 250 g", "B. 2 kg 150 g", "C. 2 kg 350 g", "D. 2 kg 500 g"],
+                    jawapan_betul: "A. 2 kg 250 g",
+                    penerangan_jawapan: "5 × 450 = 2,250 g, or 2 kg 250 g.",
+                    markah: 5, jenis_gambar: "Equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_009", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many grams are in 1 kg?",
+                    pilihan_jawapan: ["A. 10 g", "B. 100 g", "C. 1,000 g", "D. 10,000 g"],
+                    jawapan_betul: "C. 1,000 g",
+                    penerangan_jawapan: "1 kg = 1,000 g.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_010", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Subtract 2 kg 300 g from 8 kg.",
+                    pilihan_jawapan: ["A. 5 kg 700 g", "B. 6 kg 700 g", "C. 5 kg 300 g", "D. 6 kg 300 g"],
+                    jawapan_betul: "A. 5 kg 700 g",
+                    penerangan_jawapan: "8,000 − 2,300 = 5,700 g, or 5 kg 700 g.",
+                    markah: 5, jenis_gambar: "Mass difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_011", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 4,600 g in kilograms as a decimal.",
+                    pilihan_jawapan: ["A. 4.6 kg", "B. 46 kg", "C. 0.46 kg", "D. 4.06 kg"],
+                    jawapan_betul: "A. 4.6 kg",
+                    penerangan_jawapan: "4,600 ÷ 1,000 = 4.6 kg.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_012", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 7 kg 200 g by four.",
+                    pilihan_jawapan: ["A. 1 kg 800 g", "B. 1 kg 700 g", "C. 1 kg 900 g", "D. 1 kg 600 g"],
+                    jawapan_betul: "A. 1 kg 800 g",
+                    penerangan_jawapan: "7,200 ÷ 4 = 1,800 g, or 1 kg 800 g.",
+                    markah: 5, jenis_gambar: "Four equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_013", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "Which instrument is used to weigh fruit in a supermarket?",
+                    pilihan_jawapan: ["A. Ruler", "B. Digital weighing scales", "C. Stopwatch", "D. Measuring cylinder"],
+                    jawapan_betul: "B. Digital weighing scales",
+                    penerangan_jawapan: "Digital weighing scales measure the mass of fruit.",
+                    markah: 5, jenis_gambar: "Supermarket", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_014", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 3.5 kg + 850 g in grams.",
+                    pilihan_jawapan: ["A. 4,350 g", "B. 3,950 g", "C. 4,250 g", "D. 4,450 g"],
+                    jawapan_betul: "A. 4,350 g",
+                    penerangan_jawapan: "3,500 + 850 = 4,350 g.",
+                    markah: 5, jenis_gambar: "Two masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_015", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Convert 350 g to kilograms.",
+                    pilihan_jawapan: ["A. 0.35 kg", "B. 3.5 kg", "C. 0.035 kg", "D. 35 kg"],
+                    jawapan_betul: "A. 0.35 kg",
+                    penerangan_jawapan: "350 ÷ 1,000 = 0.35 kg.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_016", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "How many grams are in 0.25 kg?",
+                    pilihan_jawapan: ["A. 25 g", "B. 250 g", "C. 2,500 g", "D. 2.5 g"],
+                    jawapan_betul: "B. 250 g",
+                    penerangan_jawapan: "0.25 × 1,000 = 250 g.",
+                    markah: 5, jenis_gambar: "Quarter kilogram", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_017", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Find the difference between 5 kg and 3 kg 400 g.",
+                    pilihan_jawapan: ["A. 1 kg 600 g", "B. 1 kg 400 g", "C. 2 kg 600 g", "D. 1.5 kg"],
+                    jawapan_betul: "A. 1 kg 600 g",
+                    penerangan_jawapan: "5,000 − 3,400 = 1,600 g, or 1 kg 600 g.",
+                    markah: 5, jenis_gambar: "Mass difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_018", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Express 125 g as a fraction of a kilogram in its simplest form.",
+                    pilihan_jawapan: ["A. 1/8 kg", "B. 1/4 kg", "C. 1/2 kg", "D. 3/4 kg"],
+                    jawapan_betul: "A. 1/8 kg",
+                    penerangan_jawapan: "125/1,000 simplifies to 1/8 kg.",
+                    markah: 5, jenis_gambar: "Fraction of a kilogram", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_019", topik: "Mass", tahap: "Mudah", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 6 × 350 g. Give your answer in kilograms and grams.",
+                    pilihan_jawapan: ["A. 2 kg 100 g", "B. 2 kg 000 g", "C. 2 kg 200 g", "D. 1 kg 900 g"],
+                    jawapan_betul: "A. 2 kg 100 g",
+                    penerangan_jawapan: "6 × 350 = 2,100 g, or 2 kg 100 g.",
+                    markah: 5, jenis_gambar: "Equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_M_020", topik: "Mass", tahap: "Mudah", aras_kognitif: "Mengingat", mod_permainan: "Objektif",
+                    soalan: "What is the symbol for gram?",
+                    pilihan_jawapan: ["A. m", "B. kg", "C. g", "D. mg"],
+                    jawapan_betul: "C. g",
+                    penerangan_jawapan: "The symbol for gram is g.",
+                    markah: 5, jenis_gambar: "Unit symbols", deskripsi_gambar: ""
+                },
+                // --- SEDERHANA (21-40) ---
+                {
+                    id: "JS_S_021", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mum buys 5 kg of rice. She uses 1 kg 750 g for a feast and 1.2 kg for porridge. How many grams of rice remain?",
+                    pilihan_jawapan: ["A. 2,050 g", "B. 2,150 g", "C. 1,950 g", "D. 2,250 g"],
+                    jawapan_betul: "A. 2,050 g",
+                    penerangan_jawapan: "5,000 − 1,750 − 1,200 = 2,050 g.",
+                    markah: 5, jenis_gambar: "Rice", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_022", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "A box of books has a mass of 12.4 kg. What is the total mass of five identical boxes in kilograms?",
+                    pilihan_jawapan: ["A. 62.0 kg", "B. 60.0 kg", "C. 61.5 kg", "D. 63.0 kg"],
+                    jawapan_betul: "A. 62.0 kg",
+                    penerangan_jawapan: "5 × 12.4 = 62 kg.",
+                    markah: 5, jenis_gambar: "Book boxes", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_023", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Ali has a mass of 42.5 kg. His sibling is 12 kg 800 g lighter. What is their combined mass in kilograms?",
+                    pilihan_jawapan: ["A. 72.2 kg", "B. 71.5 kg", "C. 73.0 kg", "D. 70.8 kg"],
+                    jawapan_betul: "A. 72.2 kg",
+                    penerangan_jawapan: "His sibling has a mass of 42.5 − 12.8 = 29.7 kg. Together they have a mass of 72.2 kg.",
+                    markah: 5, jenis_gambar: "Two siblings", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_024", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Three bags of flour have masses of 1.2 kg, 850 g and 2 kg 300 g. Find their total mass in kilograms.",
+                    pilihan_jawapan: ["A. 4.35 kg", "B. 4.15 kg", "C. 4.5 kg", "D. 4.25 kg"],
+                    jawapan_betul: "A. 4.35 kg",
+                    penerangan_jawapan: "1.2 + 0.85 + 2.3 = 4.35 kg.",
+                    markah: 5, jenis_gambar: "Flour bags", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_025", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 6,045 g in kilograms as a decimal.",
+                    pilihan_jawapan: ["A. 6.045 kg", "B. 6.45 kg", "C. 60.45 kg", "D. 6.405 kg"],
+                    jawapan_betul: "A. 6.045 kg",
+                    penerangan_jawapan: "6,045 ÷ 1,000 = 6.045 kg.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_026", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A basket contains 15 kg of fruit. Two fifths of the fruit by mass is oranges, and the rest is apples. Find the mass of the apples in grams.",
+                    pilihan_jawapan: ["A. 9,000 g", "B. 6,000 g", "C. 7,500 g", "D. 8,500 g"],
+                    jawapan_betul: "A. 9,000 g",
+                    penerangan_jawapan: "Three fifths of 15,000 g is 9,000 g.",
+                    markah: 5, jenis_gambar: "Apples and oranges", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_027", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Divide 24 kg 500 g by five. Give your answer in kilograms.",
+                    pilihan_jawapan: ["A. 4.9 kg", "B. 4.8 kg", "C. 5.1 kg", "D. 4.75 kg"],
+                    jawapan_betul: "A. 4.9 kg",
+                    penerangan_jawapan: "24.5 ÷ 5 = 4.9 kg.",
+                    markah: 5, jenis_gambar: "Five equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_028", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Kumar buys three chickens with a total mass of 6.8 kg. Two have masses of 2.2 kg and 2 kg 400 g. What is the mass of the third in grams?",
+                    pilihan_jawapan: ["A. 2,200 g", "B. 2,100 g", "C. 2,300 g", "D. 2,000 g"],
+                    jawapan_betul: "A. 2,200 g",
+                    penerangan_jawapan: "6,800 − 2,200 − 2,400 = 2,200 g.",
+                    markah: 5, jenis_gambar: "Three chickens", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_029", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 8 × (1 kg 650 g). Give your answer in kilograms.",
+                    pilihan_jawapan: ["A. 13.2 kg", "B. 12.8 kg", "C. 13.6 kg", "D. 12.5 kg"],
+                    jawapan_betul: "A. 13.2 kg",
+                    penerangan_jawapan: "8 × 1.65 = 13.2 kg.",
+                    markah: 5, jenis_gambar: "Eight equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_030", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A lorry carries 3.5 tonnes of rice and unloads 1,200 kg. How many kilograms remain?",
+                    pilihan_jawapan: ["A. 2,300 kg", "B. 2,200 kg", "C. 2,400 kg", "D. 2,100 kg"],
+                    jawapan_betul: "A. 2,300 kg",
+                    penerangan_jawapan: "3,500 − 1,200 = 2,300 kg.",
+                    markah: 5, jenis_gambar: "Lorry carrying rice", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_031", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Subtract 4 kg 750 g from 9 kg 100 g.",
+                    pilihan_jawapan: ["A. 4 kg 350 g", "B. 4 kg 250 g", "C. 5.1 kg", "D. 4 kg 450 g"],
+                    jawapan_betul: "A. 4 kg 350 g",
+                    penerangan_jawapan: "9,100 − 4,750 = 4,350 g, or 4 kg 350 g.",
+                    markah: 5, jenis_gambar: "Mass difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_032", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Zaiton shares 4.5 kg of flour equally among twelve packets. What is the mass of each packet in grams?",
+                    pilihan_jawapan: ["A. 375 g", "B. 350 g", "C. 400 g", "D. 425 g"],
+                    jawapan_betul: "A. 375 g",
+                    penerangan_jawapan: "4,500 ÷ 12 = 375 g.",
+                    markah: 5, jenis_gambar: "Flour packets", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_033", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Write 8,450 g in kilograms and grams.",
+                    pilihan_jawapan: ["A. 8 kg 450 g", "B. 84 kg 50 g", "C. 8 kg 45 g", "D. 80 kg 450 g"],
+                    jawapan_betul: "A. 8 kg 450 g",
+                    penerangan_jawapan: "8,450 g = 8 kg 450 g.",
+                    markah: 5, jenis_gambar: "Mixed units", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_034", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four school bags have masses of 2.1 kg, 1.85 kg, 2.3 kg and 1.95 kg. What is their total mass in kilograms?",
+                    pilihan_jawapan: ["A. 8.2 kg", "B. 8.0 kg", "C. 8.4 kg", "D. 7.9 kg"],
+                    jawapan_betul: "A. 8.2 kg",
+                    penerangan_jawapan: "2.1 + 1.85 + 2.3 + 1.95 = 8.2 kg.",
+                    markah: 5, jenis_gambar: "School bags", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_035", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Calculate 15.6 kg ÷ 4. Give your answer in grams.",
+                    pilihan_jawapan: ["A. 3,900 g", "B. 3,800 g", "C. 4,100 g", "D. 3,750 g"],
+                    jawapan_betul: "A. 3,900 g",
+                    penerangan_jawapan: "15,600 ÷ 4 = 3,900 g.",
+                    markah: 5, jenis_gambar: "Four equal masses", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_036", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A 2.4 kg cake is cut into eight equal slices. Amri eats three. How many grams of cake remain?",
+                    pilihan_jawapan: ["A. 1,500 g", "B. 1,200 g", "C. 1,800 g", "D. 900 g"],
+                    jawapan_betul: "A. 1,500 g",
+                    penerangan_jawapan: "Each slice is 300 g. The five remaining slices total 1,500 g.",
+                    markah: 5, jenis_gambar: "Cake slices", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_037", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Convert 0.085 kg to grams.",
+                    pilihan_jawapan: ["A. 8.5 g", "B. 85 g", "C. 850 g", "D. 0.85 g"],
+                    jawapan_betul: "B. 85 g",
+                    penerangan_jawapan: "0.085 × 1,000 = 85 g.",
+                    markah: 5, jenis_gambar: "Mass scale", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_038", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Ali picks 12.5 kg of mangoes and sells 8.75 kg. He shares the remainder equally among three neighbours. How many grams does each receive?",
+                    pilihan_jawapan: ["A. 1,250 g", "B. 1,500 g", "C. 1,150 g", "D. 1,350 g"],
+                    jawapan_betul: "A. 1,250 g",
+                    penerangan_jawapan: "12,500 − 8,750 = 3,750 g. Divide by three to get 1,250 g.",
+                    markah: 5, jenis_gambar: "Mangoes", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_039", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Memahami", mod_permainan: "Objektif",
+                    soalan: "Find the difference between 9.2 kg and 5 kg 600 g in grams.",
+                    pilihan_jawapan: ["A. 3,600 g", "B. 3,400 g", "C. 3,800 g", "D. 3,200 g"],
+                    jawapan_betul: "A. 3,600 g",
+                    penerangan_jawapan: "9,200 − 5,600 = 3,600 g.",
+                    markah: 5, jenis_gambar: "Mass difference", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_S_040", topik: "Mass", tahap: "Sederhana", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A container carries 48 boxes, each with a mass of 3.5 kg. What is the total mass of the boxes in kilograms?",
+                    pilihan_jawapan: ["A. 168 kg", "B. 160 kg", "C. 175 kg", "D. 156 kg"],
+                    jawapan_betul: "A. 168 kg",
+                    penerangan_jawapan: "48 × 3.5 = 168 kg.",
+                    markah: 5, jenis_gambar: "Container and boxes", deskripsi_gambar: ""
+                },
+                // --- SUKAR (41-60) ---
+                {
+                    id: "JS_K_041", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "An empty box has a mass of 1.2 kg. With 25 identical books inside, it has a mass of 26.2 kg. What is the mass of one book in grams?",
+                    pilihan_jawapan: ["A. 1,000 g", "B. 960 g", "C. 1,040 g", "D. 920 g"],
+                    jawapan_betul: "A. 1,000 g",
+                    penerangan_jawapan: "The books have a combined mass of 25 kg. Each has a mass of 1,000 g.",
+                    markah: 5, jenis_gambar: "Box of books", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_042", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Parcel P has a mass of 3.4 kg. Q is 850 g heavier than P. R has twice the mass of Q. S is 1.5 kg lighter than R. Find the total mass in kilograms.",
+                    pilihan_jawapan: ["A. 23.15 kg", "B. 19.5 kg", "C. 21.0 kg", "D. 18.8 kg"],
+                    jawapan_betul: "A. 23.15 kg",
+                    penerangan_jawapan: "The four masses are 3.4 kg, 4.25 kg, 8.5 kg and 7 kg. Their sum is 23.15 kg.",
+                    markah: 5, jenis_gambar: "Four parcels", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_043", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A lorry carries 4.5 tonnes of oil palm fruit. First it unloads 1,250 kg, then one third of the remaining load. How many kilograms remain? Round to two decimal places.",
+                    pilihan_jawapan: ["A. 2,166.67 kg", "B. 2,100 kg", "C. 2,250 kg", "D. 2,000 kg"],
+                    jawapan_betul: "A. 2,166.67 kg",
+                    penerangan_jawapan: "After the first stop 3,250 kg remain. Two thirds of 3,250 kg is about 2,166.67 kg.",
+                    markah: 5, jenis_gambar: "Lorry carrying oil palm fruit", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_044", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Salma gives two fifths of a 3.6 kg cake to her neighbours. She cuts the remainder into six equal slices. How many grams are in each slice?",
+                    pilihan_jawapan: ["A. 360 g", "B. 400 g", "C. 320 g", "D. 450 g"],
+                    jawapan_betul: "A. 360 g",
+                    penerangan_jawapan: "Three fifths of 3,600 g is 2,160 g. Divide by six to get 360 g.",
+                    markah: 5, jenis_gambar: "Cake slices", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_045", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A warehouse starts with 120 sacks of rice, each weighing 10 kg. Each week it sells 15% of the stock it has at the start of that week. How many kilograms remain after two weeks?",
+                    pilihan_jawapan: ["A. 867 kg", "B. 850 kg", "C. 950 kg", "D. 800 kg"],
+                    jawapan_betul: "A. 867 kg",
+                    penerangan_jawapan: "Multiply 1,200 kg by 0.85 twice. The result is 867 kg.",
+                    markah: 5, jenis_gambar: "Rice stock", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_046", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Container A holds 4.5 kg of ground coffee. B holds 1.25 kg less than A. C holds three quarters of the combined mass in A and B. What is the total mass in kilograms? Round to two decimal places.",
+                    pilihan_jawapan: ["A. 13.56 kg", "B. 12.4 kg", "C. 14.2 kg", "D. 13.1 kg"],
+                    jawapan_betul: "A. 13.56 kg",
+                    penerangan_jawapan: "A and B hold 7.75 kg altogether. Add 5.8125 kg for C to get 13.5625 kg, which rounds to 13.56 kg.",
+                    markah: 5, jenis_gambar: "Coffee containers", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_047", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A factory produces 250 kg of crisps. It packs 60% of them into 250 g packets. How many packets does it fill?",
+                    pilihan_jawapan: ["A. 600 packets", "B. 500 packets", "C. 750 packets", "D. 450 packets"],
+                    jawapan_betul: "A. 600 packets",
+                    penerangan_jawapan: "60% of 250 kg is 150,000 g. Divide by 250 to get 600 packets.",
+                    markah: 5, jenis_gambar: "Crisp packets", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_048", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four pupils have a mean mass of 38.5 kg. With Amir included, the five pupils have a mean mass of 40 kg. What is Amir’s mass?",
+                    pilihan_jawapan: ["A. 46 kg", "B. 45.0 kg", "C. 47.0 kg", "D. 48.2 kg"],
+                    jawapan_betul: "A. 46 kg",
+                    penerangan_jawapan: "5 × 40 − 4 × 38.5 = 46 kg.",
+                    markah: 5, jenis_gambar: "Mean mass", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_049", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Ramli’s goats have a combined mass of 320 kg. Each goat’s mass increases by 12.5%. What is their new total mass?",
+                    pilihan_jawapan: ["A. 360 kg", "B. 350 kg", "C. 375 kg", "D. 355 kg"],
+                    jawapan_betul: "A. 360 kg",
+                    penerangan_jawapan: "The increase is 40 kg. Add it to 320 kg to get 360 kg.",
+                    markah: 5, jenis_gambar: "Goats", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_050", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four gardeners share 1.8 tonnes of fertiliser equally. Each sells 350 kg. How many kilograms does each have left?",
+                    pilihan_jawapan: ["A. 100 kg", "B. 150 kg", "C. 120 kg", "D. 80 kg"],
+                    jawapan_betul: "A. 100 kg",
+                    penerangan_jawapan: "1,800 ÷ 4 = 450 kg each. Subtract 350 kg to get 100 kg.",
+                    markah: 5, jenis_gambar: "Fertiliser", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_051", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four boxes contain 12.5 kg of goods each. Fifteen per cent of the goods are discarded. The remaining goods are shared equally among five smaller boxes. What mass of goods is in each box?",
+                    pilihan_jawapan: ["A. 8.5 kg", "B. 8.0 kg", "C. 9.0 kg", "D. 7.5 kg"],
+                    jawapan_betul: "A. 8.5 kg",
+                    penerangan_jawapan: "85% of 50 kg is 42.5 kg. Divide by five to get 8.5 kg.",
+                    markah: 5, jenis_gambar: "Goods in boxes", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_052", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mr Hassan picks 45 kg of mangoes. Thirty per cent are grade A by mass and 50% are grade B. The rest are grade C. Find the difference in mass between grades A and C.",
+                    pilihan_jawapan: ["A. 4.5 kg", "B. 8 kg", "C. 10 kg", "D. 7.5 kg"],
+                    jawapan_betul: "A. 4.5 kg",
+                    penerangan_jawapan: "Grade C makes up 20%. The difference is 10% of 45 kg, or 4.5 kg.",
+                    markah: 5, jenis_gambar: "Mango grades", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_053", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "An empty container has a mass of 1.2 tonnes. Its maximum total mass is 2.5 tonnes. How many boxes of 15 kg can it carry at most?",
+                    pilihan_jawapan: ["A. 86 boxes", "B. 80 boxes", "C. 90 boxes", "D. 75 boxes"],
+                    jawapan_betul: "A. 86 boxes",
+                    penerangan_jawapan: "It can carry 1,300 kg. 86 boxes weigh 1,290 kg, while 87 would exceed the limit.",
+                    markah: 5, jenis_gambar: "Loading boxes", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_054", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A bronze jar has a mass of 14.8 kg. Filled with silver coins, it has a mass of 42.4 kg. Each coin has a mass of 20 g. How many coins are inside?",
+                    pilihan_jawapan: ["A. 1,380 coins", "B. 1,400 coins", "C. 1,250 coins", "D. 1,500 coins"],
+                    jawapan_betul: "A. 1,380 coins",
+                    penerangan_jawapan: "The coins have a total mass of 27,600 g. Divide by 20 to get 1,380 coins.",
+                    markah: 5, jenis_gambar: "Jar of coins", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_055", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Oil drum P has a mass of 45 kg. Q is 12.5 kg heavier than P. R has half the combined mass of P and Q. What is their total mass in kilograms?",
+                    pilihan_jawapan: ["A. 153.75 kg", "B. 148.0 kg", "C. 160.0 kg", "D. 145.5 kg"],
+                    jawapan_betul: "A. 153.75 kg",
+                    penerangan_jawapan: "Q has a mass of 57.5 kg and R has a mass of 51.25 kg. The total is 153.75 kg.",
+                    markah: 5, jenis_gambar: "Three oil drums", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_056", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Mrs Rosnah buys 8 kg of beef. She uses 2.4 kg for rendang and freezes 3.5 kg. She shares the remainder equally among five neighbours. How many grams does each receive?",
+                    pilihan_jawapan: ["A. 420 g", "B. 400 g", "C. 450 g", "D. 380 g"],
+                    jawapan_betul: "A. 420 g",
+                    penerangan_jawapan: "8,000 − 2,400 − 3,500 = 2,100 g. Divide by five to get 420 g.",
+                    markah: 5, jenis_gambar: "Sharing beef", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_057", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A lorry carries 400 kg of rice. It has three 50 kg sacks, ten 10 kg sacks and some 5 kg sacks. How many 5 kg sacks does it carry?",
+                    pilihan_jawapan: ["A. 30 sacks", "B. 12 sacks", "C. 8 sacks", "D. 15 sacks"],
+                    jawapan_betul: "A. 30 sacks",
+                    penerangan_jawapan: "The larger sacks total 250 kg. Divide the remaining 150 kg by five to get 30 sacks.",
+                    markah: 5, jenis_gambar: "Rice sacks", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_058", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Four iron blocks have masses of 14.5 kg, 12.8 kg, 16.2 kg and 13.5 kg. They are melted down to make five equal ingots. What is the mass of each ingot in grams?",
+                    pilihan_jawapan: ["A. 11,400 g", "B. 11,500 g", "C. 11,200 g", "D. 11,800 g"],
+                    jawapan_betul: "A. 11,400 g",
+                    penerangan_jawapan: "The blocks total 57 kg. Divide 57,000 g by five to get 11,400 g.",
+                    markah: 5, jenis_gambar: "Iron ingots", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_059", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "Three boxes have a mean mass of 18.5 kg. A has a mass of 15.2 kg and B is 4.5 kg heavier than A. Find the mass of C in kilograms.",
+                    pilihan_jawapan: ["A. 20.6 kg", "B. 16.2 kg", "C. 15.0 kg", "D. 16.5 kg"],
+                    jawapan_betul: "A. 20.6 kg",
+                    penerangan_jawapan: "The total is 55.5 kg. Subtract 15.2 kg and 19.7 kg to get 20.6 kg.",
+                    markah: 5, jenis_gambar: "Three boxes", deskripsi_gambar: ""
+                },
+                {
+                    id: "JS_K_060", topik: "Mass", tahap: "Sukar", aras_kognitif: "Mengaplikasi", mod_permainan: "Objektif",
+                    soalan: "A factory processes 1.2 tonnes of cassava. It discards 25% during preparation. The crisps have 40% of the mass of the prepared cassava. How many kilograms of crisps are made?",
+                    pilihan_jawapan: ["A. 360 kg", "B. 400 kg", "C. 320 kg", "D. 450 kg"],
+                    jawapan_betul: "A. 360 kg",
+                    penerangan_jawapan: "75% of 1,200 kg is 900 kg. 40% of 900 kg is 360 kg.",
+                    markah: 5, jenis_gambar: "Cassava crisps", deskripsi_gambar: ""
+                }
+            ]
+        };
+
+        // --- CORE NAVIGATION & RENDER FUNCTIONS ---
+        window.onload = function() {
+            // Check saved users
+            const activeUser = schoolStorage.getItem('edu_kidz_active_user');
+            if (activeUser) {
+                appState.currentUser = JSON.parse(activeUser);
+                appState.currentView = 'menu';
+            } else {
+                appState.currentView = 'auth';
+            }
+            renderApp();
+        };
+
+        function renderApp() {
+            const container = document.getElementById('view-container');
+            const headerStatus = document.getElementById('user-status-container');
+            
+            // Render Header Status if logged in
+            if (appState.currentUser) {
+                headerStatus.innerHTML = `
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                            ${appState.currentUser.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-bold text-slate-800">${appState.currentUser.username}</p>
+                            <p class="text-[10px] text-slate-500">Marks: ${appState.currentUser.totalScore || 0}</p>
+                        </div>
+                    </div>
+                    <button onclick="goToMenu()" class="p-2 text-slate-600 hover:text-indigo-600 rounded-xl hover:bg-slate-100 transition" title="Main Menu">
+                        <i class="fa-solid fa-house"></i>
+                    </button>
+                    <button onclick="logoutUser()" class="p-2 text-rose-500 hover:text-rose-600 rounded-xl hover:bg-rose-50 transition" title="Log Out">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                `;
+            } else {
+                headerStatus.innerHTML = `<span class="text-xs font-medium text-slate-500">Register or log in to play.</span>`;
+            }
+
+            // Render Views
+            switch(appState.currentView) {
+                case 'auth':
+                    container.innerHTML = renderAuthView();
+                    break;
+                case 'menu':
+                    container.innerHTML = renderMainMenuView();
+                    break;
+                case 'topic_select':
+                    container.innerHTML = renderTopicSelectView();
+                    break;
+                case 'level_select':
+                    container.innerHTML = renderLevelSelectView();
+                    break;
+                case 'timer_select':
+                    container.innerHTML = renderTimerSelectView();
+                    break;
+                case 'game':
+                    container.innerHTML = renderGameView();
+                    initGameSession();
+                    break;
+                case 'result':
+                    container.innerHTML = renderResultView();
+                    break;
+                case 'progress':
+                    container.innerHTML = renderProgressView();
+                    break;
+                case 'leaderboard':
+                    container.innerHTML = renderLeaderboardView();
+                    break;
+                case 'profile':
+                    container.innerHTML = renderProfileView();
+                    break;
+                case 'howto':
+                    container.innerHTML = renderHowToView();
+                    break;
+                default:
+                    container.innerHTML = renderMainMenuView();
+            }
+        }
+
+        // --- VIEW TEMPLATES ---
+
+        function renderAuthView() {
+            return `
+                <div class="flex-1 flex items-center justify-center py-6">
+                    <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 max-w-md w-full p-8 md:p-10">
+                        <div class="text-center mb-8">
+                            <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-2xl mx-auto flex items-center justify-center text-white text-2xl shadow-lg mb-4 animate-bounce-subtle">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <h2 class="text-2xl font-extrabold text-slate-800">Welcome!</h2>
+                            <p class="text-sm text-slate-500 mt-1">Math Kids – Edu Kidz Year 6</p>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
+                            <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition">Log In</button>
+                            <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition">Register</button>
+                        </div>
+
+                        <!-- Login Form -->
+                        <div id="form-login" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">USERNAME</label>
+                                <input type="text" id="login-username" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="e.g. amir_tahun6">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                                <input type="password" id="login-password" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="••••••••">
+                            </div>
+                            <button onclick="handleLogin()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition mt-2">
+                                START PLAYING 🚀
+                            </button>
+                        </div>
+
+                        <!-- Register Form -->
+                        <div id="form-register" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">USERNAME</label>
+                                <input type="text" id="reg-username" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="e.g. amir_tahun6">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">FULL NAME</label>
+                                <input type="text" id="reg-fullname" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="Muhammad Amir bin Ali">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+                                <input type="password" id="reg-password" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="••••••••">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">CONFIRM PASSWORD</label>
+                                <input type="password" id="reg-confirm" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="••••••••">
+                            </div>
+                            <button onclick="handleRegister()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-200 transition mt-2">
+                                REGISTER AND PLAY ✨
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMainMenuView() {
+            const user = appState.currentUser;
+            return `
+                <div class="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full py-6">
+                    <div class="text-center mb-8">
+                        <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Year 6 KSSR Mathematics</span>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 mt-3">Practise Measurement</h2>
+                        <p class="text-slate-500 mt-1 text-sm">Welcome back, <span class="font-bold text-indigo-600">${user.fullname || user.username}</span>!</p>
+                    </div>
+
+                    <!-- User Quick Stats Summary -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+                            <p class="text-xs font-medium text-slate-400">Total Marks</p>
+                            <p class="text-2xl font-extrabold text-indigo-600 mt-1">${user.totalScore || 0}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+                            <p class="text-xs font-medium text-slate-400">Questions Answered</p>
+                            <p class="text-2xl font-extrabold text-violet-600 mt-1">${user.totalAnswered || 0}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+                            <p class="text-xs font-medium text-slate-400">Correct Answers</p>
+                            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${user.totalCorrect || 0}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+                            <p class="text-xs font-medium text-slate-400">Levels Completed</p>
+                            <p class="text-2xl font-extrabold text-amber-500 mt-1">${user.completedLevels ? user.completedLevels.length : 0} / 9</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Navigation Buttons Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <button onclick="goToView('topic_select')" class="p-5 bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-2xl shadow-lg shadow-indigo-200 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-xl text-white group-hover:scale-110 transition">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-lg">Start Playing</h3>
+                                <p class="text-xs text-indigo-100">Choose a topic and answer questions</p>
+                            </div>
+                        </button>
+
+                        <button onclick="goToView('progress')" class="p-5 bg-white hover:bg-slate-50 text-slate-800 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-base">My Progress</h3>
+                                <p class="text-xs text-slate-400">Review your results by topic</p>
+                            </div>
+                        </button>
+
+                        <button onclick="goToView('leaderboard')" class="p-5 bg-white hover:bg-slate-50 text-slate-800 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-base">Leaderboard</h3>
+                                <p class="text-xs text-slate-400">View the highest scores</p>
+                            </div>
+                        </button>
+
+                        <button onclick="goToView('profile')" class="p-5 bg-white hover:bg-slate-50 text-slate-800 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-violet-100 text-violet-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-base">Player Profile</h3>
+                                <p class="text-xs text-slate-400">Badges and account details</p>
+                            </div>
+                        </button>
+
+                        <button onclick="goToView('howto')" class="p-5 bg-white hover:bg-slate-50 text-slate-800 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-base">How to Play</h3>
+                                <p class="text-xs text-slate-400">Game guide</p>
+                            </div>
+                        </button>
+
+                        <button onclick="logoutUser()" class="p-5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-2xl shadow-sm border border-rose-100 flex items-center gap-4 group transition transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-rose-200 text-rose-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </div>
+                            <div class="text-left">
+                                <h3 class="font-bold text-base">Switch Player</h3>
+                                <p class="text-xs text-rose-400">Log out</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTopicSelectView() {
+            return `
+                <div class="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToMenu()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">Choose a Maths Topic</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Topic 1 -->
+                        <div onclick="selectTopic(1)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-indigo-500 cursor-pointer group transition transform hover:-translate-y-1 flex flex-col justify-between">
+                            <div>
+                                <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-ruler"></i>
+                                </div>
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Topic 1</span>
+                                <h3 class="text-lg font-bold text-slate-800 mt-2">Length, Distance and Space</h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Convert length units and solve perimeter and distance problems.</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-medium">
+                                <span>60 Questions</span>
+                                <span class="text-indigo-600 font-bold group-hover:translate-x-1 transition">Choose →</span>
+                            </div>
+                        </div>
+
+                        <!-- Topic 2 -->
+                        <div onclick="selectTopic(2)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-violet-500 cursor-pointer group transition transform hover:-translate-y-1 flex flex-col justify-between">
+                            <div>
+                                <div class="w-14 h-14 bg-violet-100 text-violet-600 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-bottle-water"></i>
+                                </div>
+                                <span class="text-xs font-bold text-violet-600 bg-violet-50 px-2.5 py-1 rounded-full">Topic 2</span>
+                                <h3 class="text-lg font-bold text-slate-800 mt-2">Volume of Liquid</h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Convert litres and millilitres and solve everyday volume problems.</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-medium">
+                                <span>60 Questions</span>
+                                <span class="text-violet-600 font-bold group-hover:translate-x-1 transition">Choose →</span>
+                            </div>
+                        </div>
+
+                        <!-- Topic 3 -->
+                        <div onclick="selectTopic(3)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-amber-500 cursor-pointer group transition transform hover:-translate-y-1 flex flex-col justify-between">
+                            <div>
+                                <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-weight-scale"></i>
+                                </div>
+                                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Topic 3</span>
+                                <h3 class="text-lg font-bold text-slate-800 mt-2">Mass</h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Convert grams and kilograms and solve everyday mass problems.</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-medium">
+                                <span>60 Questions</span>
+                                <span class="text-amber-600 font-bold group-hover:translate-x-1 transition">Choose →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLevelSelectView() {
+            return `
+                <div class="flex-1 flex flex-col justify-center max-w-3xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToView('topic_select')" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Choose a Topic
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">Choose a Difficulty Level</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Mudah -->
+                        <div onclick="selectLevel('Mudah')" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-emerald-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-face-smile"></i>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">🟢 EASY</span>
+                            <h3 class="text-lg font-bold text-slate-800 mt-3">20 Questions</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">Recall and understanding. Solve problems in one or two steps.</p>
+                        </div>
+
+                        <!-- Sederhana -->
+                        <div onclick="selectLevel('Sederhana')" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-amber-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-face-laugh"></i>
+                            </div>
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full">🟡 MEDIUM</span>
+                            <h3 class="text-lg font-bold text-slate-800 mt-3">20 Questions</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">Understanding and applying. Convert units and calculate.</p>
+                        </div>
+
+                        <!-- Sukar -->
+                        <div onclick="selectLevel('Sukar')" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-rose-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-fire"></i>
+                            </div>
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full">🔴 HARD</span>
+                            <h3 class="text-lg font-bold text-slate-800 mt-3">20 Questions</h3>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">Applying and reasoning. Solve multi-step word problems.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTimerSelectView() {
+            return `
+                <div class="flex-1 flex flex-col justify-center max-w-3xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToView('level_select')" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Choose a Difficulty Level
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">Choose a Time Limit</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 30 Seconds -->
+                        <div onclick="startGameWithTimer(30)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-indigo-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-stopwatch"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800">30 Seconds</h3>
+                            <p class="text-xs text-slate-500 mt-2">30 seconds per question.</p>
+                        </div>
+
+                        <!-- 1 Minute -->
+                        <div onclick="startGameWithTimer(60)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-indigo-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800">1 Minute</h3>
+                            <p class="text-xs text-slate-500 mt-2">60 seconds per question.</p>
+                        </div>
+
+                        <!-- No Time Limit -->
+                        <div onclick="startGameWithTimer(Infinity)" class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 hover:border-indigo-500 cursor-pointer group transition transform hover:-translate-y-1 text-center">
+                            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-infinity"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800">No Time Limit</h3>
+                            <p class="text-xs text-slate-500 mt-2">Answer at your own pace.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGameView() {
+            const topicNames = { 1: "Length, Distance and Space", 2: "Volume of Liquid", 3: "Mass" };
+            return `
+                <div class="flex-1 flex flex-col max-w-4xl mx-auto w-full py-4">
+                    <!-- Game HUD Top Bar -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <h3 id="hud-topic" class="text-sm font-bold text-slate-800">Topic</h3>
+                                <p id="hud-level" class="text-xs text-slate-500">Difficulty</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm font-bold">
+                            <div class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl">
+                                Question: <span id="hud-q-num">1</span> / 20
+                            </div>
+                            <div class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl">
+                                Marks: <span id="hud-score">0</span> / 100
+                            </div>
+                            <div id="hud-timer-box" class="bg-amber-50 text-amber-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5 hidden">
+                                <i class="fa-solid fa-stopwatch"></i> <span id="hud-timer">30</span>s
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card Container -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 flex-1 flex flex-col justify-between">
+                        <div>
+                            <!-- Visual Illustration Badge -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span id="q-mod-badge" class="bg-violet-50 text-violet-700 text-xs font-bold px-3 py-1 rounded-full">Multiple Choice</span>
+                                <span id="q-img-tag" class="text-xs text-slate-400 italic flex items-center gap-1">
+                                    <i class="fa-solid fa-image"></i> <span id="q-img-desc">Question Context</span>
+                                </span>
+                            </div>
+
+                            <!-- Question Text -->
+                            <h3 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 mb-6 leading-relaxed">
+                                Loading questions…
+                            </h3>
+
+                            <!-- Interactive Options / Input Area -->
+                            <div id="answer-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Feedback & Next Button Area -->
+                        <div id="feedback-area" class="hidden border-t border-slate-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div id="feedback-message" class="text-sm font-bold">
+                                <!-- Correct / Incorrect feedback -->
+                            </div>
+                            <button onclick="nextQuestion()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center gap-2">
+                                Next Question <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResultView() {
+            const user = appState.currentUser;
+            const lastSession = user.lastSession || { score: 0, correct: 0, wrong: 0, accuracy: 0 };
+            return `
+                <div class="flex-1 flex flex-col justify-center max-w-2xl mx-auto w-full py-6 text-center">
+                    <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-slate-100">
+                        <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-3xl mx-auto flex items-center justify-center text-3xl mb-4 animate-bounce-subtle shadow-lg">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800">Well done!</h2>
+                        <p class="text-slate-500 text-sm mt-1">You have completed this level.</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <p class="text-xs text-slate-400">Marks</p>
+                                <p class="text-xl font-extrabold text-indigo-600 mt-1">${lastSession.score} / 100</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <p class="text-xs text-slate-400">Correct</p>
+                                <p class="text-xl font-extrabold text-emerald-600 mt-1">${lastSession.correct} / 20</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <p class="text-xs text-slate-400">Incorrect</p>
+                                <p class="text-xl font-extrabold text-rose-600 mt-1">${lastSession.wrong} / 20</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <p class="text-xs text-slate-400">Accuracy</p>
+                                <p class="text-xl font-extrabold text-violet-600 mt-1">${lastSession.accuracy}%</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="goToView('topic_select')" class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition text-sm">
+                                Choose Another Topic
+                            </button>
+                            <button onclick="goToMenu()" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-sm">
+                                Main Menu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgressView() {
+            const user = appState.currentUser;
+            const progress = user.progress || {};
+            
+            const topics = [
+                { id: 1, name: "Length, Distance and Space", icon: "fa-ruler", color: "indigo" },
+                { id: 2, name: "Volume of Liquid", icon: "fa-bottle-water", color: "violet" },
+                { id: 3, name: "Mass", icon: "fa-weight-scale", color: "amber" }
+            ];
+
+            let html = `
+                <div class="flex-1 flex flex-col max-w-4xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToMenu()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">My Progress</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="space-y-6">
+            `;
+
+            topics.forEach(t => {
+                const levels = ['Mudah', 'Sederhana', 'Sukar'];
+                html += `
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-${t.color}-100 text-${t.color}-600 rounded-xl flex items-center justify-center">
+                                <i class="fa-solid ${t.icon}"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">${t.name}</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                `;
+
+                levels.forEach(lvl => {
+                    const key = `${t.id}_${lvl}`;
+                    const score = progress[key] || 0;
+                    const percent = (score / 100) * 100;
+                    html += `
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-2">
+                                <span>${lvl}</span>
+                                <span>${score} / 100 (${score/5} / 20)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            return html;
+        }
+
+        function renderLeaderboardView() {
+            // Sort users by total score descending
+            const sortedUsers = [...appState.users].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+
+            return `
+                <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToMenu()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">Player Leaderboard</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-12 text-xs font-bold text-slate-400 uppercase">
+                            <div class="col-span-2 text-center">Rank</div>
+                            <div class="col-span-6">Player Name</div>
+                            <div class="col-span-2 text-center">Correct</div>
+                            <div class="col-span-2 text-right">Marks</div>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            ${sortedUsers.map((u, index) => `
+                                <div class="p-4 grid grid-cols-12 items-center text-sm font-medium ${u.username === appState.currentUser.username ? 'bg-indigo-50/50' : ''}">
+                                    <div class="col-span-2 text-center font-extrabold text-slate-700">
+                                        ${index === 0 ? '🥇 1' : index === 1 ? '🥈 2' : index === 2 ? '🥉 3' : `#${index + 1}`}
+                                    </div>
+                                    <div class="col-span-6 flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                                            ${u.username.charAt(0).toUpperCase()}
+                                        </div>
+                                        <span class="font-bold text-slate-800">${u.username}</span>
+                                    </div>
+                                    <div class="col-span-2 text-center text-slate-600">${u.totalCorrect || 0}</div>
+                                    <div class="col-span-2 text-right font-extrabold text-indigo-600">${u.totalScore || 0}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfileView() {
+            const user = appState.currentUser;
+            const completedLevels = user.completedLevels || [];
+
+            // Badge checks
+            const hasMasterUkuran = completedLevels.length >= 9;
+            const hasJuaraPanjang = completedLevels.filter(l => l.startsWith('1_')).length >= 3;
+            const hasPakarIsipadu = completedLevels.filter(l => l.startsWith('2_')).length >= 3;
+            const hasJuaraJisim = completedLevels.filter(l => l.startsWith('3_')).length >= 3;
+
+            return `
+                <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToMenu()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">Player Profile and Achievements</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 mb-6 flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md">
+                            ${user.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">${user.fullname || user.username}</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Username: @${user.username}</p>
+                            <span class="inline-block mt-2 bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                                Total Marks: ${user.totalScore || 0}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Badges Grid -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 mb-4 text-base">Achievement Badges</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Master Ukuran -->
+                            <div class="p-4 rounded-2xl border ${hasMasterUkuran ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-60'} flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl ${hasMasterUkuran ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-xl">
+                                    🏆
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">MEASUREMENT EXPERT</h4>
+                                    <p class="text-xs text-slate-500">Complete all nine levels.</p>
+                                </div>
+                            </div>
+
+                            <!-- Juara Panjang -->
+                            <div class="p-4 rounded-2xl border ${hasJuaraPanjang ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-200 opacity-60'} flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl ${hasJuaraPanjang ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-xl">
+                                    📏
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">LENGTH CHAMPION</h4>
+                                    <p class="text-xs text-slate-500">Complete the Length, Distance and Space topic.</p>
+                                </div>
+                            </div>
+
+                            <!-- Pakar Isipadu -->
+                            <div class="p-4 rounded-2xl border ${hasPakarIsipadu ? 'bg-violet-50/50 border-violet-200' : 'bg-slate-50 border-slate-200 opacity-60'} flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl ${hasPakarIsipadu ? 'bg-violet-600 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-xl">
+                                    🧪
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">VOLUME EXPERT</h4>
+                                    <p class="text-xs text-slate-500">Complete the Volume of Liquid topic.</p>
+                                </div>
+                            </div>
+
+                            <!-- Juara Jisim -->
+                            <div class="p-4 rounded-2xl border ${hasJuaraJisim ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-60'} flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl ${hasJuaraJisim ? 'bg-amber-600 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-xl">
+                                    ⚖️
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">MASS CHAMPION</h4>
+                                    <p class="text-xs text-slate-500">Complete the Mass topic.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHowToView() {
+            return `
+                <div class="flex-1 flex flex-col max-w-3xl mx-auto w-full py-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="goToMenu()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                        <h2 class="text-xl font-extrabold text-slate-800">How to Play</h2>
+                        <div></div>
+                    </div>
+
+                    <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 space-y-6 text-sm text-slate-600 leading-relaxed">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold">1</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Choose a Topic and Level</h4>
+                                <p class="text-xs text-slate-500 mt-1">Choose one of three topics and one of three difficulty levels.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold">2</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Answer Questions</h4>
+                                <p class="text-xs text-slate-500 mt-1">Each level has 20 questions. Each correct answer earns 5 marks.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 font-bold">3</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Earn Badges and Marks</h4>
+                                <p class="text-xs text-slate-500 mt-1">Earn marks, unlock badges and improve your leaderboard ranking.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- GAME LOGIC & CONTROLLER FUNCTIONS ---
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = "flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition";
+                tabReg.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = "flex-1 py-2 text-sm font-bold rounded-lg bg-white text-indigo-600 shadow-sm transition";
+                tabLogin.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-800 transition";
+            }
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function handleRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const confirm = document.getElementById('reg-confirm').value.trim();
+
+            if (!username || !fullname || !password || !confirm) {
+                showModal('Error', 'Complete all registration fields.');
+                return;
+            }
+            if (password !== confirm) {
+                showModal('Error', 'The passwords do not match.');
+                return;
+            }
+
+            // Check existing
+            if (appState.users.some(u => u.username === username)) {
+                showModal('Error', 'That username is taken. Choose another one.');
+                return;
+            }
+
+            const newUser = {
+                username,
+                fullname,
+                password,
+                totalScore: 0,
+                totalAnswered: 0,
+                totalCorrect: 0,
+                totalWrong: 0,
+                completedLevels: [],
+                progress: {},
+                lastSession: null
+            };
+
+            appState.users.push(newUser);
+            schoolStorage.setItem('edu_kidz_users', JSON.stringify(appState.users));
+            
+            appState.currentUser = newUser;
+            schoolStorage.setItem('edu_kidz_active_user', JSON.stringify(newUser));
+
+            appState.currentView = 'menu';
+            renderApp();
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!username || !password) {
+                showModal('Error', 'Enter your username and password.');
+                return;
+            }
+
+            const user = appState.users.find(u => u.username === username && u.password === password);
+            if (!user) {
+                showModal('Error', 'Check your username and password.');
+                return;
+            }
+
+            appState.currentUser = user;
+            schoolStorage.setItem('edu_kidz_active_user', JSON.stringify(user));
+            appState.currentView = 'menu';
+            renderApp();
+        }
+
+        function logoutUser() {
+            appState.currentUser = null;
+            schoolStorage.removeItem('edu_kidz_active_user');
+            appState.currentView = 'auth';
+            renderApp();
+        }
+
+        function goToMenu() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            appState.currentView = 'menu';
+            renderApp();
+        }
+
+        function goToView(view) {
+            appState.currentView = view;
+            renderApp();
+        }
+
+        function selectTopic(topicId) {
+            appState.selectedTopic = topicId;
+            appState.currentView = 'level_select';
+            renderApp();
+        }
+
+        function selectLevel(level) {
+            appState.selectedLevel = level;
+            appState.currentView = 'timer_select';
+            renderApp();
+        }
+
+        function startGameWithTimer(timerSec) {
+            appState.selectedTimer = timerSec;
+            appState.currentView = 'game';
+            renderApp();
+        }
+
+        function initGameSession() {
+            // Load questions based on topic and level
+            const topicQuestions = QUESTION_BANK[appState.selectedTopic] || [];
+            appState.currentQuestions = topicQuestions.filter(q => q.tahap === appState.selectedLevel);
+            appState.currentQuestionIndex = 0;
+            appState.score = 0;
+            appState.correctCount = 0;
+            appState.wrongCount = 0;
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+            if (appState.currentQuestionIndex >= appState.currentQuestions.length) {
+                finishGameSession();
+                return;
+            }
+
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            
+            appState.answered = false;
+
+            // Set HUD
+            const topicNames = { 1: "Length, Distance and Space", 2: "Volume of Liquid", 3: "Mass" };
+            document.getElementById('hud-topic').innerText = topicNames[appState.selectedTopic];
+            document.getElementById('hud-level').innerText = `Difficulty: ${({ Mudah: "Easy", Sederhana: "Medium", Sukar: "Hard" })[appState.selectedLevel]}`;
+            document.getElementById('hud-q-num').innerText = appState.currentQuestionIndex + 1;
+            document.getElementById('hud-score').innerText = appState.score;
+
+            // Set question details
+            document.getElementById('q-mod-badge').innerText = ({ Objektif: "Multiple Choice", Padanan: "Matching", "Isi Tempat Kosong": "Fill in the Blank" })[q.mod_permainan] || q.mod_permainan;
+            document.getElementById('q-img-desc').innerText = [q.jenis_gambar, q.deskripsi_gambar].filter(Boolean).join(": ");
+            document.getElementById('question-text').innerText = q.soalan;
+
+            // Render options
+            const optionsContainer = document.getElementById('answer-options-container');
+            optionsContainer.innerHTML = '';
+            
+            if (q.mod_permainan === 'Objektif' || q.mod_permainan === 'Padanan') {
+                q.pilihan_jawapan.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-500 rounded-2xl font-medium text-slate-700 transition flex items-center justify-between";
+                    btn.innerHTML = `<span>${opt}</span> <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>`;
+                    btn.onclick = () => checkAnswer(opt);
+                    optionsContainer.appendChild(btn);
+                });
+            } else {
+                // Isi Tempat Kosong / Lain-lain
+                optionsContainer.innerHTML = `
+                    <div class="col-span-2 space-y-3">
+                        <input type="text" id="blank-input" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="Enter your answer…">
+                        <button onclick="checkBlankAnswer()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition text-sm">
+                            Submit Answer
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Hide feedback
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            // Timer
+            if (appState.selectedTimer !== Infinity) {
+                appState.timeLeft = appState.selectedTimer;
+                const timerBox = document.getElementById('hud-timer-box');
+                const timerSpan = document.getElementById('hud-timer');
+                timerBox.classList.remove('hidden');
+                timerSpan.innerText = appState.timeLeft;
+
+                appState.timerInterval = setInterval(() => {
+                    appState.timeLeft--;
+                    timerSpan.innerText = appState.timeLeft;
+                    if (appState.timeLeft <= 0) {
+                        clearInterval(appState.timerInterval);
+                        handleTimeOut();
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('hud-timer-box').classList.add('hidden');
+            }
+        }
+
+        function checkAnswer(selectedOpt) {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            const isCorrect = selectedOpt.trim().toLowerCase() === q.jawapan_betul.trim().toLowerCase();
+
+            processAnswerResult(isCorrect, q);
+        }
+
+        function checkBlankAnswer() {
+            const input = document.getElementById('blank-input');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) {
+                showModal('Error', 'Enter an answer.');
+                return;
+            }
+
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            const isCorrect = val.toLowerCase() === q.jawapan_betul.toLowerCase();
+
+            processAnswerResult(isCorrect, q);
+        }
+
+        function handleTimeOut() {
+            const q = appState.currentQuestions[appState.currentQuestionIndex];
+            processAnswerResult(false, q, true);
+        }
+
+        function processAnswerResult(isCorrect, q, isTimeout = false) {
+            if (appState.answered) return;
+            appState.answered = true;
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackMsg = document.getElementById('feedback-message');
+            feedbackArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                appState.score += 5;
+                appState.correctCount++;
+                document.getElementById('hud-score').innerText = appState.score;
+                feedbackMsg.innerHTML = `<span class="text-emerald-600 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> 🎉 CORRECT! +5 MARKS</span><p class="text-xs text-slate-500 mt-1">${q.penerangan_jawapan}</p>`;
+                
+                // Trigger confetti fireworks
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                appState.wrongCount++;
+                const reason = isTimeout ? 'Time’s up!' : 'Incorrect answer.';
+                feedbackMsg.innerHTML = `<span class="text-rose-600 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> ❌ ${reason} Correct answer: <strong class="text-slate-800">${q.jawapan_betul}</strong></span><p class="text-xs text-slate-500 mt-1">${q.penerangan_jawapan}</p>`;
+            }
+
+            // Disable options
+            const optionsContainer = document.getElementById('answer-options-container');
+            Array.from(optionsContainer.children).forEach(el => el.style.pointerEvents = 'none');
+        }
+
+        function nextQuestion() {
+            appState.currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function finishGameSession() {
+            if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+            const user = appState.currentUser;
+            user.totalScore = (user.totalScore || 0) + appState.score;
+            user.totalAnswered = (user.totalAnswered || 0) + 20;
+            user.totalCorrect = (user.totalCorrect || 0) + appState.correctCount;
+            user.totalWrong = (user.totalWrong || 0) + appState.wrongCount;
+
+            const levelKey = `${appState.selectedTopic}_${appState.selectedLevel}`;
+            if (!user.progress) user.progress = {};
+            if (appState.score > (user.progress[levelKey] || 0)) {
+                user.progress[levelKey] = appState.score;
+            }
+
+            if (!user.completedLevels) user.completedLevels = [];
+            if (appState.score >= 80 && !user.completedLevels.includes(levelKey)) {
+                user.completedLevels.push(levelKey);
+            }
+
+            user.lastSession = {
+                score: appState.score,
+                correct: appState.correctCount,
+                wrong: appState.wrongCount,
+                accuracy: Math.round((appState.correctCount / 20) * 100)
+            };
+
+            // Update users array in storage
+            const idx = appState.users.findIndex(u => u.username === user.username);
+            if (idx !== -1) {
+                appState.users[idx] = user;
+            }
+            schoolStorage.setItem('edu_kidz_users', JSON.stringify(appState.users));
+            schoolStorage.setItem('edu_kidz_active_user', JSON.stringify(user));
+
+            appState.currentView = 'result';
+            renderApp();
+        }
+
+        function toggleOrientationNotice() {
+            showModal('Screen Orientation', 'You can play in landscape or portrait on a computer, tablet or phone.');
+        }
+    </script>
+</body>
+</html>

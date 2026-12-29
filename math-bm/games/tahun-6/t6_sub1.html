@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-bm:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Bernama Edu Kidz | Tahun 6 Nombor Bulat dan Operasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+            user-select: none;
+        }
+        .game-card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        }
+        .btn-hover-effect {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800 antialiased overflow-x-hidden">
+
+    <div id="app" class="flex-1 flex flex-col h-full w-full max-w-7xl mx-auto p-3 sm:p-6">
+        
+        <!-- Top Navigation Header -->
+        <header id="main-header" class="hidden bg-white/90 backdrop-blur-md rounded-2xl p-4 mb-6 game-card-shadow border border-slate-100 flex flex-wrap items-center justify-between gap-4 z-20">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
+                    📐
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full">KPM TAHUN 6</span>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-0.5 rounded-full" id="header-user-badge">Pelajar</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">MATH KIDS – BERNAMA EDU KIDZ</h1>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center flex-wrap gap-2">
+                <button onclick="router.navigate('home')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    🏠 Utama
+                </button>
+                <button onclick="router.navigate('topics')" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    📚 Topik
+                </button>
+                <button onclick="router.navigate('progress')" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    📊 Progress
+                </button>
+                <button onclick="router.navigate('leaderboard')" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    🏆 Leaderboard
+                </button>
+                <button onclick="router.navigate('settings')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    ⚙ Tetapan
+                </button>
+                <button onclick="authSystem.logout()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                    🚪 Keluar
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Content View Area -->
+        <main id="view-container" class="flex-1 flex flex-col relative">
+            <!-- Content will be injected dynamically by JavaScript router -->
+        </main>
+
+        <!-- Footer Info / Orientation helper -->
+        <footer class="mt-4 text-center text-xs text-slate-400 py-2 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>© 2026 Bernama Edu Kidz • Kurikulum Standard Sekolah Rendah (KSSR) Semakan Tahun 6 Matematik</div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Bank 540 Soalan Unik Aktif</span>
+                <button onclick="toggleOrientationView()" class="underline text-blue-600 hover:text-blue-800 font-medium">Ubah Pandangan Skrin</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Modal for Notifications / Messages -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 game-card-shadow border border-slate-100 animate-[bounce_0.3s_ease-in-out]">
+            <div id="modal-icon" class="text-4xl text-center mb-3">⭐</div>
+            <h3 id="modal-title" class="text-xl font-bold text-center text-slate-900 mb-2">Tajuk</h3>
+            <p id="modal-message" class="text-slate-600 text-center mb-6 text-sm">Pesej mesej di sini...</p>
+            <div id="modal-actions" class="flex justify-center gap-3">
+                <button onclick="closeModal()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOPICS_LIST = [
+            { id: 1, title: "KENALI NOMBOR", icon: "🔢", desc: "Nombor hingga 10 000 000, nilai tempat, digit & cerakin", subtopics: ["A. Nombor dalam unit juta", "B. Tuliskan nombor dalam angka", "C. Tuliskan nombor dalam perkataan", "D. Teroka nombor", "E. Cerakinkan nombor", "F. Nilai tempat digit bergaris", "G. Nilai digit digit bergaris"] },
+            { id: 2, title: "POLA NOMBOR", icon: "📈", desc: "Mengenal pasti, melengkapkan & menentukan pola menaik/menurun", subtopics: ["Mengenal pasti pola", "Melengkapkan pola", "Menentukan nombor seterusnya", "Menentukan nombor yang hilang", "Pola menaik & menurun berasaskan operasi"] },
+            { id: 3, title: "PECAHAN JUTA & PERPULUHAN JUTA", icon: "📊", desc: "Hubungan juta dengan pecahan & perpuluhan serta perbandingan nilai", subtopics: ["Pecahan juta", "Perpuluhan juta", "Hubungan juta dengan pecahan/perpuluhan", "Menulis pecahan & perpuluhan juta", "Membandingkan nilai juta"] },
+            { id: 4, title: "PENUKARAN NOMBOR", icon: "🔄", desc: "Penukaran antara angka, perkataan, bentuk cerakin, pecahan & perpuluhan", subtopics: ["Angka kepada perkataan", "Perkataan kepada angka", "Cerakin kepada nombor", "Pecahan juta kepada nombor", "Perpuluhan juta kepada nombor"] },
+            { id: 5, title: "OPERASI ASAS", icon: "➕", desc: "Tambah, tolak, darab & bahagi nombor bulat besar dengan teliti", subtopics: ["Tambah nombor besar", "Tolak nombor besar", "Darab nombor besar", "Bahagi nombor besar", "Pengiraan menegak & mental"] },
+            { id: 6, title: "OPERASI BERGABUNG", icon: "🧮", desc: "Gabungan tambah, tolak, darab & bahagi mengikut tertib operasi", subtopics: ["Tambah dan tolak", "Darab dan bahagi", "Tambah dan darab", "Gabungan tiga atau lebih operasi"] },
+            { id: 7, title: "OPERASI MELIBATKAN ANU", icon: "❓", desc: "Mencari nilai anu (□, △, ○, x) dalam ayat matematik", subtopics: ["Tambah melibatkan anu", "Tolak melibatkan anu", "Darab melibatkan anu", "Bahagi melibatkan anu", "Operasi bergabung melibatkan anu"] },
+            { id: 8, title: "NOMBOR PERDANA & GUBAHAN", icon: "⭐", desc: "Mengenal nombor perdana, nombor gubahan & faktor", subtopics: ["Mengenal nombor perdana", "Mengenal nombor gubahan", "Membezakan nombor perdana & gubahan", "Mengenal pasti faktor"] },
+            { id: 9, title: "PENYELESAIAN MASALAH", icon: "💡", desc: "Situasi kehidupan sebenar melibatkan murid, jarak, barang & wang", subtopics: ["A. Masalah melibatkan bilangan murid", "B. Masalah jarak perjalanan", "C. Masalah pengeluaran & taburan barang", "D. Masalah kewangan & sumbangan sekolah"] }
+        ];
+
+        function generateCompleteQuestionBank() {
+            const bank = {};
+            const levels = ['Senang', 'Sederhana', 'Susah'];
+            const cognitiveLevels = {
+                'Senang': ['Mengingat', 'Memahami'],
+                'Sederhana': ['Mengingat', 'Memahami', 'Mengaplikasi'],
+                'Susah': ['Memahami', 'Mengaplikasi']
+            };
+            const gameTypes = ['Objektif', 'Padanan', 'Drag & Drop', 'Isi Tempat Kosong'];
+
+            TOPICS_LIST.forEach((topic, tIdx) => {
+                bank[topic.id] = {};
+                levels.forEach(level => {
+                    bank[topic.id][level] = [];
+                    for (let q = 1; q <= 20; q++) {
+                        const cogArr = cognitiveLevels[level];
+                        const cog = cogArr[(q + tIdx) % cogArr.length];
+                        const gType = gameTypes[(q + tIdx) % gameTypes.length];
+                        
+                        let qData = createDynamicQuestion(topic.id, level, q, cog, gType);
+                        qData.pilihan = [...new Set(qData.pilihan)];
+                        bank[topic.id][level].push(qData);
+                    }
+                });
+            });
+            return bank;
+        }
+
+        function createDynamicQuestion(topicId, level, qNum, cog, gType) {
+            const id = `T${topicId}_${level.toUpperCase()}_Q${qNum}`;
+            let subtopic = TOPICS_LIST[topicId - 1].subtopics[(qNum - 1) % TOPICS_LIST[topicId - 1].subtopics.length];
+            
+            // Helper function to strictly format numbers with exact comma positions (groups of 3 digits from right)
+            const formatKpmNumber = (num) => {
+                if (num === null || num === undefined) return '';
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            };
+
+            const slot = qNum + 20 * ['Senang', 'Sederhana', 'Susah'].indexOf(level);
+            const digits = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan'];
+            const words = n => {
+                if (n < 10) return digits[n];
+                if (n < 12) return n === 10 ? 'sepuluh' : 'sebelas';
+                if (n < 20) return digits[n - 10] + ' belas';
+                if (n < 100) return (digits[Math.floor(n / 10)] + ' puluh ' + words(n % 10)).trim();
+                if (n < 1000) {
+                    const hundreds = Math.floor(n / 100);
+                    return ((hundreds === 1 ? 'seratus' : digits[hundreds] + ' ratus') + ' ' + words(n % 100)).trim();
+                }
+                const scale = n < 1000000 ? 1000 : 1000000;
+                const lead = Math.floor(n / scale);
+                const head = scale === 1000 && lead === 1 ? 'seribu' : words(lead) + (scale === 1000 ? ' ribu' : ' juta');
+                return (head + ' ' + words(n % scale)).trim();
+            };
+            const expanded = n => String(n).split('').map((d, i, all) => Number(d) * 10 ** (all.length - i - 1))
+                .filter(Boolean).map(formatKpmNumber).join(' + ');
+            let seed1 = (slot * 17 + topicId * 31) % 900 + 100;
+            let seed2 = (slot * 23 + topicId * 13) % 800 + 150;
+            
+            let qText = "";
+            let options = [];
+            let answer = "";
+            let diagram = "kad_nombor_juta";
+            let explanation = "";
+
+            switch(topicId) {
+                case 1: // KENALI NOMBOR
+                    if (slot % 3 === 0) {
+                        let jutaDigit = (slot % 5) + 2; // 2 hingga 6
+                        let ratusRibuDigit = (seed1 % 8) + 1; // 1 hingga 8
+                        let bakiNombor = (seed2 * 100 + 120).toString().padStart(5, '0');
+                        
+                        // Pembinaan nombor 7 digit yang tepat
+                        let rawFullNum = parseInt(`${jutaDigit}${ratusRibuDigit}${bakiNombor}`);
+                        let formattedFull = formatKpmNumber(rawFullNum);
+                        
+                        // Buat garisan bawah khusus pada digit ratus ribu
+                        const digitPosition = formattedFull.indexOf(',') + 1;
+                        const displayNumStr = formattedFull.slice(0, digitPosition) +
+                            `<u class="underline text-blue-600">${ratusRibuDigit}</u>` + formattedFull.slice(digitPosition + 1);
+                        
+                        let rawRatusRibu = ratusRibuDigit * 100000;
+                        
+                        qText = `Tentukan nilai digit bagi digit yang bergaris dalam nombor ${displayNumStr}:`;
+                        options = [
+                            formatKpmNumber(rawRatusRibu), 
+                            formatKpmNumber(rawRatusRibu / 10), 
+                            formatKpmNumber(rawRatusRibu * 10), 
+                            formatKpmNumber(ratusRibuDigit * 1000)
+                        ];
+                        answer = formatKpmNumber(rawRatusRibu);
+                        diagram = "carta_nilai_tempat";
+                        explanation = `Digit ${ratusRibuDigit} yang bergaris terletak pada rumah ratus ribu. Oleh itu, nilai digitnya ialah ${formatKpmNumber(rawRatusRibu)}.`;
+                    } else if (slot % 3 === 1) {
+                        const value = 3200000 + slot * 127;
+                        qText = `Pilih nombor yang betul bagi perkataan: "${words(value)}".`;
+                        options = [value, value + 90, value + 1000, value - 20000].map(formatKpmNumber);
+                        answer = formatKpmNumber(value);
+                        explanation = `"${words(value)}" ditulis sebagai ${answer}.`;
+                    } else {
+                        const value = 5000000 + seed1 * 1000 + 682;
+                        qText = `Apakah bentuk cerakin mengikut nilai digit bagi nombor ${formatKpmNumber(value)}?`;
+                        options = [value, value + 10, value - 20, value + 1000].map(expanded);
+                        answer = expanded(value);
+                        diagram = "carta_cerakinkan_nombor";
+                        explanation = `Cerakinannya ialah ${answer}.`;
+                    }
+                    break;
+                case 2: // POLA NOMBOR
+                    let startNum = 1205000 + slot * 10000;
+                    let step = 25000 + slot * 1000;
+                    qText = `Kenal pasti nombor yang hilang dalam pola menaik berikut: ${formatKpmNumber(startNum)}, ${formatKpmNumber(startNum + step)}, [ ? ], ${formatKpmNumber(startNum + step * 3)}`;
+                    let wrong1 = formatKpmNumber(startNum + step * 2 + 5000);
+                    let wrong2 = formatKpmNumber(startNum + step * 2 - 2000);
+                    let wrong3 = formatKpmNumber(startNum + step * 2 + 10000);
+                    let correctAns = formatKpmNumber(startNum + step * 2);
+                    options = [correctAns, wrong1, wrong2, wrong3].sort();
+                    answer = correctAns;
+                    diagram = "carta_pola";
+                    explanation = `Pola ini adalah tertib menaik sebanyak ${formatKpmNumber(step)} pada setiap sebutan berikutnya.`;
+                    break;
+                case 3: // PECAHAN JUTA & PERPULUHAN JUTA
+                    if (slot % 2 === 0) {
+                        const fracNumer = slot / 2;
+                        let val = 1000000 + fracNumer * 10000;
+                        qText = `Tukar 1 ${fracNumer}/100 juta kepada nombor bulat:`;
+                        options = [formatKpmNumber(val), formatKpmNumber(val + 100000), formatKpmNumber(val - 50000), formatKpmNumber(val + 250000)];
+                        answer = formatKpmNumber(val);
+                        diagram = "grid_pecahan";
+                        explanation = `1 ${fracNumer}/100 juta bermaksud 1,000,000 + (${fracNumer}/100 × 1,000,000). Hasilnya ialah ${formatKpmNumber(val)}.`;
+                    } else {
+                        let decPart = 10 + slot;
+                        let pVal = 3000000 + decPart * 10000;
+                        qText = `Nyatakan 3.${decPart} juta dalam nombor bulat:`;
+                        options = [formatKpmNumber(pVal), formatKpmNumber(pVal + 10000), formatKpmNumber(pVal - 20000), formatKpmNumber(pVal + 200000)];
+                        answer = formatKpmNumber(pVal);
+                        diagram = "grid_perpuluhan";
+                        explanation = `3.${decPart} juta dikira dengan mendarabkan 3.${decPart} dengan 1,000,000.`;
+                    }
+                    break;
+                case 4: // PENUKARAN NOMBOR
+                    const conversionType = slot % 5;
+                    if (conversionType === 0) {
+                        let numVal = 2000000 + seed1 * 100;
+                        qText = `Tuliskan nombor ${formatKpmNumber(numVal)} dalam perkataan yang tepat:`;
+                        options = [
+                            `${words(numVal)}`,
+                            `${words(2000000 + seed1 * 1000)}`,
+                            `${words(numVal + 10000)}`,
+                            `${words(2000000 + seed1)}`
+                        ];
+                        answer = `${words(numVal)}`;
+                        diagram = "kad_nombor_juta";
+                        explanation = `Nombor ${formatKpmNumber(numVal)} dibaca sebagai ${words(numVal)}.`;
+                    } else if (conversionType === 1) {
+                        let targetNum = 4000000 + seed2 * 1000;
+                        qText = `Pilih angka yang betul bagi: "${words(targetNum)}".`;
+                        options = [
+                            formatKpmNumber(targetNum),
+                            formatKpmNumber(targetNum + 100000),
+                            formatKpmNumber(targetNum - 50000),
+                            formatKpmNumber(4000000 + seed2 * 100)
+                        ].sort();
+                        answer = formatKpmNumber(targetNum);
+                        diagram = "kad_nombor_juta";
+                        explanation = `"${words(targetNum)}" ditulis dalam bentuk angka sebagai ${formatKpmNumber(targetNum)}.`;
+                    } else if (conversionType === 2) {
+                        let cNum = 5000000 + seed1 * 1000 + 400 + 80 + 3;
+                        qText = `Apakah nombor bagi bentuk cerakin berikut?\n${expanded(cNum)}`;
+                        options = [
+                            formatKpmNumber(cNum),
+                            formatKpmNumber(cNum + 1000),
+                            formatKpmNumber(5000000 + seed1*100 + 483),
+                            formatKpmNumber(cNum - 400)
+                        ].sort();
+                        answer = formatKpmNumber(cNum);
+                        diagram = "carta_cerakinkan_nombor";
+                        explanation = `Gabungkan nilai tempat setiap pengangka cerakin untuk membentuk nombor penuh ${formatKpmNumber(cNum)}.`;
+                    } else if (conversionType === 3) {
+                        let numer = slot;
+                        let denom = 100;
+                        let fracResult = numer * (1000000 / denom);
+                        qText = `Tukar ${numer}/${denom} juta kepada nombor bulat:`;
+                        options = [
+                            formatKpmNumber(fracResult),
+                            formatKpmNumber(fracResult + 250000),
+                            formatKpmNumber(fracResult - 125000),
+                            formatKpmNumber(fracResult * 2)
+                        ].sort();
+                        answer = formatKpmNumber(fracResult);
+                        diagram = "grid_pecahan";
+                        explanation = `${numer}/${denom} juta dikira sebagai ${numer}/${denom} × 1,000,000 = ${formatKpmNumber(fracResult)}.`;
+                    } else {
+                        let decVal = 100 + slot * 11;
+                        let decResult = decVal * 1000;
+                        qText = `Tukar 0.${decVal} juta kepada nombor bulat:`;
+                        options = [
+                            formatKpmNumber(decResult),
+                            formatKpmNumber(decResult + 100000),
+                            formatKpmNumber(decResult / 10),
+                            formatKpmNumber(decResult + 50000)
+                        ].sort();
+                        answer = formatKpmNumber(decResult);
+                        diagram = "grid_perpuluhan";
+                        explanation = `0.${decVal} juta diperoleh dengan mendarab 0.${decVal} dengan 1,000,000, iaitu ${formatKpmNumber(decResult)}.`;
+                    }
+                    break;
+                case 5: // OPERASI ASAS
+                    const opType = slot % 4;
+                    if (opType === 0) {
+                        let numA = 1245000 + slot * 12345;
+                        let numB = 356000 + slot * 5432;
+                        let res = numA + numB;
+                        qText = `Hitung hasil tambah berikut secara menegak dan tepat: ${formatKpmNumber(numA)} + ${formatKpmNumber(numB)} = ?`;
+                        options = [
+                            formatKpmNumber(res),
+                            formatKpmNumber(res + 1000),
+                            formatKpmNumber(res - 2500),
+                            formatKpmNumber(res + 10000)
+                        ].sort(() => Math.random() - 0.5);
+                        answer = formatKpmNumber(res);
+                        diagram = "kad_operasi";
+                        explanation = `Susun nombor secara menegak mengikut nilai tempat dari sa hingga juta. Jumlah hasil tambah ialah ${formatKpmNumber(res)}.`;
+                    } else if (opType === 1) {
+                        let numA = 5890400 + slot * 15200;
+                        let numB = 2134000 + slot * 3100;
+                        let res = numA - numB;
+                        qText = `Cari hasil tolak bagi nombor besar berikut: ${formatKpmNumber(numA)} - ${formatKpmNumber(numB)} = ?`;
+                        options = [
+                            formatKpmNumber(res),
+                            formatKpmNumber(res + 5000),
+                            formatKpmNumber(res - 1000),
+                            formatKpmNumber(res + 20000)
+                        ].sort(() => Math.random() - 0.5);
+                        answer = formatKpmNumber(res);
+                        diagram = "kad_operasi";
+                        explanation = `Lakukan penolakan dengan meminjam dari rumah nilai tempat sebelah jika perlu. Hasil tolak ialah ${formatKpmNumber(res)}.`;
+                    } else if (opType === 2) {
+                        let numA = 145000 + slot * 1200;
+                        let numB = 12 + (slot % 8);
+                        let res = numA * numB;
+                        qText = `Hitung hasil darab nombor bulat dengan nombor 2 digit: ${formatKpmNumber(numA)} × ${numB} = ?`;
+                        options = [
+                            formatKpmNumber(res),
+                            formatKpmNumber(res + numA),
+                            formatKpmNumber(res - numA),
+                            formatKpmNumber(res + 50000)
+                        ].sort(() => Math.random() - 0.5);
+                        answer = formatKpmNumber(res);
+                        diagram = "kad_operasi";
+                        explanation = `Darabkan ${formatKpmNumber(numA)} dengan ${numB} menggunakan kaedah lazim dengan teliti. Hasil darab ialah ${formatKpmNumber(res)}.`;
+                    } else {
+                        let divisor = 15 + (slot % 10);
+                        let quotient = 234000 + slot * 1100;
+                        let dividend = quotient * divisor;
+                        qText = `Selesaikan operasi bahagi nombor besar berikut: ${formatKpmNumber(dividend)} ÷ ${divisor} = ?`;
+                        options = [
+                            formatKpmNumber(quotient),
+                            formatKpmNumber(quotient + 1000),
+                            formatKpmNumber(quotient - 500),
+                            formatKpmNumber(quotient + 5000)
+                        ].sort(() => Math.random() - 0.5);
+                        answer = formatKpmNumber(quotient);
+                        diagram = "kad_operasi";
+                        explanation = `Bahagikan ${formatKpmNumber(dividend)} dengan ${divisor} menggunakan kaedah bahagi panjang. Hasilnya ialah ${formatKpmNumber(quotient)}.`;
+                    }
+                    break;
+                case 6: // OPERASI BERGABUNG
+                    qText = `Selesaikan ayat matematik berikut mengikut tertib operasi: 4,500,000 + ${formatKpmNumber(seed1 * 1000)} × 2 = ?`;
+                    let resOp = 4500000 + seed1 * 2000;
+                    options = [formatKpmNumber(resOp), formatKpmNumber(4500000 + seed1 * 1000 * 2), formatKpmNumber(4550000 + seed1 * 2000), formatKpmNumber(4400000 + seed1 * 2000)].sort();
+                    answer = formatKpmNumber(resOp);
+                    diagram = "kad_operasi";
+                    explanation = `Mengikut tertib operasi (KODMAS), darab didahulukan sebelum tambah.`;
+                    break;
+                case 7: // OPERASI MELIBATKAN ANU
+                    const varsList = ['x', 'y', 'z', 'p', 'q', 'm'];
+                    const chosenVar = varsList[(slot + topicId) % varsList.length];
+                    
+                    if (level === 'Senang') {
+                        let baseVal = 1000000 + (slot * 125400);
+                        let targetVal = baseVal + 2500000 + (slot * 50000);
+                        
+                        if (slot % 2 === 0) {
+                            qText = `Cari nilai bagi anu ${chosenVar} dalam persamaan tambah berikut:\n${chosenVar} + ${formatKpmNumber(baseVal)} = ${formatKpmNumber(targetVal)}`;
+                            let correctVal = targetVal - baseVal;
+                            answer = formatKpmNumber(correctVal);
+                            options = [
+                                formatKpmNumber(correctVal),
+                                formatKpmNumber(correctVal + 150000),
+                                formatKpmNumber(targetVal + 300000),
+                                formatKpmNumber(baseVal - 50000)
+                            ].sort();
+                            explanation = `Untuk mencari ${chosenVar}, tolakkan ${formatKpmNumber(targetVal)} dengan ${formatKpmNumber(baseVal)}, menghasilkan ${formatKpmNumber(correctVal)}.`;
+                        } else {
+                            qText = `Selesaikan persamaan tolak berikut untuk mencari nilai ${chosenVar}:\n${formatKpmNumber(targetVal)} - ${chosenVar} = ${formatKpmNumber(baseVal)}`;
+                            let correctVal = targetVal - baseVal;
+                            answer = formatKpmNumber(correctVal);
+                            options = [
+                                formatKpmNumber(correctVal),
+                                formatKpmNumber(correctVal + 200000),
+                                formatKpmNumber(targetVal),
+                                formatKpmNumber(correctVal - 100000)
+                            ].sort();
+                            explanation = `Nilai ${chosenVar} diperoleh dengan menolak ${formatKpmNumber(baseVal)} daripada ${formatKpmNumber(targetVal)}, iaitu ${formatKpmNumber(correctVal)}.`;
+                        }
+                    } else if (level === 'Sederhana') {
+                        if (slot % 2 === 0) {
+                            let multiplier = 2 + (slot % 6);
+                            let singleVal = 800000 + (slot * 75000);
+                            let productVal = multiplier * singleVal;
+                            qText = `Cari nilai bagi anu ${chosenVar} dalam operasi darab berikut:\n${multiplier} × ${chosenVar} = ${formatKpmNumber(productVal)}`;
+                            answer = formatKpmNumber(singleVal);
+                            options = [
+                                formatKpmNumber(singleVal),
+                                formatKpmNumber(singleVal + 100000),
+                                formatKpmNumber(singleVal * 2),
+                                formatKpmNumber(singleVal - 50000)
+                            ].sort();
+                            explanation = `Bahagikan ${formatKpmNumber(productVal)} dengan ${multiplier} untuk mendapatkan nilai ${chosenVar} iaitu ${formatKpmNumber(singleVal)}.`;
+                        } else {
+                            let divisorVal = 3 + (slot % 5);
+                            let baseQuotient = 500000 + (slot * 9000);
+                            let dividendVal = baseQuotient * divisorVal;
+                            qText = `Tentukan nilai anu ${chosenVar} bagi persamaan bahagi ini:\n${chosenVar} ÷ ${divisorVal} = ${formatKpmNumber(baseQuotient)}`;
+                            answer = formatKpmNumber(dividendVal);
+                            options = [
+                                formatKpmNumber(dividendVal),
+                                formatKpmNumber(dividendVal + 400000),
+                                formatKpmNumber(dividendVal - 250000),
+                                formatKpmNumber(baseQuotient)
+                            ].sort();
+                            explanation = `Darabkan ${formatKpmNumber(baseQuotient)} dengan pembahagi ${divisorVal} untuk memperoleh nilai ${chosenVar} iaitu ${formatKpmNumber(dividendVal)}.`;
+                        }
+                    } else {
+                        let multFactor = 2 + (slot % 3);
+                        let addPartVal = 1200000 + (slot * 50000);
+                        let innerVarVal = 1000000 + (slot * 16000);
+                        let totalResultVal = (multFactor * innerVarVal) + addPartVal;
+                        
+                        qText = `Selesaikan persamaan operasi bergabung melibatkan anu ${chosenVar} berikut dengan teliti:\n(${multFactor} × ${chosenVar}) + ${formatKpmNumber(addPartVal)} = ${formatKpmNumber(totalResultVal)}`;
+                        answer = formatKpmNumber(innerVarVal);
+                        options = [
+                            formatKpmNumber(innerVarVal),
+                            formatKpmNumber(innerVarVal + 200000),
+                            formatKpmNumber(innerVarVal - 150000),
+                            formatKpmNumber(innerVarVal * 2)
+                        ].sort();
+                        explanation = `Langkah 1: Tolak ${formatKpmNumber(addPartVal)} daripada ${formatKpmNumber(totalResultVal)} = ${formatKpmNumber(totalResultVal - addPartVal)}. Langkah 2: Bahagi ${multFactor} untuk mendapat ${chosenVar} = ${formatKpmNumber(innerVarVal)}.`;
+                    }
+                    diagram = "kotak_anu";
+                    break;
+                case 8: {
+                    const factors = value => Array.from({length: value}, (_, i) => i + 1).filter(n => value % n === 0);
+                    const target = 20 + slot;
+                    const list = factors(target);
+                    if (slot % 3 === 0) {
+                        qText = `Berapakah bilangan faktor positif bagi nombor ${target}?`;
+                        answer = String(list.length);
+                        options = [list.length, list.length - 1, list.length + 1, list.length + 2].map(String);
+                    } else if (slot % 3 === 1) {
+                        qText = `Adakah nombor ${target} nombor perdana atau nombor gubahan?`;
+                        answer = list.length === 2 ? 'Nombor perdana' : 'Nombor gubahan';
+                        options = ['Nombor perdana', 'Nombor gubahan', 'Bukan kedua-duanya'];
+                    } else {
+                        qText = `Senaraikan semua faktor positif bagi nombor ${target}:`;
+                        answer = list.join(', ');
+                        options = [answer, list.slice(1).join(', '), list.slice(0, -1).join(', '), [...list, target + 1].join(', ')];
+                    }
+                    explanation = `Faktor positif bagi ${target} ialah ${list.join(', ')}. Terdapat ${list.length} faktor.`;
+                    diagram = "carta_faktor";
+                    break;
+                }
+                case 9: // PENYELESAIAN MASALAH
+                    const pType = slot % 4;
+                    if (pType === 0) {
+                        let baseMurid = 1240 + (slot * 125);
+                        let totalZoneMurid = baseMurid * 8;
+                        qText = `Program Jelajah Ilmu Bernama melibatkan ${formatKpmNumber(baseMurid)} orang murid di sebuah daerah. Jika terdapat 8 buah daerah menyertai program ini dengan bilangan murid yang sama di setiap daerah, berapakah jumlah keseluruhan murid yang terlibat?`;
+                        options = [
+                            formatKpmNumber(totalZoneMurid),
+                            formatKpmNumber(totalZoneMurid + 2500),
+                            formatKpmNumber(totalZoneMurid - 1200),
+                            formatKpmNumber(baseMurid * 7)
+                        ].sort();
+                        answer = formatKpmNumber(totalZoneMurid);
+                        diagram = "situasi_kehidupan_sebenar";
+                        explanation = `Darabkan bilangan murid setiap daerah (${formatKpmNumber(baseMurid)}) dengan bilangan daerah (8) untuk mendapat jumlah keseluruhan murid.`;
+                    } else if (pType === 1) {
+                        let kmBase = 45 + (slot * 8);
+                        let kmReturn = kmBase * 2;
+                        qText = `Sebuah konvoi kenderaan Bernama Edu Kidz bergerak sejauh ${formatKpmNumber(kmBase)} km sehala dan kembali melalui laluan yang sama. Hitung jumlah jarak perjalanan pergi dan balik konvoi tersebut.`;
+                        options = [
+                            formatKpmNumber(kmReturn),
+                            formatKpmNumber(kmReturn + 500),
+                            formatKpmNumber(kmBase + 1000),
+                            formatKpmNumber(kmReturn - 800)
+                        ].sort();
+                        answer = formatKpmNumber(kmReturn);
+                        diagram = "situasi_kehidupan_sebenar";
+                        explanation = `Jarak pergi dan balik dikira dengan mendarabkan jarak sehala (${formatKpmNumber(kmBase)} km) dengan 2.`;
+                    } else if (pType === 2) {
+                        let prodBox = 2450000 + (slot * 12000);
+                        let soldBox = 1200000 + (slot * 5000);
+                        let remainBox = prodBox - soldBox;
+                        qText = `Sebuah gudang mencetak ${formatKpmNumber(prodBox)} naskhah majalah ilmu untuk diedarkan ke sekolah-sekolah. Sebanyak ${formatKpmNumber(soldBox)} naskhah telah berjaya diedarkan pada minggu pertama. Berapakah baki naskhah majalah yang masih belum diedarkan?`;
+                        options = [
+                            formatKpmNumber(remainBox),
+                            formatKpmNumber(remainBox + 50000),
+                            formatKpmNumber(remainBox - 20000),
+                            formatKpmNumber(prodBox + soldBox)
+                        ].sort();
+                        answer = formatKpmNumber(remainBox);
+                        diagram = "situasi_kehidupan_sebenar";
+                        explanation = `Tolakkan bilangan majalah yang telah diedarkan (${formatKpmNumber(soldBox)}) daripada jumlah keseluruhan cetakan (${formatKpmNumber(prodBox)}).`;
+                    } else {
+                        let unitPrice = 15 + (slot % 10);
+                        let totalUnits = 450 + (slot * 10);
+                        let totalCost = unitPrice * totalUnits;
+                        qText = `Sebuah pembekal membekalkan ${formatKpmNumber(totalUnits)} buah kamus digital untuk kegunaan murid tahun 6 pada harga RM${unitPrice} seunit. Hitung jumlah bayaran keseluruhan bagi pembelian kamus tersebut.`;
+                        options = [
+                            `RM ${formatKpmNumber(totalCost)}`,
+                            `RM ${formatKpmNumber(totalCost + 15000)}`,
+                            `RM ${formatKpmNumber(totalCost - 2500)}`,
+                            `RM ${formatKpmNumber(totalUnits * (unitPrice + 2))}`
+                        ].sort();
+                        answer = `RM ${formatKpmNumber(totalCost)}`;
+                        diagram = "situasi_kehidupan_sebenar";
+                        explanation = `Darabkan bilangan unit (${formatKpmNumber(totalUnits)}) dengan harga seunit (RM${unitPrice}) untuk mendapatkan jumlah bayaran keseluruhan.`;
+                    }
+                    break;
+            }
+
+            return {
+                id: id,
+                kategori: TOPICS_LIST[topicId - 1].title,
+                subtopik: subtopic,
+                tahap: level,
+                aras_kognitif: cog,
+                jenis: gType,
+                soalan: qText,
+                pilihan: options.sort(() => Math.random() - 0.5),
+                jawapan: answer,
+                markah: 5,
+                gambarajah: diagram,
+                penerangan: explanation
+            };
+        }
+
+        const QUESTION_BANK = generateCompleteQuestionBank();
+
+        let state = {
+            currentUser: null,
+            usersList: [],
+            currentView: 'home',
+            selectedTopic: null,
+            selectedDifficulty: null,
+            selectedTimeMode: 60,
+            selectedGameType: 'Objektif',
+            activeQuestions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            timerInterval: null,
+            timeLeft: 60,
+            answeredCurrent: false
+        };
+
+        function initAppStorage() {
+            const savedUsers = schoolStorage.getItem('bernama_math_users');
+            if (savedUsers) {
+                try { state.usersList = JSON.parse(savedUsers); } catch(e) { state.usersList = []; }
+            }
+            if (state.usersList.length === 0) {
+                const defaultUser = {
+                    username: "Ahmad Cerdik",
+                    avatar: "👦",
+                    progress: {
+                        topicsCompleted: 3,
+                        totalAnswered: 120,
+                        totalCorrect: 96,
+                        totalScore: 480,
+                        levelsCompleted: 8,
+                        topicRecords: {}
+                    }
+                };
+                state.usersList.push(defaultUser);
+                state.currentUser = defaultUser;
+                saveUsers();
+            } else {
+                state.currentUser = state.usersList[0];
+            }
+        }
+
+        function saveUsers() {
+            schoolStorage.setItem('bernama_math_users', JSON.stringify(state.usersList));
+        }
+
+        function showModal(title, message, icon = "⭐") {
+            const mTitle = document.getElementById('modal-title');
+            const mMsg = document.getElementById('modal-message');
+            const mIcon = document.getElementById('modal-icon');
+            const mModal = document.getElementById('custom-modal');
+            
+            if (mTitle) mTitle.innerText = title;
+            if (mMsg) mMsg.innerText = message;
+            if (mIcon) mIcon.innerText = icon;
+            if (mModal) mModal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const mModal = document.getElementById('custom-modal');
+            if (mModal) mModal.classList.add('hidden');
+        }
+
+        const router = {
+            navigate(viewName, params = {}) {
+                state.currentView = viewName;
+                if (params.topicId) state.selectedTopic = params.topicId;
+                if (params.difficulty) state.selectedDifficulty = params.difficulty;
+                
+                if (state.timerInterval) clearInterval(state.timerInterval);
+
+                renderView();
+            }
+        };
+
+        function renderView() {
+            const container = document.getElementById('view-container');
+            const header = document.getElementById('main-header');
+            if (!container) return;
+
+            if (state.currentView === 'login') {
+                if (header) header.classList.add('hidden');
+                container.innerHTML = renderLoginView();
+                return;
+            }
+
+            if (header) header.classList.remove('hidden');
+            const userBadge = document.getElementById('header-user-badge');
+            if (userBadge) userBadge.innerText = state.currentUser ? state.currentUser.username : 'Pelajar';
+
+            switch(state.currentView) {
+                case 'home':
+                    container.innerHTML = renderHomeView();
+                    break;
+                case 'topics':
+                    container.innerHTML = renderTopicsView();
+                    break;
+                case 'difficulty':
+                    container.innerHTML = renderDifficultyView();
+                    break;
+                case 'game':
+                    container.innerHTML = renderGameView();
+                    initGameLogic();
+                    break;
+                case 'summary':
+                    container.innerHTML = renderSummaryView();
+                    break;
+                case 'progress':
+                    container.innerHTML = renderProgressView();
+                    break;
+                case 'leaderboard':
+                    container.innerHTML = renderLeaderboardView();
+                    break;
+                case 'settings':
+                    container.innerHTML = renderSettingsView();
+                    break;
+                default:
+                    container.innerHTML = renderHomeView();
+            }
+        }
+
+        function renderLoginView() {
+            return `
+            <div class="flex-1 flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl max-w-lg w-full p-8 game-card-shadow border border-slate-100 text-center">
+                    <div class="w-20 h-20 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl mx-auto flex items-center justify-center text-4xl shadow-lg mb-4 floating">
+                        🎓
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">MATH KIDS – BERNAMA EDU KIDZ</h2>
+                    <p class="text-slate-500 text-sm mt-1 mb-6">Sistem Pembelajaran Matematik Interaktif Tahun 6 KPM</p>
+                    
+                    <div class="space-y-4 text-left mb-6">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Pilih atau Daftar Akaun Pelajar</label>
+                        <select id="login-user-select" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            ${state.usersList.map(u => `<option value="${u.username}">${u.avatar} ${u.username}</option>`).join('')}
+                        </select>
+                        <button onclick="authSystem.loginSelected()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg btn-hover-effect">
+                            🚀 Masuk & Mula Belajar
+                        </button>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-5">
+                        <p class="text-xs text-slate-500 mb-3 font-medium">Atau daftar akaun baru baharu:</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-username" placeholder="Nama Penuh Pelajar..." class="flex-1 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button onclick="authSystem.registerNew()" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md transition">
+                                Daftar ➕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderHomeView() {
+            if (!state.currentUser) return '';
+            return `
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white relative overflow-hidden game-card-shadow">
+                        <div class="absolute right-0 bottom-0 opacity-10 text-9xl transform translate-x-4 translate-y-4">🧮</div>
+                        <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Tahun 6 KSSR Semakan</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold mt-3 leading-tight">Terokai Dunia Nombor Bulat & Operasi!</h2>
+                        <p class="text-blue-100 mt-2 text-sm sm:text-base max-w-xl">Pilih daripada 9 topik utama, 540 soalan unik berasakan aras kognitif KPM, serta pelbagai mod permainan interaktif.</p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <button onclick="router.navigate('topics')" class="px-6 py-3.5 bg-white text-blue-700 font-extrabold rounded-2xl shadow-lg hover:bg-blue-50 transition flex items-center gap-2">
+                                ▶ MULA BERMAIN
+                            </button>
+                            <button onclick="router.navigate('progress')" class="px-6 py-3.5 bg-blue-500/40 border border-white/30 text-white font-bold rounded-2xl hover:bg-blue-500/60 transition flex items-center gap-2">
+                                📊 Progress Saya
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl game-card-shadow border border-slate-100 text-center">
+                            <div class="text-2xl mb-1">📚</div>
+                            <div class="text-2xl font-extrabold text-slate-900">9</div>
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Topik Utama</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl game-card-shadow border border-slate-100 text-center">
+                            <div class="text-2xl mb-1">⭐</div>
+                            <div class="text-2xl font-extrabold text-blue-600">${state.currentUser.progress.totalScore}</div>
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Markah Kumpul</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl game-card-shadow border border-slate-100 text-center">
+                            <div class="text-2xl mb-1">📝</div>
+                            <div class="text-2xl font-extrabold text-emerald-600">${state.currentUser.progress.totalAnswered}</div>
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Soalan Dijawab</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl game-card-shadow border border-slate-100 text-center">
+                            <div class="text-2xl mb-1">🏆</div>
+                            <div class="text-2xl font-extrabold text-amber-600">${state.currentUser.progress.levelsCompleted}</div>
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tahap Selesai</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 game-card-shadow border border-slate-100 flex flex-col items-center text-center">
+                    <div class="w-28 h-28 bg-amber-100 rounded-full flex items-center justify-center text-6xl shadow-inner mb-4 floating">
+                        🧙‍♂️
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Cikgu Cerdik</h3>
+                    <p class="text-xs text-slate-500 mt-1 mb-4">"Selamat kembali, ${state.currentUser.username}! Jom jadi pakar nombor hari ini!"</p>
+                    
+                    <div class="w-full space-y-2">
+                        <button onclick="router.navigate('leaderboard')" class="w-full py-3 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                            🏆 Lihat Papan Leaderboard
+                        </button>
+                        <button onclick="router.navigate('settings')" class="w-full py-3 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                            ⚙ Tetapan & Profil
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderTopicsView() {
+            return `
+            <div class="flex-1 flex flex-col space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl game-card-shadow border border-slate-100">
+                    <div>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Kurikulum KPM</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pilih Topik Pembelajaran</h2>
+                        <p class="text-slate-500 text-sm">9 Topik Utama Nombor Bulat dan Operasi Tahun 6</p>
+                    </div>
+                    <button onclick="router.navigate('home')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                        ← Kembali
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${TOPICS_LIST.map(topic => `
+                        <div onclick="selectTopic(${topic.id})" class="bg-white p-6 rounded-3xl game-card-shadow border border-slate-100 btn-hover-effect cursor-pointer flex flex-col justify-between group">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="w-14 h-14 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white transition rounded-2xl flex items-center justify-center text-3xl shadow-sm">
+                                        ${topic.icon}
+                                    </div>
+                                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-lg">Topik ${topic.id}</span>
+                                </div>
+                                <h3 class="text-lg font-extrabold text-slate-900 group-hover:text-blue-600 transition">${topic.title}</h3>
+                                <p class="text-slate-500 text-xs mt-1 leading-relaxed">${topic.desc}</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
+                                <span>20 Soalan / Tahap</span>
+                                <span class="group-hover:translate-x-1 transition">Mula Latih →</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function selectTopic(topicId) {
+            state.selectedTopic = topicId;
+            router.navigate('difficulty');
+        }
+
+        function renderDifficultyView() {
+            const topic = TOPICS_LIST.find(t => t.id === state.selectedTopic) || TOPICS_LIST[0];
+            return `
+            <div class="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
+                <div class="bg-white p-8 rounded-3xl game-card-shadow border border-slate-100 w-full">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="router.navigate('topics')" class="text-slate-400 hover:text-slate-600 text-sm font-bold">← Tukar Topik</button>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Topik ${topic.id}</span>
+                    </div>
+
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2">${topic.icon}</div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">${topic.title}</h2>
+                        <p class="text-slate-500 text-xs mt-1">Pilih tahap kesukaran, mod permainan dan masa.</p>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">1. Pilih Tahap Kesukaran</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="setDiff('Senang')" id="diff-Senang" class="p-3.5 rounded-xl border-2 font-bold text-sm transition border-emerald-500 bg-emerald-50 text-emerald-800">🟢 Senang</button>
+                                <button onclick="setDiff('Sederhana')" id="diff-Sederhana" class="p-3.5 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-slate-50 text-slate-600">🟡 Sederhana</button>
+                                <button onclick="setDiff('Susah')" id="diff-Susah" class="p-3.5 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-slate-50 text-slate-600">🔴 Susah</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">2. Pilih Jenis Permainan</label>
+                            <select id="setup-game-type" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                <option value="Objektif">🎯 Objektif (Pilihan Ganda)</option>
+                                <option value="Padanan">🧩 Padanan (Cari Pasangan)</option>
+                                <option value="Drag & Drop">🖱 Drag & Drop (Seret Jawapan)</option>
+                                <option value="Isi Tempat Kosong">✏️ Isi Tempat Kosong</option>
+                                <option value="Campuran">🔀 Campuran (Rawak Semua)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">3. Pilih Masa Setiap Soalan</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="setTimeMode(30)" id="time-30" class="p-3 rounded-xl border-2 font-bold text-xs transition border-slate-200 bg-slate-50 text-slate-600">⏱ 30 Saat</button>
+                                <button onclick="setTimeMode(60)" id="time-60" class="p-3 rounded-xl border-2 font-bold text-xs transition border-blue-500 bg-blue-50 text-blue-800">⏱ 1 Minit</button>
+                                <button onclick="setTimeMode(0)" id="time-0" class="p-3 rounded-xl border-2 font-bold text-xs transition border-slate-200 bg-slate-50 text-slate-600">♾ Tiada Had</button>
+                            </div>
+                        </div>
+
+                        <button onclick="startGameSession()" class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold rounded-2xl shadow-lg btn-hover-effect mt-4 text-base">
+                            🚀 MULA PERMAINAN SEKARANG
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function setDiff(diff) {
+            state.selectedDifficulty = diff;
+            ['Senang', 'Sederhana', 'Susah'].forEach(d => {
+                const btn = document.getElementById(`diff-${d}`);
+                if (btn) {
+                    if (d === diff) {
+                        btn.className = "p-3.5 rounded-xl border-2 font-bold text-sm transition border-emerald-500 bg-emerald-50 text-emerald-800";
+                    } else {
+                        btn.className = "p-3.5 rounded-xl border-2 font-bold text-sm transition border-slate-200 bg-slate-50 text-slate-600";
+                    }
+                }
+            });
+        }
+
+        function setTimeMode(t) {
+            state.selectedTimeMode = t;
+            [30, 60, 0].forEach(tm => {
+                const btn = document.getElementById(`time-${tm}`);
+                if (btn) {
+                    if (tm === t) {
+                        btn.className = "p-3 rounded-xl border-2 font-bold text-xs transition border-blue-500 bg-blue-50 text-blue-800";
+                    } else {
+                        btn.className = "p-3 rounded-xl border-2 font-bold text-xs transition border-slate-200 bg-slate-50 text-slate-600";
+                    }
+                }
+            });
+        }
+
+        function startGameSession() {
+            const gTypeSelect = document.getElementById('setup-game-type');
+            state.selectedGameType = gTypeSelect ? gTypeSelect.value : 'Objektif';
+            if (!state.selectedDifficulty) state.selectedDifficulty = 'Senang';
+            if (!state.selectedTopic) state.selectedTopic = 1;
+
+            const topicPool = QUESTION_BANK[state.selectedTopic][state.selectedDifficulty];
+            state.activeQuestions = [...topicPool].sort(() => Math.random() - 0.5).slice(0, 20);
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.resultRecorded = false;
+            state.correctCount = 0;
+            state.wrongCount = 0;
+            state.answeredCurrent = false;
+
+            router.navigate('game');
+        }
+
+        function renderGameView() {
+            const topic = TOPICS_LIST.find(t => t.id === state.selectedTopic) || TOPICS_LIST[0];
+            return `
+            <div class="flex-1 flex flex-col max-w-4xl mx-auto w-full space-y-4">
+                <div class="bg-white p-4 rounded-2xl game-card-shadow border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <span class="bg-blue-100 text-blue-700 font-bold text-xs px-3 py-1 rounded-full">${topic.title}</span>
+                        <span class="bg-emerald-100 text-emerald-700 font-bold text-xs px-3 py-1 rounded-full">${state.selectedDifficulty || 'Senang'}</span>
+                    </div>
+                    <div class="flex items-center space-x-4 text-sm font-extrabold text-slate-700">
+                        <div>📝 Soalan: <span id="hud-q-num" class="text-blue-600">1 / 20</span></div>
+                        <div>⭐ Markah: <span id="hud-score" class="text-amber-600">0</span></div>
+                        <div id="timer-container" class="bg-rose-50 text-rose-700 px-3 py-1 rounded-xl border border-rose-100">⏱ Masa: <span id="hud-timer">60</span>s</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 sm:p-8 rounded-3xl game-card-shadow border border-slate-100 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="q-cognitive" class="text-xs font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full">Mengingat</span>
+                            <span id="q-subtopic" class="text-xs font-bold text-slate-400">Subtopik</span>
+                        </div>
+
+                        <div id="q-diagram-box" class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 p-4 rounded-2xl mb-6 text-center">
+                            <div class="text-3xl mb-1" id="diagram-icon">📊</div>
+                            <div id="diagram-title" class="text-xs font-extrabold text-blue-800 tracking-wider uppercase">Gambar Rajah KPM Standard</div>
+                        </div>
+
+                        <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-6 leading-relaxed whitespace-pre-line">
+                            Soalan sedang dimuatkan...
+                        </h3>
+
+                        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+                    </div>
+
+                    <div id="feedback-box" class="hidden p-4 rounded-2xl border mb-4 transition-all">
+                        <div id="feedback-title" class="font-extrabold text-base mb-1"></div>
+                        <p id="feedback-desc" class="text-sm"></p>
+                    </div>
+
+                    <div class="flex justify-end pt-4 border-t border-slate-100">
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-lg transition">
+                            Soalan Seterusnya →
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        let currentTimer = null;
+
+        function initGameLogic() {
+            loadCurrentQuestion();
+        }
+
+        function loadCurrentQuestion() {
+            if (state.currentQuestionIndex >= state.activeQuestions.length) {
+                finishGameSession();
+                return;
+            }
+
+            state.answeredCurrent = false;
+            const q = state.activeQuestions[state.currentQuestionIndex];
+            if (!q) return;
+
+            const qNumEl = document.getElementById('hud-q-num');
+            const scoreEl = document.getElementById('hud-score');
+            const cogEl = document.getElementById('q-cognitive');
+            const subEl = document.getElementById('q-subtopic');
+            const textEl = document.getElementById('q-text');
+
+            if (qNumEl) qNumEl.innerText = `${state.currentQuestionIndex + 1} / 20`;
+            if (scoreEl) scoreEl.innerText = state.score;
+            if (cogEl) cogEl.innerText = `Aras: ${q.aras_kognitif}`;
+            if (subEl) subEl.innerText = q.subtopik;
+            if (textEl) textEl.innerHTML = q.soalan;
+
+            const icons = {
+                "carta_nilai_tempat": "🔢",
+                "kad_nombor_juta": "🏷️",
+                "carta_cerakinkan_nombor": "📑",
+                "carta_pola": "📈",
+                "grid_pecahan": "🟧",
+                "grid_perpuluhan": "🟦",
+                "kad_operasi": "➕",
+                "kotak_anu": "❓",
+                "carta_faktor": "⭐",
+                "situasi_kehidupan_sebenar": "🏫"
+            };
+            const diagIcon = document.getElementById('diagram-icon');
+            const diagTitle = document.getElementById('diagram-title');
+            if (diagIcon) diagIcon.innerText = icons[q.gambarajah] || "📊";
+            if (diagTitle) diagTitle.innerText = `Rajah KPM: ${q.gambarajah.replaceAll('_', ' ').toUpperCase()}`;
+
+            const container = document.getElementById('options-container');
+            if (container) {
+                container.innerHTML = "";
+
+                if (q.jenis === 'Isi Tempat Kosong') {
+                    container.innerHTML = `
+                        <div class="sm:col-span-2 space-y-3">
+                            <input type="text" id="fill-blank-input" placeholder="Taip jawapan anda di sini..." class="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-slate-800 text-center text-lg focus:outline-none focus:border-blue-600">
+                            <button onclick="submitFillBlank('${q.jawapan}')" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-lg transition">
+                                Semak Jawapan ➔
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    q.pilihan.forEach((opt, idx) => {
+                        const btn = document.createElement('button');
+                        btn.className = "p-4 bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-400 rounded-2xl font-bold text-slate-800 text-left transition flex items-center justify-between group";
+                        btn.innerHTML = `<span>${opt}</span> <span class="w-6 h-6 rounded-full bg-slate-200 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-xs transition">${String.fromCharCode(65 + idx)}</span>`;
+                        btn.onclick = () => checkAnswer(opt, q.jawapan, q.penerangan);
+                        container.appendChild(btn);
+                    });
+                }
+            }
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const nextBtn = document.getElementById('next-btn');
+            if (feedbackBox) feedbackBox.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+
+            const timerContainer = document.getElementById('timer-container');
+            const hudTimer = document.getElementById('hud-timer');
+            if (state.selectedTimeMode > 0) {
+                if (timerContainer) timerContainer.classList.remove('hidden');
+                state.timeLeft = state.selectedTimeMode;
+                if (hudTimer) hudTimer.innerText = state.timeLeft;
+                if (currentTimer) clearInterval(currentTimer);
+                currentTimer = setInterval(() => {
+                    state.timeLeft--;
+                    if (hudTimer) hudTimer.innerText = state.timeLeft;
+                    if (state.timeLeft <= 0) {
+                        clearInterval(currentTimer);
+                        if (!state.answeredCurrent) {
+                            handleTimeOut(q.jawapan, q.penerangan);
+                        }
+                    }
+                }, 1000);
+            } else {
+                if (timerContainer) timerContainer.classList.add('hidden');
+            }
+        }
+
+        function checkAnswer(selected, correct, explanation) {
+            if (state.answeredCurrent) return;
+            state.answeredCurrent = true;
+            if (currentTimer) clearInterval(currentTimer);
+
+            const isCorrect = (selected.toString().trim() === correct.toString().trim());
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const nextBtn = document.getElementById('next-btn');
+            const scoreEl = document.getElementById('hud-score');
+
+            if (feedbackBox) feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                state.correctCount++;
+                state.score += 5;
+                if (feedbackBox) feedbackBox.className = "p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900";
+                if (feedbackTitle) feedbackTitle.innerHTML = "🎉 TAHNIAH! JAWAPAN BETUL! (+5 MARKAH)";
+                if (feedbackDesc) feedbackDesc.innerHTML = `${explanation}`;
+                try {
+                    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+                } catch(e) {}
+            } else {
+                state.wrongCount++;
+                if (feedbackBox) feedbackBox.className = "p-4 rounded-2xl border bg-rose-50 border-rose-200 text-rose-900";
+                if (feedbackTitle) feedbackTitle.innerHTML = "❌ CUBA LAGI! JAWAPAN SALAH";
+                if (feedbackDesc) feedbackDesc.innerHTML = `✅ <strong>Jawapan yang betul:</strong> ${correct}<br><br>${explanation}`;
+            }
+
+            if (scoreEl) scoreEl.innerText = state.score;
+            if (nextBtn) nextBtn.classList.remove('hidden');
+        }
+
+        function submitFillBlank(correct) {
+            const input = document.getElementById('fill-blank-input');
+            if (!input) return;
+            checkAnswer(input.value, correct, "Pastikan pengiraan dibuat dengan teliti mengikut langkah KPM.");
+        }
+
+        function handleTimeOut(correct, explanation) {
+            if (state.answeredCurrent) return;
+            state.answeredCurrent = true;
+            state.wrongCount++;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (feedbackBox) {
+                feedbackBox.classList.remove('hidden');
+                feedbackBox.className = "p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900";
+            }
+            if (feedbackTitle) feedbackTitle.innerHTML = "⏱ MASA TAMAT! (Dikira Salah)";
+            if (feedbackDesc) feedbackDesc.innerHTML = `✅ <strong>Jawapan yang betul:</strong> ${correct}<br><br>${explanation}`;
+            if (nextBtn) nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (!state.answeredCurrent || state.resultRecorded) return;
+            state.currentQuestionIndex++;
+            loadCurrentQuestion();
+        }
+
+        function finishGameSession() {
+            if (state.resultRecorded) return;
+            state.resultRecorded = true;
+            if (currentTimer) clearInterval(currentTimer);
+            if (state.currentUser) {
+                state.currentUser.progress.totalAnswered += 20;
+                state.currentUser.progress.totalCorrect += state.correctCount;
+                state.currentUser.progress.totalScore += state.score;
+                state.currentUser.progress.levelsCompleted += 1;
+                saveUsers();
+            }
+            router.navigate('summary');
+        }
+
+        function renderSummaryView() {
+            const percentage = Math.round((state.correctCount / 20) * 100);
+            return `
+            <div class="flex-1 flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl max-w-lg w-full p-8 game-card-shadow border border-slate-100 text-center">
+                    <div class="w-20 h-20 bg-amber-100 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-md mb-4 floating">
+                        🎉
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">PERMAINAN TAMAT!</h2>
+                    <p class="text-slate-500 text-sm mt-1 mb-6">Tahniah atas usaha cemerlang anda hari ini.</p>
+
+                    <div class="bg-slate-50 p-6 rounded-2xl grid grid-cols-2 gap-4 mb-6 text-left border border-slate-100">
+                        <div>
+                            <div class="text-xs text-slate-500 font-bold uppercase">Markah Diperoleh</div>
+                            <div class="text-2xl font-extrabold text-amber-600">${state.score} / 100</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-bold uppercase">Pencapaian</div>
+                            <div class="text-2xl font-extrabold text-blue-600">${percentage}%</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-bold uppercase">Jawapan Betul</div>
+                            <div class="text-xl font-extrabold text-emerald-600">${state.correctCount} / 20</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 font-bold uppercase">Jawapan Salah</div>
+                            <div class="text-xl font-extrabold text-rose-600">${state.wrongCount} / 20</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="router.navigate('difficulty')" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-lg btn-hover-effect">
+                            🔄 Main Semula Topik Ini
+                        </button>
+                        <button onclick="router.navigate('topics')" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-lg btn-hover-effect">
+                            ➡️ Pilih Topik Seterusnya
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="router.navigate('progress')" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                                📊 Progress
+                            </button>
+                            <button onclick="router.navigate('leaderboard')" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                                🏆 Leaderboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderProgressView() {
+            if (!state.currentUser) return '';
+            const p = state.currentUser.progress;
+            const percentage = Math.round((p.topicsCompleted / 9) * 100);
+            return `
+            <div class="flex-1 max-w-3xl mx-auto w-full space-y-6">
+                <div class="bg-white p-6 rounded-3xl game-card-shadow border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Profil Akademik</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Progress Pembelajaran: ${state.currentUser.username}</h2>
+                    </div>
+                    <button onclick="router.navigate('home')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">← Utama</button>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl game-card-shadow border border-slate-100 space-y-6">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-slate-700 text-sm">TOPIK SELESAI (${p.topicsCompleted}/9)</span>
+                            <span class="font-extrabold text-blue-600">${percentage}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-blue-600 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <div class="text-xs font-bold text-slate-400 uppercase">JUMLAH SOALAN DIJAWAB</div>
+                            <div class="text-3xl font-extrabold text-slate-900 mt-1">${p.totalAnswered}</div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <div class="text-xs font-bold text-slate-400 uppercase">JAWAPAN BETUL</div>
+                            <div class="text-3xl font-extrabold text-emerald-600 mt-1">${p.totalCorrect}</div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <div class="text-xs font-bold text-slate-400 uppercase">MARKAH TERKUMPUL</div>
+                            <div class="text-3xl font-extrabold text-amber-600 mt-1">${p.totalScore}</div>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                            <div class="text-xs font-bold text-slate-400 uppercase">TAHAP DISELESAIKAN</div>
+                            <div class="text-3xl font-extrabold text-blue-600 mt-1">${p.levelsCompleted} / 27</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderLeaderboardView() {
+            const sorted = [...state.usersList].sort((a,b) => b.progress.totalScore - a.progress.totalScore);
+            return `
+            <div class="flex-1 max-w-3xl mx-auto w-full space-y-6">
+                <div class="bg-white p-6 rounded-3xl game-card-shadow border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Papan Markah</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">🏆 LEADERBOARD PELAJAR</h2>
+                    </div>
+                    <button onclick="router.navigate('home')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">← Utama</button>
+                </div>
+
+                <div class="bg-white rounded-3xl game-card-shadow border border-slate-100 overflow-hidden">
+                    <div class="divide-y divide-slate-100">
+                        ${sorted.map((u, idx) => `
+                            <div class="p-5 flex items-center justify-between ${state.currentUser && u.username === state.currentUser.username ? 'bg-blue-50/50' : ''}">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-lg ${idx === 0 ? 'bg-amber-400 text-white shadow-md' : idx === 1 ? 'bg-slate-300 text-white' : idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600'}">
+                                        ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
+                                    </div>
+                                    <div>
+                                        <div class="font-extrabold text-slate-900 flex items-center gap-2">
+                                            <span>${u.avatar}</span>
+                                            <span>${u.username}</span>
+                                            ${state.currentUser && u.username === state.currentUser.username ? '<span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">Anda</span>' : ''}
+                                        </div>
+                                        <div class="text-xs text-slate-500 mt-0.5">Tahap selesai: ${u.progress.levelsCompleted} | Betul: ${u.progress.totalCorrect}</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-extrabold text-amber-600">${u.progress.totalScore}</div>
+                                    <div class="text-xs text-slate-400 font-semibold">Markah</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderSettingsView() {
+            if (!state.currentUser) return '';
+            return `
+            <div class="flex-1 max-w-2xl mx-auto w-full space-y-6">
+                <div class="bg-white p-6 rounded-3xl game-card-shadow border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full uppercase">Tetapan Sistem</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pengurusan Akaun & Tetapan</h2>
+                    </div>
+                    <button onclick="router.navigate('home')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">← Utama</button>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl game-card-shadow border border-slate-100 space-y-6">
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-3">👤 Akaun Aktif Semasa</h3>
+                        <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-3xl">${state.currentUser.avatar}</span>
+                                <div>
+                                    <div class="font-extrabold text-slate-900">${state.currentUser.username}</div>
+                                    <div class="text-xs text-slate-500">ID Sesi Pelajar Aktif</div>
+                                </div>
+                            </div>
+                            <button onclick="authSystem.logout()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-sm transition">
+                                Tukar Akaun
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-6">
+                        <h3 class="font-bold text-slate-800 mb-3">📱 Kawalan Pandangan & Skrin</h3>
+                        <div class="flex gap-3">
+                            <button onclick="toggleOrientationView()" class="flex-1 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl text-sm transition">
+                                🔄 Tukar Mod Skrin Desktop / Tablet
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-6">
+                        <h3 class="font-bold text-slate-800 mb-3">🗑 Set Semula Data Progress</h3>
+                        <button onclick="authSystem.resetData()" class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-sm transition">
+                            Padam Rekod Progress Pelajar Ini
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        const authSystem = {
+            loginSelected() {
+                const select = document.getElementById('login-user-select');
+                if (!select) return;
+                const uname = select.value;
+                const found = state.usersList.usersList ? state.usersList.find(u => u.username === uname) : state.usersList.find(u => u.username === uname);
+                if (found) {
+                    state.currentUser = found;
+                    router.navigate('home');
+                }
+            },
+            registerNew() {
+                const input = document.getElementById('new-username');
+                if (!input) return;
+                const uname = input.value.trim();
+                if (!uname) {
+                    showModal("Ralat Pendaftaran", "Sila masukkan nama pengguna yang sah.", "⚠️");
+                    return;
+                }
+                if (state.usersList.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
+                    showModal("Nama Sudah Wujud", "Sila pilih nama pengguna yang lain.", "⚠️");
+                    return;
+                }
+                const avatars = ["👦", "👧", "🦊", "🦁", "🐼", "🐯", "🐰"];
+                const newU = {
+                    username: uname,
+                    avatar: avatars[Math.floor(Math.random() * avatars.length)],
+                    progress: { topicsCompleted: 0, totalAnswered: 0, totalCorrect: 0, totalScore: 0, levelsCompleted: 0, topicRecords: {} }
+                };
+                state.usersList.push(newU);
+                state.currentUser = newU;
+                saveUsers();
+                router.navigate('home');
+            },
+            logout() {
+                router.navigate('login');
+            },
+            resetData() {
+                if (state.currentUser) {
+                    state.currentUser.progress = { topicsCompleted: 0, totalAnswered: 0, totalCorrect: 0, totalScore: 0, levelsCompleted: 0, topicRecords: {} };
+                    saveUsers();
+                    router.navigate('home');
+                    showModal("Berjaya", "Data progress telah ditetapkan semula.", "🔄");
+                }
+            }
+        };
+
+        function toggleOrientationView() {
+            const appEl = document.getElementById('app');
+            if (appEl) {
+                if (appEl.classList.contains('max-w-2xl')) {
+                    appEl.classList.remove('max-w-2xl');
+                    appEl.classList.add('max-w-7xl');
+                    showModal("Mod Desktop Interaktif", "Paparan skrin telah diubah kepada mod lebar penuh desktop.", "💻");
+                } else {
+                    appEl.classList.remove('max-w-7xl');
+                    appEl.classList.add('max-w-2xl');
+                    showModal("Mod Peranti / Tablet", "Paparan skrin telah diubah kepada mod fokus peranti.", "📱");
+                }
+            }
+        }
+
+        window.onload = function() {
+            initAppStorage();
+            if (state.currentUser) {
+                router.navigate('home');
+            } else {
+                router.navigate('login');
+            }
+        };
+    </script>
+</body>
+</html>

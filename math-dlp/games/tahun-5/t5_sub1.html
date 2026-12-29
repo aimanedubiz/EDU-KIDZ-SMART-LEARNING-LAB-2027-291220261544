@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids Bernama Edu Kidz - Year 5</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 50%, #8b5cf6 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .font-heading {
+            font-family: 'Fredoka', cursive;
+        }
+        .btn-bounce {
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.15s;
+        }
+        .btn-bounce:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .btn-bounce:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.15);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 10px;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.03); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased p-2 sm:p-4 md:p-6 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="max-w-6xl mx-auto w-full mb-4">
+        <div class="glass-card rounded-2xl p-3 sm:p-4 flex items-center justify-between shadow-lg">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showScreen('main-menu')">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-400 rounded-xl flex items-center justify-center text-white shadow-md text-xl font-black font-heading animate-float">
+                    🧮
+                </div>
+                <div>
+                    <h1 class="font-heading font-bold text-lg sm:text-2xl text-blue-900 tracking-wide leading-tight">
+                        Math Kids Bernama <span class="text-amber-500">Edu Kidz</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm font-semibold text-blue-600">Year 5 Mathematics – Whole Numbers & Operations</p>
+                </div>
+            </div>
+
+            <!-- Profile Widget / Auth Status -->
+            <div id="nav-user-widget" class="flex items-center space-x-2 sm:space-x-4">
+                <!-- Dynamic injected via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Dynamic Container -->
+    <main id="app-container" class="max-w-6xl mx-auto w-full flex-1 flex flex-col justify-center">
+        <!-- Screens will be rendered here dynamically -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto w-full mt-6 text-center text-white text-xs sm:text-sm opacity-90 py-2">
+        <p class="font-medium">© 2026 Math Kids Bernama Edu Kidz • KSSR Mathematics</p>
+    </footer>
+
+    <!-- Audio Effects Engine -->
+    <script>
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playCorrect() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.3); // C6
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+            playWrong() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now); // A3
+                osc.frequency.exponentialRampToValueAtTime(164.81, now + 0.25); // E3
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+            playClick() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.05);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+        const sfx = new SoundEngine();
+    </script>
+
+    <script>
+        /*
+         * DATA DEFINITION & QUESTION GENERATOR
+         * Covers 11 KPM Year 5 Mathematics Topics with thousands of unique variations
+         */
+        const TOPICS = [
+            { id: 'A', name: 'Topic A • Explore Whole Numbers', desc: 'Read, write and partition numbers up to 1,000,000. Identify place values and digit values.' },
+            { id: 'B', name: 'Topic B • Comparing, Ordering and Number Patterns', desc: 'Compare numbers, put them in order and complete number patterns.' },
+            { id: 'C', name: 'Topic C • Prime Numbers and Number Patterns', desc: 'Identify prime numbers up to 100 and recognise factors and patterns.' },
+            { id: 'D', name: 'Topic D • Estimation and Rounding', desc: 'Estimate quantities and round whole numbers.' },
+            { id: 'E', name: 'Topic E • Addition and Subtraction', desc: 'Add and subtract whole numbers up to 1,000,000.' },
+            { id: 'F', name: 'Topic F • Multiplication and Division', desc: 'Multiply or divide by up to two digits and divide by 100 or 1,000.' },
+            { id: 'G', name: 'Topic G • Unknowns in Multiplication', desc: 'Find the unknown number in a multiplication number sentence.' },
+            { id: 'H', name: 'Topic H • Unknowns in Division', desc: 'Find the unknown number in a division number sentence.' },
+            { id: 'I', name: 'Topic I • Addition and Multiplication / Subtraction and Multiplication', desc: 'Apply the order of operations in calculations involving multiplication.' },
+            { id: 'J', name: 'Topic J • Addition and Division / Subtraction and Division', desc: 'Apply the order of operations in calculations involving division.' },
+            { id: 'K', name: 'Topic K • Multiplication and Division Problems', desc: 'Solve everyday problems involving multiplication and division.' }
+        ];
+
+        const COGNITIVE_LEVELS = ['Remembering', 'Understanding', 'Applying'];
+
+        // Helper Math Functions
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffle(arr) {
+            const array = [...arr];
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function isPrime(n) {
+            if (n <= 1) return false;
+            if (n <= 3) return true;
+            if (n % 2 === 0 || n % 3 === 0) return false;
+            for (let i = 5; i * i <= n; i += 6) {
+                if (n % i === 0 || n % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function numberToWords(num) {
+            const units = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+            const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+            if (num < 20) return units[num];
+            if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 ? '-' + units[num % 10] : '');
+            if (num < 1000) return units[Math.floor(num / 100)] + ' hundred' + (num % 100 ? ' and ' + numberToWords(num % 100) : '');
+            if (num === 1000000) return 'one million';
+            const remainder = num % 1000;
+            const thousands = numberToWords(Math.floor(num / 1000)) + ' thousand';
+            return thousands + (remainder ? (remainder < 100 ? ' and ' : ' ') + numberToWords(remainder) : '');
+        }
+
+        class QuestionBankEngine {
+            static generateQuestion(topicId, difficulty, formatType) {
+                const id = `NB_T5_${topicId}_${difficulty.substring(0,3).toUpperCase()}_${Date.now()}_${randInt(100,999)}`;
+                let cognitive = COGNITIVE_LEVELS[randInt(0, 2)];
+                
+                switch(topicId) {
+                    case 'A': return this.genTopicA(id, difficulty, formatType, cognitive);
+                    case 'B': return this.genTopicB(id, difficulty, formatType, cognitive);
+                    case 'C': return this.genTopicC(id, difficulty, formatType, cognitive);
+                    case 'D': return this.genTopicD(id, difficulty, formatType, cognitive);
+                    case 'E': return this.genTopicE(id, difficulty, formatType, cognitive);
+                    case 'F': return this.genTopicF(id, difficulty, formatType, cognitive);
+                    case 'G': return this.genTopicG(id, difficulty, formatType, cognitive);
+                    case 'H': return this.genTopicH(id, difficulty, formatType, cognitive);
+                    case 'I': return this.genTopicI(id, difficulty, formatType, cognitive);
+                    case 'J': return this.genTopicJ(id, difficulty, formatType, cognitive);
+                    case 'K': return this.genTopicK(id, difficulty, formatType, cognitive);
+                    default: return this.genTopicA(id, difficulty, formatType, cognitive);
+                }
+            }
+
+            // TOPIC A: Exploring Whole Numbers
+            static genTopicA(id, diff, format, cognitive) {
+                const subType = randInt(1, 4);
+                let num = diff === 'Senang' ? randInt(10000, 99999) : (diff === 'Sederhana' ? randInt(100000, 499999) : randInt(500000, 999999));
+                
+                if (subType === 1) { // Nilai Digit
+                    const strNum = num.toString();
+                    const positions = [...strNum].map((digit, i) => digit !== "0" ? i : -1).filter(i => i >= 0);
+                    const idx = positions[randInt(0, positions.length - 1)];
+                    const digit = strNum[idx];
+                    const placeValuePower = strNum.length - 1 - idx;
+                    const digitVal = parseInt(digit) * Math.pow(10, placeValuePower);
+
+                    const choices = [
+                        digitVal.toString(),
+                        (digitVal + 1).toString(),
+                        (digitVal * 10).toString(),
+                        (digitVal + 2).toString()
+                    ];
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Exploring Whole Numbers',
+                        tahap: diff, aras_kognitif: 'Remembering', jenis: format,
+                        soalan: `What is the value of the underlined digit <span class="text-amber-600 font-extrabold underline">${digit}</span> in <b>${num.toLocaleString('en-GB')}</b>?`,
+                        pilihan: shuffle([...new Set(choices)]),
+                        jawapan: digitVal.toString(),
+                        markah: 5,
+                        gambarajah: { type: 'place_value', number: num, highlightIdx: idx },
+                        penerangan: `The digit ${digit} is in the ${this.getPlaceValueName(placeValuePower)} place. Its value is ${digitVal.toLocaleString('en-GB')}.`
+                    };
+                } else if (subType === 2) { // Perkataan ke Angka
+                    const word = numberToWords(num);
+                    const wrong1 = num + 100;
+                    const wrong2 = num - 1000;
+                    const wrong3 = num + 10;
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Exploring Whole Numbers',
+                        tahap: diff, aras_kognitif: 'Understanding', jenis: format,
+                        soalan: `Write “<b>${word}</b>” in numerals.`,
+                        pilihan: shuffle([num.toString(), wrong1.toString(), wrong2.toString(), wrong3.toString()]),
+                        jawapan: num.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `“${word}” is written as ${num.toLocaleString('en-GB')}.`
+                    };
+                } else { // Cerakin Nombor
+                    const strNum = num.toString();
+                    const len = strNum.length;
+                    let correctCerakin = [];
+                    for(let i=0; i<len; i++) {
+                        const d = strNum[i];
+                        if (d !== '0') {
+                            const pVal = Math.pow(10, len - 1 - i);
+                            correctCerakin.push(`${parseInt(d)*pVal}`);
+                        }
+                    }
+                    const ansStr = correctCerakin.join(' + ');
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Exploring Whole Numbers',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Which expression shows <b>${num.toLocaleString('en-GB')}</b> in expanded form?`,
+                        pilihan: shuffle([
+                            ansStr,
+                            ansStr + ' + 1',
+                            ansStr + ' + 10',
+                            ansStr + ' + 100'
+                        ]),
+                        jawapan: ansStr,
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Add the values of all the non-zero digits to get ${ansStr}.`
+                    };
+                }
+            }
+
+            // TOPIC B: Perbandingan, Susunan dan Number Patterns
+            static genTopicB(id, diff, format, cognitive) {
+                const subType = randInt(1, 2);
+                if (subType === 1) { // Compare > < =
+                    const base = randInt(100000, 800000);
+                    const diffVal = randInt(1, 500);
+                    const numA = base;
+                    const numB = base + diffVal;
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Comparing Numbers and Patterns',
+                        tahap: diff, aras_kognitif: 'Understanding', jenis: format,
+                        soalan: `Choose the correct comparison symbol.<br><span class="text-xl font-bold">${numA.toLocaleString('en-GB')} [ ___ ] ${numB.toLocaleString('en-GB')}</span>`,
+                        pilihan: ['<', '>', '=', 'None'],
+                        jawapan: '<',
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `${numA.toLocaleString('en-GB')} is less than ${numB.toLocaleString('en-GB')}, so use the symbol &lt;.`
+                    };
+                } else { // Melengkapkan pola nombor
+                    const step = randInt(5, 50) * (diff === 'Senang' ? 10 : 100);
+                    const start = randInt(10000, 200000);
+                    const seq = [start, start + step, start + step * 2, start + step * 3, start + step * 4];
+                    const blankIdx = randInt(1, 3);
+                    const ans = seq[blankIdx];
+                    seq[blankIdx] = "___";
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Number Patterns',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Complete the ascending number pattern.<br><b>${seq.join(', ')}</b>`,
+                        pilihan: shuffle([ans.toString(), (ans + step).toString(), (ans - step/2).toString(), (ans + 1).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: { type: 'number_pattern', step },
+                        penerangan: `The numbers increase by ${step} each time. The missing number is ${ans}.`
+                    };
+                }
+            }
+
+            // TOPIC C: Prime Numbers
+            static genTopicC(id, diff, format, cognitive) {
+                const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+                const nonPrimes = [1, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25, 27, 30, 33, 35, 49, 51, 81, 91];
+
+                const targetPrime = primes[randInt(0, primes.length - 1)];
+                const distractors = shuffle(nonPrimes).slice(0, 3);
+
+                return {
+                    id, topik: 'Whole Numbers and Operations', subtopik: 'Prime Numbers',
+                    tahap: diff, aras_kognitif: 'Remembering', jenis: format,
+                    soalan: `Which of these is a <b>prime number</b>?`,
+                    pilihan: shuffle([targetPrime, ...distractors].map(String)),
+                    jawapan: targetPrime.toString(),
+                    markah: 5,
+                    gambarajah: null,
+                    penerangan: `A prime number has exactly two factors, 1 and itself. The number ${targetPrime} has exactly two factors.`
+                };
+            }
+
+            // TOPIC D: Anggaran & Pembundaran
+            static genTopicD(id, diff, format, cognitive) {
+                const num = randInt(12345, 987654);
+                const placeOpts = ['tens', 'hundreds', 'thousands', 'ten thousands'];
+                const targetPlace = placeOpts[randInt(0, placeOpts.length - 1)];
+                
+                let rounded = 0;
+                if (targetPlace === 'tens') rounded = Math.round(num / 10) * 10;
+                else if (targetPlace === 'hundreds') rounded = Math.round(num / 100) * 100;
+                else if (targetPlace === 'thousands') rounded = Math.round(num / 1000) * 1000;
+                else if (targetPlace === 'ten thousands') rounded = Math.round(num / 10000) * 10000;
+
+                return {
+                    id, topik: 'Whole Numbers and Operations', subtopik: 'Rounding Numbers',
+                    tahap: diff, aras_kognitif: 'Understanding', jenis: format,
+                    soalan: `Round <b>${num.toLocaleString('en-GB')}</b> to the nearest <b>${targetPlace}</b>.`,
+                    pilihan: shuffle([
+                        rounded.toString(),
+                        (rounded + (targetPlace === 'hundreds' ? 100 : 1000)).toString(),
+                        (rounded - (targetPlace === 'tens' ? 10 : 100)).toString(),
+                        (num === rounded ? rounded + 1 : num).toString()
+                    ]),
+                    jawapan: rounded.toString(),
+                    markah: 5,
+                    gambarajah: null,
+                    penerangan: `Look at the digit to the right of the ${targetPlace} place. The rounded number is ${rounded.toLocaleString('en-GB')}.`
+                };
+            }
+
+            // TOPIC E: Addition and Subtraction
+            static genTopicE(id, diff, format, cognitive) {
+                const isCombined = randInt(0, 1) === 1;
+                if (!isCombined) {
+                    const a = randInt(50000, 400000);
+                    const b = randInt(10000, 300000);
+                    const isPlus = randInt(0, 1) === 1;
+                    const ans = isPlus ? a + b : Math.abs(a - b);
+                    const num1 = isPlus ? a : Math.max(a,b);
+                    const num2 = isPlus ? b : Math.min(a,b);
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Addition and Subtraction',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Calculate: <br><b>${num1.toLocaleString('en-GB')} ${isPlus ? '+' : '-'} ${num2.toLocaleString('en-GB')}</b> = ?`,
+                        pilihan: shuffle([ans.toString(), (ans + 100).toString(), (ans - 1000).toString(), (ans + 10).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Using the written method gives ${num1.toLocaleString('en-GB')} ${isPlus ? '+' : '−'} ${num2.toLocaleString('en-GB')} = ${ans.toLocaleString('en-GB')}.`
+                    };
+                } else { // Combined Addition and Subtraction
+                    const a = randInt(100000, 500000);
+                    const b = randInt(20000, 150000);
+                    const c = randInt(10000, 80000);
+                    const ans = a + b - c;
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Combined Addition and Subtraction',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Work out: <br><b>${a.toLocaleString('en-GB')} + ${b.toLocaleString('en-GB')} - ${c.toLocaleString('en-GB')}</b> = ?`,
+                        pilihan: shuffle([ans.toString(), (ans + 500).toString(), (ans - 200).toString(), (a + b + c).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `First add ${a} and ${b} to get ${a+b}. Then subtract ${c} to get ${ans}.`
+                    };
+                }
+            }
+
+            // TOPIC F: Darab & Bahagi
+            static genTopicF(id, diff, format, cognitive) {
+                const isMul = randInt(0, 1) === 1;
+                if (isMul) {
+                    const a = randInt(1000, 25000);
+                    const b = randInt(10, 99);
+                    const ans = a * b;
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Multiplication',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Multiply: <br><b>${a.toLocaleString('en-GB')} × ${b}</b> = ?`,
+                        pilihan: shuffle([ans.toString(), (ans + a).toString(), (ans - b).toString(), (ans + 1000).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Multiply ${a.toLocaleString('en-GB')} by ${b} to get ${ans.toLocaleString('en-GB')}.`
+                    };
+                } else {
+                    const b = randInt(12, 45);
+                    const ans = randInt(100, 5000);
+                    const a = ans * b;
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Division',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Divide: <br><b>${a.toLocaleString('en-GB')} ÷ ${b}</b> = ?`,
+                        pilihan: shuffle([ans.toString(), (ans + 10).toString(), (ans - 5).toString(), (ans * 2).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Divide ${a.toLocaleString('en-GB')} by ${b} to get ${ans.toLocaleString('en-GB')}.`
+                    };
+                }
+            }
+
+            // TOPIC G: Anu Dalam Darab
+            static genTopicG(id, diff, format, cognitive) {
+                const b = randInt(4, 25);
+                const ans = randInt(12, 150);
+                const total = ans * b;
+
+                const pos = randInt(1, 2);
+                const expr = pos === 1 ? `<b>□ × ${b} = ${total}</b>` : `<b>${b} × □ = ${total}</b>`;
+
+                return {
+                    id, topik: 'Whole Numbers and Operations', subtopik: 'Unknowns in Multiplication',
+                    tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                    soalan: `Find the missing number: <br>${expr}`,
+                    pilihan: shuffle([ans.toString(), (ans + 1).toString(), (ans + b).toString(), (ans - 1).toString()]),
+                    jawapan: ans.toString(),
+                    markah: 5,
+                    gambarajah: null,
+                    penerangan: `Divide the product by the known factor. ${total} ÷ ${b} = ${ans}.`
+                };
+            }
+
+            // TOPIC H: Anu Dalam Bahagi
+            static genTopicH(id, diff, format, cognitive) {
+                const pos = randInt(1, 2);
+                if (pos === 1) { // □ ÷ b = ans => □ = ans * b
+                    const b = randInt(5, 20);
+                    const ans = randInt(10, 100);
+                    const anuVal = ans * b;
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Unknowns in Division',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Find the missing number: <br><b>□ ÷ ${b} = ${ans}</b>`,
+                        pilihan: shuffle([anuVal.toString(), (anuVal - 1).toString(), (anuVal + 10).toString(), (ans * 2).toString()]),
+                        jawapan: anuVal.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Multiply the quotient by the divisor to find the missing dividend. ${ans} × ${b} = ${anuVal}.`
+                    };
+                } else { // total ÷ □ = ans => □ = total / ans
+                    const ans = randInt(6, 30);
+                    const anuVal = randInt(4, 15);
+                    const total = ans * anuVal;
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Unknowns in Division',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `Find the missing number: <br><b>${total} ÷ □ = ${ans}</b>`,
+                        pilihan: shuffle([anuVal.toString(), (anuVal + 2).toString(), (total - ans).toString(), (anuVal - 1).toString()]),
+                        jawapan: anuVal.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Divide the dividend by the quotient to find the missing divisor. ${total} ÷ ${ans} = ${anuVal}.`
+                    };
+                }
+            }
+
+            // TOPIC I: Tambah & Darab / Tolak & Darab
+            static genTopicI(id, diff, format, cognitive) {
+                const isPlus = randInt(0, 1) === 1;
+                const a = randInt(100, 1000);
+                const b = randInt(5, 20);
+                const c = randInt(3, 12);
+                
+                // Rules: Darab first unless brackets
+                const useBrackets = randInt(0, 1) === 1;
+                let expr = "";
+                let ans = 0;
+
+                if (useBrackets) {
+                    if (isPlus) {
+                        expr = `(${a} + ${b}) × ${c}`;
+                        ans = (a + b) * c;
+                    } else {
+                        const bigA = a + 200;
+                        expr = `(${bigA} - ${b}) × ${c}`;
+                        ans = (bigA - b) * c;
+                    }
+                } else {
+                    if (isPlus) {
+                        expr = `${a} + ${b} × ${c}`;
+                        ans = a + (b * c); // BODMAS / BODMAS rule
+                    } else {
+                        expr = `${a + 500} - ${b} × ${c}`;
+                        ans = (a + 500) - (b * c);
+                    }
+                }
+
+                return {
+                    id, topik: 'Whole Numbers and Operations', subtopik: 'Combined Operations with Multiplication',
+                    tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                    soalan: `Use the order of operations to calculate: <br><b>${expr}</b> = ?`,
+                    pilihan: shuffle([ans.toString(), (ans + 10).toString(), (ans * 2).toString(), (ans - 15).toString()]),
+                    jawapan: ans.toString(),
+                    markah: 5,
+                    gambarajah: null,
+                    penerangan: `Work out any brackets first. Outside the brackets, multiply before adding or subtracting. The answer is ${ans}.`
+                };
+            }
+
+            // TOPIC J: Tambah & Bahagi / Tolak & Bahagi
+            static genTopicJ(id, diff, format, cognitive) {
+                const b = randInt(10, 100);
+                const c = randInt(2, 10);
+                const mulVal = b * c; // ensure divisible
+                const a = randInt(50, 500);
+
+                const isPlus = randInt(0, 1) === 1;
+                const expr = isPlus ? `${a} + ${mulVal} ÷ ${c}` : `${a + 200} - ${mulVal} ÷ ${c}`;
+                const ans = isPlus ? a + (mulVal / c) : (a + 200) - (mulVal / c);
+
+                return {
+                    id, topik: 'Whole Numbers and Operations', subtopik: 'Combined Operations with Division',
+                    tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                    soalan: `Calculate: <br><b>${expr}</b> = ?`,
+                    pilihan: shuffle([ans.toString(), (ans + c).toString(), (ans - 5).toString(), (ans + 50).toString()]),
+                    jawapan: ans.toString(),
+                    markah: 5,
+                    gambarajah: null,
+                    penerangan: `Divide first. ${mulVal} ÷ ${c} = ${b}. Then ${isPlus ? 'add' : 'subtract'} to get ${ans}.`
+                };
+            }
+
+            // TOPIC K: Penyelesaian Masalah
+            static genTopicK(id, diff, format, cognitive) {
+                const names = ['Ahmad', 'Siti', 'Mina', 'Chong', 'Muthu', 'Cikgu Farah'];
+                const items = ['exercise books', 'pencils', 'marbles', 'boxes of rubbers', 'sets of stickers'];
+                
+                const name = names[randInt(0, names.length - 1)];
+                const item = items[randInt(0, items.length - 1)];
+
+                const boxes = randInt(12, 45);
+                const perBox = randInt(15, 60);
+                const total = boxes * perBox;
+
+                const sub = randInt(1, 2);
+                if (sub === 1) { // Find Total
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Everyday Problems',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `${name} has <b>${boxes} boxes</b>. Each box contains <b>${perBox} ${item}</b>. How many ${item} are there altogether?`,
+                        pilihan: shuffle([total.toString(), (total + perBox).toString(), (boxes + perBox).toString(), (total - 10).toString()]),
+                        jawapan: total.toString(),
+                        markah: 5,
+                        gambarajah: { type: 'word_problem_boxes', boxes, perBox },
+                        penerangan: `Multiply ${boxes} by ${perBox} to get ${total} ${item}.`
+                    };
+                } else { // Equal Distribution
+                    const pupils = randInt(10, 30);
+                    const ans = randInt(15, 80);
+                    const grandTotal = pupils * ans;
+
+                    return {
+                        id, topik: 'Whole Numbers and Operations', subtopik: 'Everyday Problems',
+                        tahap: diff, aras_kognitif: 'Applying', jenis: format,
+                        soalan: `<b>${grandTotal} ${item}</b> are shared equally among <b>${pupils} pupils</b>. How many ${item} does each pupil receive?`,
+                        pilihan: shuffle([ans.toString(), (ans + 5).toString(), (pupils + ans).toString(), (ans - 1).toString()]),
+                        jawapan: ans.toString(),
+                        markah: 5,
+                        gambarajah: null,
+                        penerangan: `Divide ${grandTotal} by ${pupils}. Each pupil receives ${ans} ${item}.`
+                    };
+                }
+            }
+
+            static getPlaceValueName(pow) {
+                const names = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+                return names[pow] || 'ones';
+            }
+        }
+    </script>
+
+    <script>
+        class App {
+            constructor() {
+                this.currentUser = null;
+                this.currentSession = null;
+                this.selectedTopic = 'A';
+                this.selectedDiff = 'Senang';
+                this.selectedMode = 'Objektif';
+                this.selectedTimer = 30; // seconds
+                
+                this.timerInterval = null;
+                this.timeLeft = 0;
+
+                this.initData();
+            }
+
+            initData() {
+                // Initial default user if none
+                if (!schoolStorage.getItem('math_kids_users')) {
+                    const defaultUser = {
+                        username: 'murid1',
+                        name: 'Amirul Hakim',
+                        avatar: '👦',
+                        totalScore: 120,
+                        gamesPlayed: 3,
+                        accuracy: 85,
+                        history: [
+                            { date: '2026-10-12', topic: 'TOPIK A', diff: 'Senang', score: 90, total: 100 },
+                            { date: '2026-10-14', topic: 'TOPIK B', diff: 'Sederhana', score: 80, total: 100 }
+                        ]
+                    };
+                    schoolStorage.setItem('math_kids_users', JSON.stringify({ 'murid1': defaultUser }));
+                }
+
+                // Check active logged in user
+                const active = schoolStorage.getItem('math_kids_active_user');
+                if (active) {
+                    const users = JSON.parse(schoolStorage.getItem('math_kids_users') || '{}');
+                    if (users[active]) {
+                        this.currentUser = users[active];
+                    }
+                }
+            }
+
+            saveUserData() {
+                if (!this.currentUser) return;
+                const users = JSON.parse(schoolStorage.getItem('math_kids_users') || '{}');
+                users[this.currentUser.username] = this.currentUser;
+                schoolStorage.setItem('math_kids_users', JSON.stringify(users));
+                schoolStorage.setItem('math_kids_active_user', this.currentUser.username);
+            }
+
+            renderHeaderNav() {
+                const widget = document.getElementById('nav-user-widget');
+                if (!widget) return;
+
+                if (this.currentUser) {
+                    widget.innerHTML = `
+                        <div class="flex items-center space-x-2 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+                            <span class="text-2xl">${this.currentUser.avatar || '👦'}</span>
+                            <div class="hidden sm:block text-left">
+                                <div class="font-bold text-xs text-blue-900 leading-none">${this.currentUser.name}</div>
+                                <div class="text-[10px] text-amber-600 font-extrabold mt-0.5">⭐ ${this.currentUser.totalScore} Marks</div>
+                            </div>
+                        </div>
+                        <button onclick="app.showScreen('profile')" class="btn-bounce bg-amber-400 hover:bg-amber-500 text-white font-bold p-2 rounded-xl text-xs shadow" title="Profile">
+                            <i class="fa-solid fa-user"></i>
+                        </button>
+                        <button onclick="app.logout()" class="btn-bounce bg-rose-500 hover:bg-rose-600 text-white font-bold p-2 rounded-xl text-xs shadow" title="Log Out">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    `;
+                } else {
+                    widget.innerHTML = `
+                        <button onclick="app.showScreen('login')" class="btn-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow">
+                            <i class="fa-solid fa-right-to-bracket mr-1"></i> Log In
+                        </button>
+                        <button onclick="app.showScreen('register')" class="btn-bounce bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm shadow">
+                            Register
+                        </button>
+                    `;
+                }
+            }
+
+            showScreen(screenName, extraData = null) {
+                sfx.playClick();
+                this.renderHeaderNav();
+                const container = document.getElementById('app-container');
+
+                switch(screenName) {
+                    case 'main-menu':
+                        this.renderMainMenu(container);
+                        break;
+                    case 'login':
+                        this.renderLogin(container);
+                        break;
+                    case 'register':
+                        this.renderRegister(container);
+                        break;
+                    case 'profile':
+                        this.renderProfile(container);
+                        break;
+                    case 'setup-game':
+                        this.renderSetupGame(container);
+                        break;
+                    case 'play-game':
+                        this.renderPlayGame(container);
+                        break;
+                    case 'leaderboard':
+                        this.renderLeaderboard(container);
+                        break;
+                    case 'records':
+                        this.renderRecords(container);
+                        break;
+                    case 'progress':
+                        this.renderProgress(container);
+                        break;
+                    default:
+                        this.renderMainMenu(container);
+                }
+            }
+
+            renderMainMenu(container) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 text-center max-w-2xl mx-auto my-auto shadow-2xl relative overflow-hidden">
+                        <!-- Decorative Badges -->
+                        <div class="absolute -top-6 -right-6 w-24 h-24 bg-amber-300 rounded-full opacity-40 blur-xl pointer-events-none"></div>
+                        <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-blue-400 rounded-full opacity-40 blur-xl pointer-events-none"></div>
+
+                        <div class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-3 shadow-inner">
+                            🎯 Interactive Maths Practice
+                        </div>
+
+                        <h2 class="font-heading text-2xl sm:text-4xl font-extrabold text-blue-900 mb-2">
+                            Welcome to <br><span class="text-amber-500">Math Kids Bernama Edu Kidz</span>
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base mb-6 font-medium">
+                            Practise whole numbers and operations in Year 5 mathematics.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-lg mx-auto">
+                            <button onclick="${this.currentUser ? "app.showScreen('setup-game')" : "app.showScreen('login')"}" 
+                                class="btn-bounce sm:col-span-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-heading font-extrabold text-lg sm:text-xl py-4 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-700 flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-play text-2xl animate-pulse"></i>
+                                <span>START PLAYING</span>
+                            </button>
+
+                            <button onclick="${this.currentUser ? "app.showScreen('setup-game')" : "app.showScreen('login')"}" 
+                                class="btn-bounce bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-book-open"></i>
+                                <span>Choose a Topic</span>
+                            </button>
+
+                            <button onclick="${this.currentUser ? "app.showScreen('records')" : "app.showScreen('login')"}" 
+                                class="btn-bounce bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-award"></i>
+                                <span>Score History</span>
+                            </button>
+
+                            <button onclick="${this.currentUser ? "app.showScreen('progress')" : "app.showScreen('login')"}" 
+                                class="btn-bounce bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-chart-line"></i>
+                                <span>Learning Progress</span>
+                            </button>
+
+                            <button onclick="app.showScreen('leaderboard')" 
+                                class="btn-bounce bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-trophy text-amber-300"></i>
+                                <span>Leaderboard</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderLogin(container) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto my-auto shadow-2xl">
+                        <h2 class="font-heading text-2xl font-bold text-center text-blue-900 mb-4">
+                            🔑 Player Login
+                        </h2>
+                        <form onsubmit="app.handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                                <input type="text" id="login-username" required placeholder="e.g. murid1"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                                <input type="password" id="login-password" required placeholder="••••••••"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none font-semibold">
+                            </div>
+                            <button type="submit" 
+                                class="btn-bounce w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md">
+                                Log In
+                            </button>
+                        </form>
+                        <div class="mt-4 text-center text-xs text-slate-600">
+                            Need an account? <a href="#" onclick="app.showScreen('register')" class="text-blue-600 font-bold underline">Register</a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderRegister(container) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto my-auto shadow-2xl">
+                        <h2 class="font-heading text-2xl font-bold text-center text-blue-900 mb-4">
+                            📝 Create an Account
+                        </h2>
+                        <form onsubmit="app.handleRegister(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Pupil’s Full Name</label>
+                                <input type="text" id="reg-fullname" required placeholder="e.g. Amirul Hakim"
+                                    class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                                <input type="text" id="reg-username" required placeholder="e.g. amirul_t5"
+                                    class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Choose an Avatar</label>
+                                <div class="flex space-x-3 text-2xl justify-center py-1">
+                                    <label class="cursor-pointer"><input type="radio" name="reg-avatar" value="👦" checked> 👦</label>
+                                    <label class="cursor-pointer"><input type="radio" name="reg-avatar" value="👧"> 👧</label>
+                                    <label class="cursor-pointer"><input type="radio" name="reg-avatar" value="🤖"> 🤖</label>
+                                    <label class="cursor-pointer"><input type="radio" name="reg-avatar" value="🦊"> 🦊</label>
+                                    <label class="cursor-pointer"><input type="radio" name="reg-avatar" value="🦁"> 🦁</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                                <input type="password" id="reg-password" required placeholder="••••••••"
+                                    class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                            </div>
+                            <button type="submit" 
+                                class="btn-bounce w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md mt-2">
+                                Create Account
+                            </button>
+                        </form>
+                        <div class="mt-4 text-center text-xs text-slate-600">
+                            Already have an account? <a href="#" onclick="app.showScreen('login')" class="text-blue-600 font-bold underline">Log In</a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            handleLogin(e) {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value.trim();
+                const users = JSON.parse(schoolStorage.getItem('math_kids_users') || '{}');
+
+                if (users[username]) {
+                    this.currentUser = users[username];
+                    this.saveUserData();
+                    this.showScreen('main-menu');
+                } else {
+                    alert('Username not found. Register to create an account.');
+                }
+            }
+
+            handleRegister(e) {
+                e.preventDefault();
+                const fullname = document.getElementById('reg-fullname').value.trim();
+                const username = document.getElementById('reg-username').value.trim();
+                const avatar = document.querySelector('input[name="reg-avatar"]:checked')?.value || '👦';
+                const users = JSON.parse(schoolStorage.getItem('math_kids_users') || '{}');
+
+                if (users[username]) {
+                    alert('This username is taken. Choose another one.');
+                    return;
+                }
+
+                const newUser = {
+                    username,
+                    name: fullname,
+                    avatar,
+                    totalScore: 0,
+                    gamesPlayed: 0,
+                    accuracy: 0,
+                    history: []
+                };
+
+                users[username] = newUser;
+                schoolStorage.setItem('math_kids_users', JSON.stringify(users));
+                this.currentUser = newUser;
+                this.saveUserData();
+                this.showScreen('main-menu');
+            }
+
+            logout() {
+                this.currentUser = null;
+                schoolStorage.removeItem('math_kids_active_user');
+                this.showScreen('main-menu');
+            }
+
+            renderSetupGame(container) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-4xl mx-auto my-auto shadow-2xl">
+                        <div class="flex items-center justify-between border-b pb-3 mb-4">
+                            <h2 class="font-heading text-xl sm:text-2xl font-bold text-blue-900">
+                                ⚙️ Game Settings
+                            </h2>
+                            <button onclick="app.showScreen('main-menu')" class="text-slate-500 hover:text-slate-800 font-bold text-sm">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                            <!-- Topic Selection -->
+                            <div>
+                                <label class="block text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-2">
+                                    1. Choose a Topic
+                                </label>
+                                <select id="setup-topic" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm bg-white focus:ring-2 focus:ring-blue-400">
+                                    ${TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <!-- Difficulty -->
+                            <div>
+                                <label class="block text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-2">
+                                    2. Difficulty Level
+                                </label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" onclick="app.setDiff('Senang')" id="btn-diff-Senang" class="diff-btn bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs shadow">Easy</button>
+                                    <button type="button" onclick="app.setDiff('Sederhana')" id="btn-diff-Sederhana" class="diff-btn bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs shadow">Medium</button>
+                                    <button type="button" onclick="app.setDiff('Susah')" id="btn-diff-Susah" class="diff-btn bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs shadow">Hard</button>
+                                </div>
+                            </div>
+
+                            <!-- Game Type -->
+                            <div>
+                                <label class="block text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-2">
+                                    3. Game Mode
+                                </label>
+                                <select id="setup-mode" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm bg-white focus:ring-2 focus:ring-blue-400">
+                                    <option value="Objektif">Multiple Choice</option>
+                                    <option value="Isi Tempat Kosong">Fill in the Blank</option>
+                                </select>
+                            </div>
+
+                            <!-- Timer -->
+                            <div>
+                                <label class="block text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-2">
+                                    4. Time Limit per Question
+                                </label>
+                                <select id="setup-timer" class="w-full p-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm bg-white focus:ring-2 focus:ring-blue-400">
+                                    <option value="30">30 Seconds</option>
+                                    <option value="60">1 Minute (60 Seconds)</option>
+                                    <option value="0">No Time Limit</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 text-center">
+                            <button onclick="app.startNewGameSession()" class="btn-bounce bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-heading font-extrabold text-lg py-3 px-10 rounded-2xl shadow-lg border-b-4 border-orange-600">
+                                🚀 Start Playing
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            setDiff(diff) {
+                this.selectedDiff = diff;
+                document.querySelectorAll('.diff-btn').forEach(btn => {
+                    btn.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'text-white');
+                    btn.classList.add('bg-slate-200', 'text-slate-700');
+                });
+                const activeBtn = document.getElementById(`btn-diff-${diff}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-slate-200', 'text-slate-700');
+                    activeBtn.classList.add('bg-emerald-500', 'text-white');
+                }
+            }
+
+            startNewGameSession() {
+                const topicElem = document.getElementById('setup-topic');
+                const modeElem = document.getElementById('setup-mode');
+                const timerElem = document.getElementById('setup-timer');
+
+                if (topicElem) this.selectedTopic = topicElem.value;
+                if (modeElem) this.selectedMode = modeElem.value;
+                if (timerElem) this.selectedTimer = parseInt(timerElem.value, 10);
+
+                // Build a set of 10 unique generated questions for this session
+                const questions = [];
+                for(let i=0; i<10; i++) {
+                    questions.push(QuestionBankEngine.generateQuestion(this.selectedTopic, this.selectedDiff, this.selectedMode));
+                }
+
+                this.currentSession = {
+                    topicId: this.selectedTopic,
+                    difficulty: this.selectedDiff,
+                    mode: this.selectedMode,
+                    timerLimit: this.selectedTimer,
+                    questions: questions,
+                    currentIndex: 0,
+                    score: 0,
+                    correctCount: 0,
+                    wrongCount: 0,
+                    userAnswers: []
+                };
+
+                this.showScreen('play-game');
+            }
+
+            renderPlayGame(container) {
+                if (!this.currentSession) return this.showScreen('main-menu');
+
+                const session = this.currentSession;
+                const q = session.questions[session.currentIndex];
+                const qNum = session.currentIndex + 1;
+                const totalQ = session.questions.length;
+
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-3xl mx-auto my-auto shadow-2xl relative">
+                        <!-- Top Session Header Status -->
+                        <div class="flex items-center justify-between border-b pb-3 mb-4">
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-xl text-xs">
+                                    Question ${qNum} / ${totalQ}
+                                </span>
+                                <span class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-xl text-xs hidden sm:inline">
+                                    ${q.aras_kognitif}
+                                </span>
+                            </div>
+
+                            <!-- Live Timer & Score -->
+                            <div class="flex items-center space-x-4">
+                                <div class="text-sm font-bold text-amber-600">
+                                    ⭐ Marks: ${session.score}
+                                </div>
+                                <div id="timer-box" class="font-mono font-bold text-sm bg-rose-100 text-rose-700 px-3 py-1 rounded-xl">
+                                    ⏳ ${session.timerLimit > 0 ? session.timerLimit + 's' : '∞'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question Body -->
+                        <div class="mb-6 text-left">
+                            <h3 class="font-heading text-lg sm:text-2xl font-bold text-slate-800 mb-4 leading-relaxed">
+                                ${q.soalan}
+                            </h3>
+
+                            <!-- Optional Graphical Component -->
+                            ${q.gambarajah ? this.renderDiagram(q.gambarajah) : ''}
+                        </div>
+
+                        <!-- Interactive Answer Container -->
+                        <div id="answer-container" class="mb-6">
+                            ${this.renderAnswerInput(q)}
+                        </div>
+
+                        <!-- Feedback Output Modal Area -->
+                        <div id="feedback-area" class="hidden mb-4 p-4 rounded-2xl text-left text-sm font-semibold"></div>
+
+                        <!-- Action Controls -->
+                        <div class="flex justify-between items-center pt-2">
+                            <button onclick="app.showScreen('main-menu')" class="text-xs text-slate-500 font-bold hover:underline">
+                                ← Exit Game
+                            </button>
+                            <button id="btn-submit-answer" onclick="app.submitAnswer()" class="btn-bounce bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow">
+                                Check Answer
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                this.startQuestionTimer();
+            }
+
+            renderDiagram(diag) {
+                if (diag.type === 'place_value') {
+                    const str = diag.number.toString();
+                    return `
+                        <div class="my-3 overflow-x-auto">
+                            <table class="mx-auto border-collapse border border-blue-200 text-center text-xs sm:text-sm bg-white rounded-xl overflow-hidden shadow-sm">
+                                <tr class="bg-blue-100 font-bold text-blue-900">
+                                    <th class="p-2 border">Hundred Thousands</th><th class="p-2 border">Ten Thousands</th><th class="p-2 border">Thousands</th><th class="p-2 border">Hundreds</th><th class="p-2 border">Tens</th><th class="p-2 border">Ones</th>
+                                </tr>
+                                <tr>
+                                    ${str.padStart(6, ' ').split('').map((ch, idx) => `
+                                        <td class="p-3 border font-extrabold ${idx === diag.highlightIdx + 6 - str.length ? 'bg-amber-200 text-amber-900 text-lg' : 'text-slate-700'}">${ch}</td>
+                                    `).join('')}
+                                </tr>
+                            </table>
+                        </div>
+                    `;
+                }
+                return '';
+            }
+
+            renderAnswerInput(q) {
+                if (q.jenis === 'Objektif' || q.pilihan) {
+                    return `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${q.pilihan.map((opt, i) => `
+                                <button type="button" onclick="app.selectOption(this, '${opt.replace(/'/g, "\\'")}')" 
+                                    class="opt-btn btn-bounce text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-700 hover:border-blue-400 focus:outline-none transition">
+                                    <span class="inline-block w-7 h-7 bg-blue-100 text-blue-700 rounded-lg text-center leading-7 mr-2 font-black text-xs">${String.fromCharCode(65+i)}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="max-w-md mx-auto">
+                            <input type="text" id="blank-answer" placeholder="Type your answer…" 
+                                class="w-full p-3.5 rounded-2xl border-2 border-slate-300 font-bold text-center text-lg text-blue-900 focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                        </div>
+                    `;
+                }
+            }
+
+            selectOption(btnElem, val) {
+                document.querySelectorAll('.opt-btn').forEach(b => {
+                    b.classList.remove('border-amber-500', 'bg-amber-50');
+                });
+                btnElem.classList.add('border-amber-500', 'bg-amber-50');
+                this.selectedAnswerValue = val;
+            }
+
+            startQuestionTimer() {
+                clearInterval(this.timerInterval);
+                const session = this.currentSession;
+                if (session.timerLimit <= 0) return;
+
+                this.timeLeft = session.timerLimit;
+                const timerBox = document.getElementById('timer-box');
+
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--;
+                    if (timerBox) timerBox.innerText = `⏳ ${this.timeLeft}s`;
+
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.submitAnswer(true); // Time out
+                    }
+                }, 1000);
+            }
+
+            submitAnswer(isTimeout = false) {
+                clearInterval(this.timerInterval);
+                const session = this.currentSession;
+                const q = session.questions[session.currentIndex];
+
+                let userAns = this.selectedAnswerValue;
+                if (q.jenis !== 'Objektif' && !q.pilihan) {
+                    const input = document.getElementById('blank-answer');
+                    if (input) userAns = input.value.trim();
+                }
+
+                if (!isTimeout && !userAns) {
+                    alert('Choose or type an answer first.');
+                    return;
+                }
+
+                const isCorrect = !isTimeout && (userAns === q.jawapan);
+                if (isCorrect) {
+                    session.score += 5;
+                    session.correctCount++;
+                    sfx.playCorrect();
+                } else {
+                    session.wrongCount++;
+                    sfx.playWrong();
+                }
+
+                // Show Feedback UI
+                const feedbackArea = document.getElementById('feedback-area');
+                const submitBtn = document.getElementById('btn-submit-answer');
+
+                if (feedbackArea) {
+                    feedbackArea.classList.remove('hidden');
+                    if (isCorrect) {
+                        feedbackArea.className = "mb-4 p-4 rounded-2xl bg-emerald-100 text-emerald-900 border border-emerald-300";
+                        feedbackArea.innerHTML = `
+                            <div class="font-bold text-base mb-1">🎉 Well done! Correct answer. (+5 Marks)</div>
+                            <div class="text-xs">${q.penerangan}</div>
+                        `;
+                    } else {
+                        feedbackArea.className = "mb-4 p-4 rounded-2xl bg-rose-100 text-rose-900 border border-rose-300";
+                        feedbackArea.innerHTML = `
+                            <div class="font-bold text-base mb-1">${isTimeout ? '⏰ Time’s up!' : '💡 Incorrect answer.'}</div>
+                            <div class="text-xs mb-1"><b>Correct Answer:</b> ${q.jawapan}</div>
+                            <div class="text-xs"><b>Working and Explanation:</b> ${q.penerangan}</div>
+                        `;
+                    }
+                }
+
+                if (submitBtn) {
+                    submitBtn.innerText = "Next Question →";
+                    submitBtn.onclick = () => app.nextQuestion();
+                }
+
+                this.selectedAnswerValue = null;
+            }
+
+            nextQuestion() {
+                const session = this.currentSession;
+                session.currentIndex++;
+
+                if (session.currentIndex >= session.questions.length) {
+                    this.finishGameSession();
+                } else {
+                    this.showScreen('play-game');
+                }
+            }
+
+            finishGameSession() {
+                const session = this.currentSession;
+                if (this.currentUser) {
+                    this.currentUser.totalScore += session.score;
+                    this.currentUser.gamesPlayed += 1;
+                    this.currentUser.history.push({
+                        date: new Date().toISOString().split('T')[0],
+                        topic: `TOPIK ${session.topicId}`,
+                        diff: session.difficulty,
+                        score: session.score,
+                        total: session.questions.length * 5
+                    });
+                    this.saveUserData();
+                }
+
+                const container = document.getElementById('app-container');
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto my-auto text-center shadow-2xl animate-float">
+                        <div class="text-5xl mb-2">🏆</div>
+                        <h2 class="font-heading text-2xl font-extrabold text-blue-900 mb-2">
+                            Game Complete!
+                        </h2>
+                        <p class="text-xs text-slate-600 mb-4 font-bold">Well done for completing the game!</p>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 text-left space-y-2 text-sm font-semibold">
+                            <div class="flex justify-between">
+                                <span>Total Marks:</span>
+                                <span class="font-bold text-amber-600">${session.score} / ${session.questions.length * 5}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Correct Answers:</span>
+                                <span class="font-bold text-emerald-600">${session.correctCount}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Incorrect Answers:</span>
+                                <span class="font-bold text-rose-600">${session.wrongCount}</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button onclick="app.showScreen('setup-game')" class="btn-bounce w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
+                                Play Again
+                            </button>
+                            <button onclick="app.showScreen('main-menu')" class="btn-bounce w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow">
+                                Back to the Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderProfile(container) {
+                if (!this.currentUser) return this.showScreen('login');
+                const u = this.currentUser;
+
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 max-w-lg mx-auto my-auto shadow-2xl text-left">
+                        <div class="flex items-center space-x-4 border-b pb-4 mb-4">
+                            <span class="text-5xl">${u.avatar}</span>
+                            <div>
+                                <h2 class="font-heading text-2xl font-bold text-blue-900">${u.name}</h2>
+                                <p class="text-xs font-bold text-slate-500">@${u.username}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mb-4 text-center">
+                            <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                                <div class="text-xs text-amber-800 font-bold">Total Marks</div>
+                                <div class="text-2xl font-extrabold text-amber-600">⭐ ${u.totalScore}</div>
+                            </div>
+                            <div class="bg-blue-50 p-3 rounded-2xl border border-blue-200">
+                                <div class="text-xs text-blue-800 font-bold">Games Played</div>
+                                <div class="text-2xl font-extrabold text-blue-600">🎮 ${u.gamesPlayed}</div>
+                            </div>
+                        </div>
+
+                        <button onclick="app.showScreen('main-menu')" class="btn-bounce w-full bg-slate-700 text-white font-bold py-2.5 rounded-xl">
+                            Back
+                        </button>
+                    </div>
+                `;
+            }
+
+            renderRecords(container) {
+                if (!this.currentUser) return this.showScreen('login');
+                const history = this.currentUser.history || [];
+
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 max-w-2xl mx-auto my-auto shadow-2xl">
+                        <h2 class="font-heading text-2xl font-bold text-blue-900 mb-4">📜 Game History</h2>
+                        <div class="max-h-60 overflow-y-auto space-y-2 text-left mb-4">
+                            ${history.length === 0 ? '<p class="text-sm text-slate-500">No games played yet.</p>' : 
+                                history.map(h => `
+                                    <div class="bg-white p-3 rounded-xl border flex justify-between items-center text-xs font-bold">
+                                        <div>
+                                            <div class="text-blue-900">${h.topic.replace(/^TOPIK /, 'Topic ')} (${({ Senang: 'Easy', Sederhana: 'Medium', Susah: 'Hard' })[h.diff] || h.diff})</div>
+                                            <div class="text-slate-400 font-normal">${h.date}</div>
+                                        </div>
+                                        <div class="text-amber-600 text-sm">⭐ ${h.score} / ${h.total}</div>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                        <button onclick="app.showScreen('main-menu')" class="btn-bounce bg-blue-600 text-white font-bold py-2 px-6 rounded-xl">Back</button>
+                    </div>
+                `;
+            }
+
+            renderProgress(container) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 max-w-2xl mx-auto my-auto shadow-2xl text-left">
+                        <h2 class="font-heading text-2xl font-bold text-blue-900 mb-4">📊 Learning Progress</h2>
+                        <div class="space-y-3 mb-4">
+                            ${TOPICS.slice(0, 5).map(t => `
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span>${t.name}</span>
+                                        <span class="text-emerald-600">Mastered</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                        <div class="bg-emerald-500 h-full rounded-full" style="width: ${randInt(40, 95)}%"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="app.showScreen('main-menu')" class="btn-bounce bg-blue-600 text-white font-bold py-2 px-6 rounded-xl">Back</button>
+                    </div>
+                `;
+            }
+
+            renderLeaderboard(container) {
+                const users = Object.values(JSON.parse(schoolStorage.getItem('math_kids_users') || '{}'))
+                    .sort((a,b) => b.totalScore - a.totalScore);
+
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 max-w-xl mx-auto my-auto shadow-2xl">
+                        <h2 class="font-heading text-2xl font-bold text-blue-900 mb-4">🏆 Leaderboard</h2>
+                        <div class="space-y-2 max-h-64 overflow-y-auto mb-4 text-left">
+                            ${users.map((u, i) => `
+                                <div class="bg-white p-3 rounded-xl border flex items-center justify-between text-sm">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="font-black text-amber-500 w-6">#${i+1}</span>
+                                        <span class="text-2xl">${u.avatar}</span>
+                                        <span class="font-bold text-slate-800">${u.name}</span>
+                                    </div>
+                                    <span class="font-extrabold text-amber-600">⭐ ${u.totalScore} Marks</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="app.showScreen('main-menu')" class="btn-bounce bg-blue-600 text-white font-bold py-2 px-6 rounded-xl">Back</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize App on Window Load
+        let app;
+        window.onload = function() {
+            app = new App();
+            app.showScreen('main-menu');
+        };
+    </script>
+</body>
+</html>

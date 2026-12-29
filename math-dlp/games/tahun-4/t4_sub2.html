@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="h-full">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids Bernama Edu Kidz — Year 4 Mathematics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka for friendly kids look -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for kids friendly icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        kidzBlue: '#3B82F6',
+                        kidzGreen: '#10B981',
+                        kidzYellow: '#F59E0B',
+                        kidzPink: '#EC4899',
+                        kidzPurple: '#8B5CF6',
+                        kidzDark: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .bounce-hover:hover {
+            transform: translateY(-3px);
+            transition: transform 0.2s ease;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <!-- Custom Modal for Alerts/Messages -->
+    <div id="customModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full card-shadow transform transition-all text-center">
+            <div id="modalIcon" class="w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <h3 id="modalTitle" class="text-2xl font-bold text-slate-800 mb-2">Notice</h3>
+            <p id="modalMessage" class="text-slate-600 mb-6">Message</p>
+            <div id="modalActions" class="flex justify-center gap-3">
+                <button onclick="closeModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-2xl font-semibold shadow-md transition">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 px-4 py-3 shadow-xs">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showScreen('homeScreen')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg text-slate-800 tracking-wide leading-none">Math Kids</h1>
+                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Bernama Edu Kidz • Year 4</span>
+                </div>
+            </div>
+            <div id="userHeaderInfo" class="flex items-center gap-4 hidden">
+                <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-2xl border border-slate-200">
+                    <i class="fa-solid fa-user-circle text-blue-500 text-lg"></i>
+                    <span id="currentUserNameDisplay" class="font-semibold text-sm text-slate-700">Guest</span>
+                </div>
+                <button onclick="logoutUser()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- 1. HOME SCREEN -->
+        <div id="homeScreen" class="screen animate-fadeIn space-y-6">
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-6 md:p-10 text-white card-shadow relative overflow-hidden flex flex-col md:flex-row items-center justify-between">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="z-10 max-w-xl text-center md:text-left mb-6 md:mb-0">
+                    <span class="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Revised KSSR • Year 4</span>
+                    <h2 class="font-display font-bold text-3xl md:text-5xl mb-3 tracking-wide">Math Kids Bernama Edu Kidz</h2>
+                    <p class="text-blue-100 text-sm md:text-base leading-relaxed mb-6">Practise fractions, decimals and percentages in interactive quizzes.</p>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                        <button onclick="startQuickPlay()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold px-6 py-3 rounded-2xl shadow-lg bounce-hover flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> Quick Play
+                        </button>
+                        <button onclick="showScreen('topicScreen')" class="bg-white/20 hover:bg-white/30 text-white font-semibold px-6 py-3 rounded-2xl backdrop-blur-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul"></i> Choose a Topic
+                        </button>
+                    </div>
+                </div>
+                <div class="z-10 flex flex-col gap-3 w-full md:w-auto min-w-[220px]">
+                    <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/25 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-plus text-2xl text-yellow-300"></i>
+                            <div>
+                                <h4 class="font-bold text-sm">Pupil Account</h4>
+                                <p class="text-xs text-blue-100">Save your marks</p>
+                            </div>
+                        </div>
+                        <button onclick="showScreen('authScreen')" class="bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs px-3 py-2 rounded-xl transition">Log In</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="showScreen('progressScreen')" class="bg-white/10 hover:bg-white/20 p-3 rounded-xl text-center backdrop-blur-sm transition text-xs font-semibold flex flex-col items-center gap-1">
+                            <i class="fa-solid fa-chart-line text-lg text-emerald-300"></i> Kemajuan
+                        </button>
+                        <button onclick="showScreen('leaderboardScreen')" class="bg-white/10 hover:bg-white/20 p-3 rounded-xl text-center backdrop-blur-sm transition text-xs font-semibold flex flex-col items-center gap-1">
+                            <i class="fa-solid fa-trophy text-lg text-yellow-300"></i> Leaderboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Menu Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div onclick="showScreen('topicScreen')" class="bg-white p-5 rounded-2xl card-shadow border border-slate-100 hover:border-blue-300 cursor-pointer transition bounce-hover text-center flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-book-open"></i></div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-1">Choose a Topic</h3>
+                    <p class="text-xs text-slate-500">10 Year 4 Maths Topics</p>
+                </div>
+                <div onclick="showScreen('authScreen')" class="bg-white p-5 rounded-2xl card-shadow border border-slate-100 hover:border-indigo-300 cursor-pointer transition bounce-hover text-center flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-users"></i></div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-1">Pupil Account</h3>
+                    <p class="text-xs text-slate-500">Register or Log In</p>
+                </div>
+                <div onclick="showScreen('progressScreen')" class="bg-white p-5 rounded-2xl card-shadow border border-slate-100 hover:border-emerald-300 cursor-pointer transition bounce-hover text-center flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-1">My Progress</h3>
+                    <p class="text-xs text-slate-500">Statistics</p>
+                </div>
+                <div onclick="showScreen('leaderboardScreen')" class="bg-white p-5 rounded-2xl card-shadow border border-slate-100 hover:border-yellow-300 cursor-pointer transition bounce-hover text-center flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-2xl bg-yellow-50 text-yellow-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-award"></i></div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-1">Leaderboard</h3>
+                    <p class="text-xs text-slate-500">Pupil Rankings</p>
+                </div>
+                <div onclick="showScreen('guideScreen')" class="bg-white p-5 rounded-2xl card-shadow border border-slate-100 hover:border-purple-300 cursor-pointer transition bounce-hover text-center flex flex-col items-center col-span-2 sm:col-span-1">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-circle-question"></i></div>
+                    <h3 class="font-bold text-sm text-slate-800 mb-1">Guide</h3>
+                    <p class="text-xs text-slate-500">How to Play</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. AUTH SCREEN -->
+        <div id="authScreen" class="screen hidden animate-fadeIn max-w-md mx-auto w-full">
+            <div class="bg-white rounded-3xl p-8 card-shadow border border-slate-100">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl text-slate-800">Math Kids Account</h2>
+                    <p class="text-slate-500 text-sm">Register or log in to save your progress.</p>
+                </div>
+
+                <div class="flex border-b border-slate-100 mb-6">
+                    <button onclick="switchAuthTab('login')" id="loginTabBtn" class="flex-1 pb-3 font-semibold text-blue-600 border-b-2 border-blue-600 text-sm transition">Log In</button>
+                    <button onclick="switchAuthTab('register')" id="registerTabBtn" class="flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent text-sm transition">Create an Account</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                        <input type="text" id="loginUsername" placeholder="e.g. Alif_T4" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm">
+                    </div>
+                    <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl shadow-md transition text-sm">Log In Now</button>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name or Username</label>
+                        <input type="text" id="regUsername" placeholder="e.g. Siti Nurhaliza" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input type="password" id="regPassword" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm">
+                    </div>
+                    <button onclick="handleRegister()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow-md transition text-sm">Create an Account</button>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button onclick="showScreen('homeScreen')" class="text-slate-500 hover:text-slate-700 text-xs font-semibold flex items-center justify-center gap-1 mx-auto">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Main Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TOPIC & CONFIG SCREEN -->
+        <div id="topicScreen" class="screen hidden animate-fadeIn max-w-4xl mx-auto w-full space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-slate-100 gap-4">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800">Choose a Topic and Game Settings</h2>
+                        <p class="text-slate-500 text-sm">Choose a Year 4 KSSR topic, a difficulty level and a game mode.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetUsedQuestionsHistory()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> Reset Question History
+                        </button>
+                        <button onclick="showScreen('homeScreen')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Main Menu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Controls Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Difficulty Level -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wider">Difficulty Level</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setDifficulty('Senang')" id="diffSenang" class="diff-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition bg-blue-50 text-blue-600 border-blue-300">Easy</button>
+                            <button onclick="setDifficulty('Sederhana')" id="diffSederhana" class="diff-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600">Medium</button>
+                            <button onclick="setDifficulty('Susah')" id="diffSusah" class="diff-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600">Hard</button>
+                        </div>
+                    </div>
+
+                    <!-- Game Mode -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wider">Game Mode</label>
+                        <select id="gameTypeSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 text-xs font-semibold text-slate-700 bg-white">
+                            <option value="Objektif">Multiple Choice (A, B, C, D)</option>
+                            <option value="Padanan">Card Matching</option>
+                            <option value="Drag & Drop">Drag and Drop</option>
+                            <option value="Isi Tempat Kosong">Fill in the Blank and Short Answer</option>
+                        </select>
+                    </div>
+
+                    <!-- Masa Permainan -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wider">Time Limit</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setTimeMode(30)" id="time30" class="time-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600">30 Seconds</button>
+                            <button onclick="setTimeMode(60)" id="time60" class="time-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition bg-blue-50 text-blue-600 border-blue-300">1 Minute</button>
+                            <button onclick="setTimeMode(0)" id="time0" class="time-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600">No Time Limit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topic Selection List (10 Topics) -->
+                <label class="block text-xs font-semibold text-slate-700 mb-2 uppercase tracking-wider">10 Year 4 Mathematics Topics</label>
+                <div id="topicsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-1">
+                    <!-- Dynamic Topic Cards injected by JS -->
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end">
+                    <button onclick="startSelectedGameSession()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> Mulakan Latihan Topik
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. GAMEPLAY SCREEN -->
+        <div id="gameScreen" class="screen hidden animate-fadeIn max-w-3xl mx-auto w-full space-y-4">
+            <!-- Game HUD / Status bar -->
+            <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="confirmExitGame()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="hudTopicName" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">Topic</span>
+                        <h3 id="hudQuestionProgress" class="font-display font-bold text-sm text-slate-800 mt-0.5">Question 1 / 20</h3>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        <i class="fa-solid fa-clock text-amber-500"></i>
+                        <span id="hudTimer" class="font-bold text-sm text-amber-700">01:00</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <i class="fa-solid fa-star text-emerald-500"></i>
+                        <span id="hudScore" class="font-bold text-sm text-emerald-700">0 marks</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100 space-y-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-slate-100">
+                    <div id="gameProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 5%"></div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-400">
+                    <span id="hudCognitiveLevel">Cognitive level: Remembering</span>
+                    <span id="hudDifficultyLevel" class="bg-slate-100 px-2.5 py-0.5 rounded-md text-slate-600">Easy</span>
+                </div>
+
+                <!-- Question Text -->
+                <div id="questionContainer" class="space-y-4">
+                    <h2 id="questionText" class="font-display font-bold text-lg md:text-xl text-slate-800 leading-relaxed">
+                        Loading question…
+                    </h2>
+
+                    <!-- Visual Diagram Box -->
+                    <div id="diagramContainer" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center justify-center min-h-[140px] text-center">
+                        <!-- Dynamic SVG or Visual representation -->
+                    </div>
+                </div>
+
+                <!-- Answer Options Area based on Game Mode -->
+                <div id="answerArea" class="space-y-3 pt-2">
+                    <!-- Injected options (Objective, Match, DragDrop, Fill) -->
+                </div>
+
+                <!-- Feedback & Explanation Box (Initially Hidden) -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-4 border mt-4 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-2xl mt-0.5"></div>
+                        <div class="flex-1">
+                            <h4 id="feedbackTitle" class="font-bold text-base mb-1"></h4>
+                            <p id="feedbackExplanation" class="text-xs md:text-sm leading-relaxed mb-3"></p>
+                            <button onclick="nextQuestion()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                                Next Question <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. RESULTS SCREEN -->
+        <div id="resultScreen" class="screen hidden animate-fadeIn max-w-xl mx-auto w-full">
+            <div class="bg-white rounded-3xl p-8 card-shadow border border-slate-100 text-center space-y-6">
+                <div id="resultBadgeIcon" class="w-20 h-20 bg-amber-100 text-amber-600 rounded-3xl flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-3xl text-slate-800 mb-1">Quiz Complete!</h2>
+                    <p id="resultMotivationalMessage" class="text-blue-600 font-semibold text-sm">Excellent work!</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-500 block mb-1">Marks</span>
+                        <span id="resTotalScore" class="font-bold text-lg text-slate-800">100 / 100</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-500 block mb-1">Correct</span>
+                        <span id="resCorrectCount" class="font-bold text-lg text-emerald-600">20</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-500 block mb-1">Incorrect</span>
+                        <span id="resWrongCount" class="font-bold text-lg text-rose-600">0</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-500 block mb-1">Accuracy</span>
+                        <span id="resAccuracy" class="font-bold text-lg text-blue-600">100%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                    <button onclick="restartSameGame()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Play Again
+                    </button>
+                    <button onclick="showScreen('topicScreen')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-2xl transition text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-list-ul"></i> Choose a Topic Lain
+                    </button>
+                </div>
+                <button onclick="showScreen('homeScreen')" class="text-slate-500 hover:text-slate-700 text-xs font-semibold block mx-auto">
+                    Back to Main Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- 6. PROGRESS SCREEN -->
+        <div id="progressScreen" class="screen hidden animate-fadeIn max-w-4xl mx-auto w-full space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-slate-100 gap-4">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800">My Learning Progress</h2>
+                        <p class="text-slate-500 text-sm">Review your quiz scores and progress.</p>
+                    </div>
+                    <button onclick="showScreen('homeScreen')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-md">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-blue-600 font-semibold block">Highest Score</span>
+                            <span id="progHighestScore" class="font-bold text-2xl text-slate-800">0</span>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-emerald-600 font-semibold block">Questions Answered</span>
+                            <span id="progTotalAnswered" class="font-bold text-2xl text-slate-800">0</span>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center text-xl shadow-md">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-purple-600 font-semibold block">Average Accuracy</span>
+                            <span id="progAccuracy" class="font-bold text-2xl text-slate-800">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="font-display font-bold text-lg text-slate-800 mb-3">Recent Quizzes</h3>
+                <div id="historyListContainer" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">
+                        There are no quiz records yet. Start a round to begin.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. LEADERBOARD SCREEN -->
+        <div id="leaderboardScreen" class="screen hidden animate-fadeIn max-w-3xl mx-auto w-full space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-slate-100 gap-4">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800">Math Kids Leaderboard</h2>
+                        <p class="text-slate-500 text-sm">Top scores for fractions, decimals and percentages.</p>
+                    </div>
+                    <button onclick="showScreen('homeScreen')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Main Menu
+                    </button>
+                </div>
+
+                <div id="leaderboardListContainer" class="space-y-3">
+                    <!-- Leaderboard items injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. GUIDE SCREEN -->
+        <div id="guideScreen" class="screen hidden animate-fadeIn max-w-3xl mx-auto w-full space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100 space-y-6">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="font-display font-bold text-2xl text-slate-800">Game and Topic Guide</h2>
+                        <p class="text-slate-500 text-sm">Year 4 KPM mathematics topics and game instructions.</p>
+                    </div>
+                    <button onclick="showScreen('homeScreen')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Main Menu
+                    </button>
+                </div>
+
+                <div class="space-y-4 text-slate-700 text-sm leading-relaxed">
+                    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+                        <h4 class="font-bold text-blue-800 mb-1"><i class="fa-solid fa-circle-info mr-2"></i> About Math Kids Bernama Edu Kidz</h4>
+                        <p class="text-xs text-blue-900">Practise Year 4 mathematics from the Malaysian Ministry of Education’s revised KSSR curriculum. Each round draws questions from the selected topic and difficulty level.</p>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">10 Topics:</h4>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">1. Converting Improper Fractions and Mixed Numbers</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">2. Adding Fractions</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">3. Subtracting Fractions</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">4. Adding and Subtracting Fractions</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">5. Fractions of a Quantity</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">6. Adding and Subtracting Decimals</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">7. Multiplying and Dividing Decimals</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">8. Converting Fractions and Percentages</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">9. Percentages of Objects</li>
+                            <li class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-semibold">10. Everyday Problem Solving</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2">Scoring:</h4>
+                        <p class="text-xs text-slate-600">Each correct answer earns 5 marks. There are 20 questions per round.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Application Logic & Question Bank -->
+    <script>
+        // --- APPLICATION STATE ---
+        let currentUser = {
+            username: "Guest",
+            isGuest: true,
+            highestScore: 0,
+            totalAnswered: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            history: []
+        };
+
+        let currentTopicId = 1;
+        let selectedDifficulty = "Senang";
+        let selectedGameType = "Objektif";
+        let selectedTimeLimit = 60; // in seconds
+
+        let activeQuestions = [];
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let correctAnswersCount = 0;
+        let wrongAnswersCount = 0;
+        let timerInterval = null;
+        let timeLeft = 60;
+        let questionAnsweredFlag = false;
+
+        // Track used question IDs across sessions to prevent any repetitions
+        let usedQuestionIds = new Set();
+
+        function loadUsedQuestionIds() {
+            try {
+                let stored = schoolStorage.getItem('mathkids_used_q_ids');
+                if (stored) {
+                    usedQuestionIds = new Set(JSON.parse(stored));
+                }
+            } catch (e) {
+                console.warn("Storage error for used questions");
+            }
+        }
+
+        function saveUsedQuestionIds() {
+            try {
+                schoolStorage.setItem('mathkids_used_q_ids', JSON.stringify([...usedQuestionIds]));
+            } catch (e) {
+                console.warn("Storage error for used questions");
+            }
+        }
+
+        function resetUsedQuestionsHistory() {
+            usedQuestionIds.clear();
+            saveUsedQuestionIds();
+            openModal("Reset History", "Question history cleared. You can answer all questions again.", "fa-circle-check", "text-emerald-500");
+        }
+
+        // --- 10 TOPICS DEFINITION ---
+        const TOPICS = [
+            { id: 1, name: "Converting Improper Fractions and Mixed Numbers", icon: "fa-pie-chart", desc: "Convert between improper fractions and mixed numbers." },
+            { id: 2, name: "Adding Fractions", icon: "fa-plus", desc: "Add fractions with common or related denominators." },
+            { id: 3, name: "Subtracting Fractions", icon: "fa-minus", desc: "Subtract fractions with a common denominator." },
+            { id: 4, name: "Adding and Subtracting Fractions", icon: "fa-calculator", desc: "Work out expressions that involve adding and subtracting fractions." },
+            { id: 5, name: "Fractions of a Quantity", icon: "fa-cubes", desc: "Find a fraction of a quantity or set of objects." },
+            { id: 6, name: "Adding and Subtracting Decimals", icon: "fa-coins", desc: "Use decimal place value to add and subtract." },
+            { id: 7, name: "Multiplying and Dividing Decimals", icon: "fa-percent", desc: "Practise multiplication and division with decimals." },
+            { id: 8, name: "Converting Fractions and Percentages", icon: "fa-chart-pie", desc: "Explore the relationship between fractions and percentages." },
+            { id: 9, name: "Percentages of Objects", icon: "fa-shapes", desc: "Find the percentage of shaded objects." },
+            { id: 10, name: "Problem Solving", icon: "fa-brain", desc: "Solve everyday problems involving fractions, decimals and percentages." }
+        ];
+
+        // --- QUESTION BANK GENERATOR (600 Questions total: 10 topics x 3 difficulties x 20 questions) ---
+        let QUESTION_BANK = [];
+
+        function generateQuestionBank() {
+            QUESTION_BANK = [];
+            const difficulties = ["Senang", "Sederhana", "Susah"];
+            
+            TOPICS.forEach(topic => {
+                difficulties.forEach(diff => {
+                    for (let i = 1; i <= 20; i++) {
+                        let qObj = createQuestionData(topic.id, diff, i);
+                        QUESTION_BANK.push(qObj);
+                    }
+                });
+            });
+        }
+
+        function createQuestionData(topicId, diff, index) {
+            let id = `T${topicId}_${diff.toUpperCase()}_${index}`;
+            let question = "";
+            let options = [];
+            let answer = "";
+            let explanation = "";
+            let diagram = "";
+            let cognitive = diff === "Senang" ? "Remembering" : diff === "Sederhana" ? "Understanding" : "Applying";
+
+            if (topicId === 1) {
+                if (diff === "Senang") {
+                    const num = 4 * (1 + Math.floor((index - 1) / 3)) + 1 + (index - 1) % 3;
+                    let den = 4;
+                    let whole = Math.floor(num / den);
+                    let rem = num % den;
+                    question = `Convert the improper fraction ${num}/${den} to a mixed number.`;
+                    answer = `${whole} ${rem}/${den}`;
+                    options = [answer, `${whole + 1} 1/${den}`, `${whole} ${rem % 3 + 1}/${den}`, `${whole + 2} ${rem}/${den}`];
+                    explanation = `Divide the numerator by the denominator: ${num} ÷ ${den} = ${whole} remainder ${rem}. The mixed number is ${answer}.`;
+                    diagram = `<div class="flex gap-2 justify-center items-center"><div class="text-2xl font-bold font-display text-blue-600">${num}/${den}</div><i class="fa-solid fa-arrow-right text-slate-400"></i><div class="text-2xl font-bold font-display text-emerald-600">?</div></div>`;
+                } else if (diff === "Sederhana") {
+                    let whole = 2 + (index % 4);
+                    let den = 5;
+                    let ansNum = (whole * den) + (index % 3) + 1;
+                    question = `Convert the mixed number ${whole} ${index % 3 + 1}/${den} to an improper fraction.`;
+                    answer = `${ansNum}/${den}`;
+                    options = [answer, `${ansNum - 1}/${den}`, `${ansNum + 2}/${den}`, `${ansNum + 4}/${den}`];
+                    explanation = `Multiply the whole number by the denominator and add the numerator: (${whole} × ${den}) + ${index % 3 + 1} = ${ansNum}. The denominator stays ${den}.`;
+                    diagram = `<div class="text-xl font-bold text-slate-700">Mixed Number: ${whole} ${index % 3 + 1}/${den}</div>`;
+                } else {
+                    let multiplier = (index % 5) + 2;
+                    let num = 2 * multiplier;
+                    let den = 3 * multiplier;
+                    question = `Which fraction is equivalent to 2/3 and has a numerator of ${num}?`;
+                    answer = `${num}/${den}`;
+                    options = [`${num}/${den}`, `${num}/${den - 2}`, `${num - 1}/${den}`, `${num}/${den + 3}`];
+                    explanation = `Multiply both the numerator and denominator by ${multiplier}. This gives ${num}/${den}.`;
+                    diagram = `<div class="text-sm font-semibold text-slate-600">Find a Fraction Equivalent to 2/3</div>`;
+                }
+            } else if (topicId === 2) {
+                // Topik 2: Adding Fractions (Refined with dynamic unique parameters per difficulty)
+                if (diff === "Senang") {
+                    // Pecahan penyebut sama
+                    let denOptions = [4, 5, 6, 8, 10];
+                    let den = denOptions[(index - 1) % denOptions.length];
+                    let num1 = 1 + ((index - 1) % (den - 2));
+                    let num2 = 1 + ((index * 2) % (den - num1));
+                    if (num2 === 0) num2 = 1;
+                    let sumNum = num1 + num2;
+                    question = `Add the fractions: ${num1}/${den} + ${num2}/${den} = ?`;
+                    answer = `${sumNum}/${den}`;
+                    options = [answer, `${sumNum + 1}/${den}`, `${sumNum}/${den + 1}`, `${sumNum + 2}/${den}`];
+                    explanation = `The denominators are equal. Add the numerators: ${num1} + ${num2} = ${sumNum}. The answer is ${answer}.`;
+                    diagram = `<div class="flex items-center justify-center gap-3"><div class="bg-blue-100 px-3 py-2 rounded-xl text-blue-700 font-bold">${num1}/${den}</div><i class="fa-solid fa-plus text-slate-400"></i><div class="bg-emerald-100 px-3 py-2 rounded-xl text-emerald-700 font-bold">${num2}/${den}</div><i class="fa-solid fa-equals text-slate-400"></i><div class="bg-yellow-100 px-3 py-2 rounded-xl text-yellow-800 font-bold">?</div></div>`;
+                } else if (diff === "Sederhana") {
+                    // Pecahan penyebut tak sama (satu penyebut adalah gandaan penyebut yang lain)
+                    let baseDen = 2 + ((index - 1) % 4); // 2, 3, 4, 5
+                    let mult = 2; // e.g. 2->4, 3->6, 4->8, 5->10
+                    let den1 = baseDen;
+                    let den2 = baseDen * mult;
+                    let num1 = 1;
+                    let num2 = 1 + ((index - 1) % 3);
+                    let equivNum1 = num1 * mult;
+                    let sumNum = equivNum1 + num2;
+                    question = `Add the fractions: ${num1}/${den1} + ${num2}/${den2} = ?`;
+                    answer = `${sumNum}/${den2}`;
+                    options = [answer, `${num1 + num2}/${den1 + den2}`, `${sumNum - 1}/${den2}`, `${sumNum + 1}/${den2}`];
+                    explanation = `Use a common denominator: ${num1}/${den1} = ${equivNum1}/${den2}. Add the numerators to get ${answer}.`;
+                    diagram = `<div class="text-sm font-semibold text-slate-700">Express ${num1}/${den1} with denominator ${den2} → ${equivNum1}/${den2}</div>`;
+                } else {
+                    // Penambahan Nombor Bercampur dan Pecahan
+                    let whole = 1 + ((index - 1) % 4);
+                    let den = 6 + ((index - 1) % 3); // 6, 7, 8
+                    let num1 = 1 + ((index - 1) % 2);
+                    let num2 = 2 + ((index * 2) % (den - num1 - 1));
+                    let sumNum = num1 + num2;
+                    question = `Find the sum: ${whole} ${num1}/${den} + ${num2}/${den} = ?`;
+                    const mixed = numerator => {
+                        const wholePart = whole + Math.floor(numerator / den);
+                        const remainder = numerator % den;
+                        return remainder ? `${wholePart} ${remainder}/${den}` : String(wholePart);
+                    };
+                    answer = mixed(sumNum);
+                    options = [answer, mixed(sumNum - 1), mixed(sumNum + 1), mixed(sumNum + den)];
+                    explanation = `Add the fractional parts and combine with the whole number. The answer is ${answer}.`;
+                    diagram = `<div class="text-sm font-semibold text-slate-700">Mixed Number: ${whole} ${num1}/${den} plus ${num2}/${den}</div>`;
+                }
+            } else if (topicId === 3) {
+                let den = 10;
+                let num1 = 7 + (index % 3);
+                let num2 = 1 + (index % 4);
+                let diffVal = num1 - num2;
+                question = `Subtract the fractions: ${num1}/${den} − ${num2}/${den} = ?`;
+                answer = `${diffVal}/${den}`;
+                options = [answer, `${diffVal + 1}/${den}`, `${diffVal}/${den - 2}`, `${num1 + 1}/${den}`];
+                explanation = `Subtract the numerators and keep the common denominator: ${num1} − ${num2} = ${diffVal}. The answer is ${answer}.`;
+                diagram = `<div class="text-sm font-semibold text-slate-700">Find the Difference: ${num1}/${den} - ${num2}/${den}</div>`;
+            } else if (topicId === 4) {
+                let den = 9 + (index % 2);
+                let a = 2 + (index % 3);
+                let b = 1 + (index % 2);
+                let c = 1 + (index % 2);
+                let res = a + b - c;
+                question = `Work out: ${a}/${den} + ${b}/${den} − ${c}/${den} = ?`;
+                answer = `${res}/${den}`;
+                options = [answer, `${res + 1}/${den}`, `${res - 1}/${den}`, `${res + 2}/${den}`];
+                explanation = `Work from left to right: ${a} + ${b} − ${c} = ${res}. Keep the denominator as ${den}.`;
+                diagram = `<div class="text-sm font-semibold text-slate-700">Adding and Subtracting Fractions with a Common Denominator</div>`;
+            } else if (topicId === 5) {
+                let total = 20 + (index * 4);
+                let denom = 4;
+                let num = 1 + (index % 3);
+                let val = (total / denom) * num;
+                question = `How many oranges are ${num}/${denom} of ${total} oranges?`;
+                answer = `${val} oranges`;
+                options = [`${val} oranges`, `${val - 2} oranges`, `${val + 4} oranges`, `${total} oranges`];
+                explanation = `Divide the quantity by the denominator, then multiply by the numerator: (${total} ÷ ${denom}) × ${num} = ${val}.`;
+                diagram = `<div class="flex items-center justify-center gap-2 text-slate-700 font-bold"><i class="fa-solid fa-apple-whole text-orange-500 text-xl"></i> Total: ${total} oranges</div>`;
+            } else if (topicId === 6) {
+                let p1 = (2.5 + (index * 0.15)).toFixed(2);
+                let p2 = (1.2 + (index * 0.08)).toFixed(2);
+                let sum = (parseFloat(p1) + parseFloat(p2)).toFixed(2);
+                question = `Add the decimals: ${p1} + ${p2} = ?`;
+                answer = `${sum}`;
+                options = [`${sum}`, `${(parseFloat(sum) + 0.1).toFixed(2)}`, `${(parseFloat(sum) - 0.2).toFixed(2)}`, `${(parseFloat(sum) + 1.0).toFixed(2)}`];
+                explanation = `Align the decimal points before adding: ${p1} + ${p2} = ${sum}.`;
+                diagram = `<div class="text-sm font-semibold text-slate-700">Decimal Place Value</div>`;
+            } else if (topicId === 7) {
+                let numVal = (1.2 + (index * 0.3)).toFixed(1);
+                let mult = 2 + (index % 3);
+                let res = (parseFloat(numVal) * mult).toFixed(1);
+                question = `Multiply: ${numVal} × ${mult} = ?`;
+                answer = `${res}`;
+                options = [`${res}`, `${(parseFloat(res) + 0.2).toFixed(1)}`, `${(parseFloat(res) - 0.1).toFixed(1)}`, `${(parseFloat(numVal) * (mult + 1)).toFixed(1)}`];
+                explanation = `Multiply and place the decimal point: ${numVal} × ${mult} = ${res}.`;
+                diagram = `<div class="text-sm font-semibold text-slate-700">Year 4 Decimal Calculations</div>`;
+            } else if (topicId === 8) {
+                let pArr = [10, 20, 25, 40, 50, 60, 75, 80];
+                let percent = pArr[(index - 1) % pArr.length];
+                let frac = percent === 25 ? "1/4" : percent === 50 ? "1/2" : percent === 75 ? "3/4" : percent === 20 ? "1/5" : percent === 40 ? "2/5" : percent === 60 ? "3/5" : percent === 80 ? "4/5" : "1/10";
+                question = `Convert ${percent}% to a fraction in its simplest form.`;
+                answer = frac;
+                options = [frac, `${percent + 5}/100`, `${percent - 10}/100`, `${percent - 5}/100`];
+                explanation = `${percent}% = ${percent}/100. In its simplest form, this is ${frac}.`;
+                diagram = `<div class="w-24 h-24 rounded-full border-4 border-blue-500 flex items-center justify-center font-bold text-xl text-blue-600 bg-blue-50">${percent}%</div>`;
+            } else if (topicId === 9) {
+                let totalObj = 100;
+                let colored = 20 + (index * 3);
+                if (colored > 95) colored = 35;
+                question = `A grid has ${totalObj} squares. If ${colored} are shaded, what percentage is shaded?`;
+                answer = `${colored}%`;
+                options = [`${colored}%`, `${colored - 5}%`, `${colored + 5}%`, `${colored + 10}%`];
+                explanation = `${colored} shaded squares out of 100 represent ${colored}%.`;
+                diagram = `<div class="grid grid-cols-10 gap-0.5 w-48 aspect-square bg-slate-200 p-1 rounded-xl mx-auto">${Array.from({ length: totalObj }, (_, i) => `<div class="${i < colored ? 'bg-blue-500' : 'bg-white'} rounded-xs"></div>`).join('')}</div>`;
+            } else {
+                let startWeight = (2.0 + (index * 0.2)).toFixed(1);
+                let usedWeight = (0.5 + (index * 0.1)).toFixed(1);
+                let remWeight = (parseFloat(startWeight) - parseFloat(usedWeight)).toFixed(1);
+                question = `Mum buys ${startWeight} kg of wheat flour. Her younger sibling uses ${usedWeight} kg to make a cake. How much flour is left, in kilograms?`;
+                answer = `${remWeight} kg`;
+                options = [`${remWeight} kg`, `${(parseFloat(startWeight) + parseFloat(usedWeight)).toFixed(1)} kg`, `${(parseFloat(remWeight) - 0.2).toFixed(1)} kg`, `${startWeight} kg`];
+                explanation = `Subtract the amount used: ${startWeight} kg − ${usedWeight} kg = ${remWeight} kg.`;
+                diagram = `<div class="text-sm font-semibold text-slate-700"><i class="fa-solid fa-weight-scale text-purple-600 mr-2"></i> ${startWeight} kg - ${usedWeight} kg = ?</div>`;
+            }
+
+            return {
+                id: id,
+                topicId: topicId,
+                tahap: diff,
+                aras: cognitive,
+                soalan: question,
+                pilihan: shuffleArray(options),
+                jawapan: answer,
+                markah: 5,
+                gambarajah: diagram,
+                penerangan: explanation
+            };
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // --- NAVIGATION & UI ROUTER ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (screenId === 'topicScreen') {
+                renderTopicCards();
+            } else if (screenId === 'progressScreen') {
+                updateProgressDisplay();
+            } else if (screenId === 'leaderboardScreen') {
+                renderLeaderboard();
+            }
+        }
+
+        // --- AUTHENTICATION & PROFILE LOGIC ---
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('loginTabBtn').className = "flex-1 pb-3 font-semibold text-blue-600 border-b-2 border-blue-600 text-sm transition";
+                document.getElementById('registerTabBtn').className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent text-sm transition";
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+            } else {
+                document.getElementById('registerTabBtn').className = "flex-1 pb-3 font-semibold text-emerald-600 border-b-2 border-emerald-600 text-sm transition";
+                document.getElementById('loginTabBtn').className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent text-sm transition";
+                document.getElementById('registerForm').classList.remove('hidden');
+                document.getElementById('loginForm').classList.add('hidden');
+            }
+        }
+
+        function handleRegister() {
+            let username = document.getElementById('regUsername').value.trim();
+            if (!username) {
+                openModal("Registration Error", "Enter a valid username.", "fa-triangle-exclamation", "text-rose-500");
+                return;
+            }
+            currentUser.username = username;
+            currentUser.isGuest = false;
+            saveUserSession();
+            updateHeaderUser();
+            openModal("Account Created!", `Welcome, ${username}! Your account is ready.`, "fa-circle-check", "text-emerald-500");
+            showScreen('homeScreen');
+        }
+
+        function handleLogin() {
+            let username = document.getElementById('loginUsername').value.trim();
+            if (!username) {
+                openModal("Login Error", "Enter your username.", "fa-triangle-exclamation", "text-rose-500");
+                return;
+            }
+            currentUser.username = username;
+            currentUser.isGuest = false;
+            loadUserSession();
+            updateHeaderUser();
+            openModal("Login Successful", `Welcome back, ${username}!`, "fa-circle-check", "text-emerald-500");
+            showScreen('homeScreen');
+        }
+
+        function logoutUser() {
+            currentUser = {
+                username: "Guest",
+                isGuest: true,
+                highestScore: 0,
+                totalAnswered: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                history: []
+            };
+            updateHeaderUser();
+            showScreen('homeScreen');
+            openModal("Log Out", "You have logged out.", "fa-info-circle", "text-blue-500");
+        }
+
+        function updateHeaderUser() {
+            let headerInfo = document.getElementById('userHeaderInfo');
+            let nameDisp = document.getElementById('currentUserNameDisplay');
+            if (!currentUser.isGuest) {
+                headerInfo.classList.remove('hidden');
+                nameDisp.innerText = currentUser.username;
+            } else {
+                headerInfo.classList.add('hidden');
+            }
+        }
+
+        function saveUserSession() {
+            try {
+                schoolStorage.setItem(`mathkids_user_${currentUser.username}`, JSON.stringify(currentUser));
+            } catch (e) {
+                console.warn("Storage not available");
+            }
+        }
+
+        function loadUserSession() {
+            try {
+                let data = schoolStorage.getItem(`mathkids_user_${currentUser.username}`);
+                if (data) {
+                    let parsed = JSON.parse(data);
+                    currentUser.highestScore = parsed.highestScore || 0;
+                    currentUser.totalAnswered = parsed.totalAnswered || 0;
+                    currentUser.correctCount = parsed.correctCount || 0;
+                    currentUser.wrongCount = parsed.wrongCount || 0;
+                    currentUser.history = parsed.history || [];
+                }
+            } catch (e) {
+                console.warn("Storage not available");
+            }
+        }
+
+        // --- TOPIC & CONFIG SELECTION ---
+        function renderTopicCards() {
+            let container = document.getElementById('topicsContainer');
+            container.innerHTML = "";
+            TOPICS.forEach((t, idx) => {
+                let isSelected = t.id === currentTopicId;
+                let card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border cursor-pointer transition flex items-center gap-4 ${isSelected ? 'border-blue-500 bg-blue-50/50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`;
+                card.onclick = () => {
+                    currentTopicId = t.id;
+                    renderTopicCards();
+                };
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center text-xl shrink-0 transition">
+                        <i class="fa-solid ${t.icon}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm text-slate-800">Topic ${t.id}: ${t.name}</h4>
+                            ${isSelected ? '<span class="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full font-semibold">Selected</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${t.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function setDifficulty(diff) {
+            selectedDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.className = "diff-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600";
+            });
+            let activeBtn = document.getElementById(`diff${diff}`);
+            activeBtn.className = "diff-btn py-2.5 px-3 rounded-xl border border-blue-300 font-semibold text-xs transition bg-blue-50 text-blue-600";
+        }
+
+        function setTimeMode(seconds) {
+            selectedTimeLimit = seconds;
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.className = "time-btn py-2.5 px-3 rounded-xl border border-slate-200 font-semibold text-xs transition text-slate-600";
+            });
+            let btnId = seconds === 30 ? 'time30' : seconds === 60 ? 'time60' : 'time0';
+            document.getElementById(btnId).className = "time-btn py-2.5 px-3 rounded-xl border border-blue-300 font-semibold text-xs transition bg-blue-50 text-blue-600";
+        }
+
+        function startQuickPlay() {
+            currentTopicId = 1;
+            selectedDifficulty = "Senang";
+            selectedGameType = "Objektif";
+            selectedTimeLimit = 60;
+            startSelectedGameSession();
+        }
+
+        // --- GAMEPLAY ENGINE WITH NON-REPETITION LOGIC ---
+        function startSelectedGameSession() {
+            selectedGameType = document.getElementById('gameTypeSelect') ? document.getElementById('gameTypeSelect').value : "Objektif";
+            
+            // Filter candidate questions for the selected topic and difficulty
+            let candidates = QUESTION_BANK.filter(q => q.topicId === currentTopicId && q.tahap === selectedDifficulty);
+            
+            // Filter out questions that have already been used/answered
+            let freshQuestions = candidates.filter(q => !usedQuestionIds.has(q.id));
+
+            // If all questions in this category/difficulty have been used, auto-reset for this subset so gameplay isn't blocked
+            if (freshQuestions.length === 0) {
+                // Clear used IDs for this topic and difficulty
+                candidates.forEach(q => usedQuestionIds.delete(q.id));
+                saveUsedQuestionIds();
+                freshQuestions = [...candidates];
+                openModal("All Questions Completed!", "You have answered all questions in this group. The set has been reset for another round.", "fa-circle-info", "text-blue-500");
+            }
+
+            // Shuffle and select up to 20 questions
+            activeQuestions = shuffleArray(freshQuestions).slice(0, 20);
+
+            // Mark these selected questions as used immediately
+            activeQuestions.forEach(q => usedQuestionIds.add(q.id));
+            saveUsedQuestionIds();
+
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            correctAnswersCount = 0;
+            wrongAnswersCount = 0;
+
+            showScreen('gameScreen');
+            loadCurrentQuestion();
+            startTimer();
+        }
+
+        function loadCurrentQuestion() {
+            if (currentQuestionIndex >= activeQuestions.length) {
+                endGameSession();
+                return;
+            }
+
+            questionAnsweredFlag = false;
+            let q = activeQuestions[currentQuestionIndex];
+            let topObj = TOPICS.find(t => t.id === currentTopicId);
+
+            document.getElementById('hudTopicName').innerText = `Topic ${currentTopicId}: ${topObj ? topObj.name : ''}`;
+            document.getElementById('hudQuestionProgress').innerText = `Question ${currentQuestionIndex + 1} / ${activeQuestions.length}`;
+            document.getElementById('hudScore').innerText = `${currentScore} marks`;
+            document.getElementById('hudCognitiveLevel').innerText = `Cognitive level: ${q.aras}`;
+            document.getElementById('hudDifficultyLevel').innerText = { Senang: 'Easy', Sederhana: 'Medium', Susah: 'Hard' }[q.tahap];
+
+            let progressPercent = ((currentQuestionIndex + 1) / activeQuestions.length) * 100;
+            document.getElementById('gameProgressBar').style.width = `${progressPercent}%`;
+
+            document.getElementById('questionText').innerText = q.soalan;
+            document.getElementById('diagramContainer').innerHTML = q.gambarajah || `<div class="text-xs text-slate-400">Year 4 Maths Diagram</div>`;
+
+            // Render options based on game type
+            renderAnswerArea(q);
+
+            // Hide feedback box
+            document.getElementById('feedbackBox').classList.add('hidden');
+        }
+
+        function renderAnswerArea(q) {
+            let area = document.getElementById('answerArea');
+            area.innerHTML = "";
+
+            if (selectedGameType === "Objektif") {
+                let grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+                q.pilihan.forEach((opt, idx) => {
+                    let btn = document.createElement('button');
+                    btn.className = "p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 font-semibold text-sm text-slate-700 text-left transition flex items-center justify-between group";
+                    btn.innerHTML = `<span><strong class="text-blue-600 mr-2">${String.fromCharCode(65 + idx)}.</strong> ${opt}</span> <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-blue-500"></i>`;
+                    btn.onclick = () => checkAnswer(opt, q.jawapan, q);
+                    grid.appendChild(btn);
+                });
+                area.appendChild(grid);
+            } else if (selectedGameType === "Padanan") {
+                let wrap = document.createElement('div');
+                wrap.className = "space-y-3";
+                wrap.innerHTML = `<p class="text-xs font-semibold text-slate-500">Match the question to the correct answer:</p>`;
+                let grid = document.createElement('div');
+                grid.className = "grid grid-cols-2 gap-3";
+                
+                let shuffledOpts = shuffleArray(q.pilihan);
+                shuffledOpts.forEach((opt) => {
+                    let btn = document.createElement('button');
+                    btn.className = "p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 font-semibold text-sm text-slate-700 text-center transition";
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(opt, q.jawapan, q);
+                    grid.appendChild(btn);
+                });
+                wrap.appendChild(grid);
+                area.appendChild(wrap);
+            } else if (selectedGameType === "Drag & Drop") {
+                let wrap = document.createElement('div');
+                wrap.className = "space-y-4 text-center";
+                const dropZone = document.createElement('div');
+                dropZone.className = 'p-6 border-2 border-dashed border-blue-300 rounded-2xl bg-blue-50/50 text-blue-700 font-bold text-sm';
+                dropZone.textContent = 'Drag an answer here or select it';
+                dropZone.ondragover = event => event.preventDefault();
+                dropZone.ondrop = event => {
+                    event.preventDefault();
+                    const answer = event.dataTransfer.getData('text/plain');
+                    if (q.pilihan.includes(answer)) checkAnswer(answer, q.jawapan, q);
+                };
+                wrap.appendChild(dropZone);
+                let flex = document.createElement('div');
+                flex.className = "flex flex-wrap gap-2 justify-center";
+                q.pilihan.forEach(opt => {
+                    let btn = document.createElement('button');
+                    btn.className = "px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-600 hover:text-white font-semibold text-sm shadow-xs transition";
+                    btn.innerText = opt;
+                    btn.draggable = true;
+                    btn.ondragstart = event => event.dataTransfer.setData('text/plain', opt);
+                    btn.onclick = () => checkAnswer(opt, q.jawapan, q);
+                    flex.appendChild(btn);
+                });
+                wrap.appendChild(flex);
+                area.appendChild(wrap);
+            } else {
+                // Isi Tempat Kosong / Subjektif
+                let wrap = document.createElement('div');
+                wrap.className = "space-y-3";
+                wrap.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Enter your answer:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="subjectiveInput" placeholder="Type your answer…" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm font-semibold">
+                            <button onclick="submitSubjectiveAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition text-sm">Submit</button>
+                        </div>
+                    </div>
+                `;
+                area.appendChild(wrap);
+            }
+        }
+
+        function submitSubjectiveAnswer() {
+            let inputEl = document.getElementById('subjectiveInput');
+            if (!inputEl) return;
+            let val = inputEl.value.trim();
+            let q = activeQuestions[currentQuestionIndex];
+            checkAnswer(val, q.jawapan, q);
+        }
+
+        function checkAnswer(selected, correct, q) {
+            if (questionAnsweredFlag) return;
+            questionAnsweredFlag = true;
+
+            const normalise = value => String(value).trim().toLowerCase().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ');
+            const given = normalise(selected);
+            const expected = normalise(correct);
+            const isCorrect = given === expected
+                || (/^\d+\.\d+$/.test(expected) && /^\d+(?:\.\d+)?$/.test(given) && Number(given) === Number(expected));
+            let feedbackBox = document.getElementById('feedbackBox');
+            let feedbackIcon = document.getElementById('feedbackIcon');
+            let feedbackTitle = document.getElementById('feedbackTitle');
+            let feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                currentScore += 5;
+                correctAnswersCount++;
+                document.getElementById('hudScore').innerText = `${currentScore} marks`;
+
+                feedbackBox.className = "rounded-2xl p-4 border mt-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-900";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+                feedbackTitle.innerText = "Well done! Your answer is correct.";
+                feedbackExplanation.innerHTML = `<strong>+5 marks!</strong> ${q.penerangan}`;
+            } else {
+                wrongAnswersCount++;
+                feedbackBox.className = "rounded-2xl p-4 border mt-4 transition-all bg-rose-50 border-rose-200 text-rose-900";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i>`;
+                feedbackTitle.innerText = "Incorrect. Review the solution below.";
+                feedbackExplanation.innerHTML = `The correct answer is: <strong class="text-emerald-700">${correct}</strong><br>${q.penerangan}`;
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadCurrentQuestion();
+        }
+
+        // --- TIMER LOGIC ---
+        function startTimer() {
+            if (selectedTimeLimit === 0) {
+                document.getElementById('hudTimer').innerText = "No Time Limit";
+                return;
+            }
+
+            timeLeft = selectedTimeLimit;
+            updateTimerDisplay();
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGameSession();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            let min = Math.floor(timeLeft / 60);
+            let sec = timeLeft % 60;
+            document.getElementById('hudTimer').innerText = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function confirmExitGame() {
+            if (timerInterval) clearInterval(timerInterval);
+            showScreen('topicScreen');
+        }
+
+        function endGameSession() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            let totalAns = correctAnswersCount + wrongAnswersCount;
+            let accuracy = totalAns > 0 ? Math.round((correctAnswersCount / totalAns) * 100) : 0;
+
+            document.getElementById('resTotalScore').innerText = `${currentScore} / 100`;
+            document.getElementById('resCorrectCount').innerText = correctAnswersCount;
+            document.getElementById('resWrongCount').innerText = wrongAnswersCount;
+            document.getElementById('resAccuracy').innerText = `${accuracy}%`;
+
+            let msg = "Excellent work!";
+            if (accuracy < 50) msg = "Keep practising and try another round.";
+            else if (accuracy < 70) msg = "Good effort. Keep practising!";
+            else if (accuracy < 90) msg = "Well done. Keep it up!";
+            document.getElementById('resultMotivationalMessage').innerText = msg;
+
+            // Update user profile record
+            currentUser.totalAnswered += totalAns;
+            currentUser.correctCount += correctAnswersCount;
+            currentUser.wrongCount += wrongAnswersCount;
+            if (currentScore > currentUser.highestScore) {
+                currentUser.highestScore = currentScore;
+            }
+            currentUser.history.unshift({
+                topic: TOPICS.find(t => t.id === currentTopicId)?.name || "Topik",
+                score: currentScore,
+                accuracy: accuracy,
+                date: new Date().toLocaleDateString('en-GB')
+            });
+            saveUserSession();
+
+            showScreen('resultScreen');
+        }
+
+        function restartSameGame() {
+            startSelectedGameSession();
+        }
+
+        // --- PROGRESS & LEADERBOARD LOGIC ---
+        function updateProgressDisplay() {
+            let totalAns = currentUser.totalAnswered;
+            let acc = totalAns > 0 ? Math.round((currentUser.correctCount / totalAns) * 100) : 0;
+
+            document.getElementById('progHighestScore').innerText = currentUser.highestScore;
+            document.getElementById('progTotalAnswered').innerText = totalAns;
+            document.getElementById('progAccuracy').innerText = `${acc}%`;
+
+            let histContainer = document.getElementById('historyListContainer');
+            histContainer.innerHTML = "";
+
+            if (currentUser.history.length === 0) {
+                histContainer.innerHTML = `<div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">There are no quiz records yet. Start a round to begin.</div>`;
+                return;
+            }
+
+            currentUser.history.forEach(h => {
+                let item = document.createElement('div');
+                item.className = "bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between text-xs";
+                item.innerHTML = `
+                    <div>
+                        <strong class="text-slate-800 block mb-0.5">${h.topic}</strong>
+                        <span class="text-slate-400">${h.date}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded-lg font-bold">${h.score} marks</span>
+                        <span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-lg font-bold">${h.accuracy}% Accuracy</span>
+                    </div>
+                `;
+                histContainer.appendChild(item);
+            });
+        }
+
+        function renderLeaderboard() {
+            let container = document.getElementById('leaderboardListContainer');
+            container.innerHTML = "";
+
+            // Mock leaderboard combined with current user if registered
+            let leaders = [
+                { rank: 1, name: "Aisyah Sofea (SK Seri Damai)", score: 100, accuracy: "100%" },
+                { rank: 2, name: "Muhammad Ziqri (SK Taman Tun)", score: 95, accuracy: "95%" },
+                { rank: 3, name: "Nurul Iman (SK Bandar Utama)", score: 90, accuracy: "90%" },
+                { rank: 4, name: "Aiman Hakim (SK Subang Jaya)", score: 85, accuracy: "85%" },
+                { rank: 5, name: "Farhan Daniel (SK Putrajaya Presint 9)", score: 80, accuracy: "80%" }
+            ];
+
+            if (!currentUser.isGuest) {
+                leaders.push({
+                    rank: 6,
+                    name: `${currentUser.username} (You)`,
+                    score: currentUser.highestScore,
+                    accuracy: currentUser.totalAnswered > 0 ? `${Math.round((currentUser.correctCount / currentUser.totalAnswered)*100)}%` : "0%"
+                });
+                leaders.sort((a, b) => b.score - a.score);
+                leaders.forEach((l, idx) => l.rank = idx + 1);
+            }
+
+            leaders.forEach(l => {
+                let badgeColor = l.rank === 1 ? 'bg-yellow-100 text-yellow-700 border-yellow-300' : l.rank === 2 ? 'bg-slate-100 text-slate-700 border-slate-300' : l.rank === 3 ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-200';
+                let item = document.createElement('div');
+                item.className = `p-4 rounded-2xl border flex items-center justify-between ${badgeColor}`;
+                item.innerHTML = `
+                    <div class="files flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl font-bold font-display flex items-center justify-center bg-white shadow-sm text-sm">
+                            #${l.rank}
+                        </div>
+                        <span class="font-bold text-sm text-slate-800">${l.name}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-sm text-blue-600">${l.score} marks</span>
+                        <span class="text-xs text-slate-500 bg-white px-2 py-1 rounded-lg">${l.accuracy}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // --- MODAL UTILITIES ---
+        function openModal(title, message, iconClass = "fa-star", iconColor = "text-blue-500") {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            let iconBox = document.getElementById('modalIcon');
+            iconBox.className = `w-16 h-16 rounded-full bg-blue-50 ${iconColor} flex items-center justify-center text-3xl mx-auto mb-4`;
+            iconBox.innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            loadUsedQuestionIds();
+            generateQuestionBank();
+            showScreen('homeScreen');
+        };
+    </script>
+</body>
+</html>

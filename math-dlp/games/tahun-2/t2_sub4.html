@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
+const schoolStorage=(()=>{const prefix='ek-school-2027-math-dlp:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Kids – Edu Kidz | Year 2 Mathematics: Time</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins and Fredoka for kid-friendly typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+        .kid-font {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.8); }
+        }
+        .glow-box {
+            animation: pulse-glow 2s infinite;
+        }
+        .analog-clock-container {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+            position: relative;
+        }
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <div id="app" class="flex-1 flex flex-col max-w-5xl w-full mx-auto p-4 sm:p-6">
+        
+        <!-- Header bar -->
+        <header class="flex justify-between items-center bg-white/80 backdrop-blur-md rounded-2xl p-4 mb-6 shadow-lg border border-white/50">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="appState.navigateTo('home')">
+                <div class="bg-gradient-to-tr from-amber-400 to-yellow-300 w-12 h-12 rounded-2xl flex items-center justify-center shadow-md text-2xl floating">
+                    ⏰
+                </div>
+                <div>
+                    <h1 class="kid-font text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">MATH KIDS</h1>
+                    <p class="text-xs text-slate-500 font-medium">✨ EDU KIDZ • Year 2 Time</p>
+                </div>
+            </div>
+            
+            <div id="user-header-info" class="hidden flex items-center space-x-3">
+                <div class="bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 flex items-center space-x-2">
+                    <span class="text-lg">👤</span>
+                    <span id="current-username-display" class="font-bold text-sm text-blue-700">Player</span>
+                </div>
+                <button onclick="logoutUser()" class="bg-rose-100 hover:bg-rose-200 text-rose-600 px-3 py-1.5 rounded-xl text-xs font-bold transition shadow-sm">
+                    🚪 Log Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Content Container -->
+        <main id="main-content" class="flex-1 flex flex-col justify-center">
+            <!-- Rendered dynamically by JS -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center py-4 text-xs text-slate-500 font-medium mt-auto">
+            🇲🇾 Aligned with the Year 2 KSSR Mathematics curriculum
+        </footer>
+    </div>
+
+    <!-- Notification Modal / Dialog box -->
+    <div id="modal-container" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div id="modal-box" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-blue-400 transform transition-all scale-95 opacity-0">
+            <div class="text-center">
+                <div id="modal-icon" class="text-5xl mb-3">🎉</div>
+                <h3 id="modal-title" class="kid-font text-2xl font-bold text-slate-800 mb-2">Title</h3>
+                <p id="modal-message" class="text-slate-600 mb-6 text-sm sm:text-base">Your feedback appears here.</p>
+                <div id="modal-actions" class="flex justify-center space-x-3">
+                    <button onclick="closeModal()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-2.5 rounded-2xl shadow-lg transition transform hover:scale-105">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categories = [
+            { id: 1, title: "Telling the Time", icon: "⏰", desc: "Read an analogue clock using the hour and minute hands." },
+            { id: 2, title: "Recording the Time", icon: "🕐", desc: "Match analogue and digital times." },
+            { id: 3, title: "Units of Time", icon: "🔄", desc: "Relate hours, minutes, days, weeks and months." },
+            { id: 4, title: "Completing Number Sentences", icon: "🧩", desc: "Complete calculations with hours and minutes." },
+            { id: 5, title: "Word Problems", icon: "🧠", desc: "Solve everyday problems involving duration and start and finish times." }
+        ];
+
+        const levels = [
+            { id: 'mudah', title: '🟢 Easy', desc: 'Recall and understand the basics of time' },
+            { id: 'sederhana', title: '🟡 Medium', desc: 'Read times in five-minute intervals' },
+            { id: 'sukar', title: '🔴 Hard', desc: 'Calculate durations and solve time problems' }
+        ];
+
+        const gameModes = [
+            { id: 'objektif', title: '🎯 Multiple Choice', desc: 'Choose the correct answer from four options' },
+            { id: 'padanan', title: '🔗 Matching', desc: 'Match the clock to the correct time' },
+            { id: 'dragdrop', title: '🖱️ Drag and Drop', desc: 'Move the answer into the empty box' },
+            { id: 'isikosong', title: '✏️ Fill in the Blank', desc: 'Enter or choose a short answer' },
+            { id: 'campuran', title: '🎮 Mixed Modes', desc: 'Play a mix of question formats' }
+        ];
+
+        const timeLimits = [
+            { id: 30, title: '⏱️ 30 Seconds', secs: 30 },
+            { id: 60, title: '⏱️ 1 Minute', secs: 60 },
+            { id: 0, title: '♾️ No Time Limit', secs: 0 }
+        ];
+
+        function generateQuestionBank() {
+            const bank = {};
+            const names = ['Ali', 'Siti', 'Ahmad', 'Mei Ling', 'Rani', 'John', 'Fatimah', 'Zul'];
+            
+            categories.forEach(cat => {
+                bank[cat.id] = {};
+                levels.forEach(lvl => {
+                    bank[cat.id][lvl.id] = [];
+                    for (let i = 1; i <= 20; i++) {
+                        let q = generateSingleQuestion(cat.id, lvl.id, i, names);
+                        bank[cat.id][lvl.id].push(q);
+                    }
+                });
+            });
+            return bank;
+        }
+
+        function generateSingleQuestion(catId, lvlId, index, names) {
+            const name = names[index % names.length];
+            let qObj = {
+                id: `Q-${catId}-${lvlId}-${index}`,
+                category: catId,
+                level: lvlId,
+                score: 5,
+                explanation: "Use the relationship between these units of time."
+            };
+
+            if (catId === 1) { // Telling the Time
+                if (lvlId === 'mudah') {
+                    const hours = (index % 12) + 1;
+                    qObj.question = `What time does this analogue clock show?`;
+                    qObj.clockTime = { hour: hours, minute: 0 };
+                    const correctStr = `${hours}:00`;
+                    qObj.answer = correctStr;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([
+                        correctStr,
+                        `${hours % 12 + 1}:${String(qObj.clockTime.minute).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 15) % 60).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 30) % 60).padStart(2, '0')}`
+                    ]);
+                    qObj.explanation = `The hour hand points to ${hours} and the minute hand points to 12. It is ${hours} o’clock.`;
+                } else if (lvlId === 'sederhana') {
+                    const hours = (index % 12) + 1;
+                    const mins = (index % 4) * 15; // 0, 15, 30, 45
+                    qObj.question = `The minute hand points to ${(mins===0?12:mins/5)}. Look at the hour hand too. What time is it?`;
+                    qObj.clockTime = { hour: hours, minute: mins };
+                    const correctStr = `${hours}:${mins < 10 ? '0'+mins : mins}`;
+                    qObj.answer = correctStr;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([
+                        correctStr,
+                        `${hours % 12 + 1}:${String(qObj.clockTime.minute).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 15) % 60).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 30) % 60).padStart(2, '0')}`
+                    ]);
+                    qObj.explanation = `Count in fives around the clock. A quarter of an hour is 15 minutes and half an hour is 30 minutes.`;
+                } else { // sukar
+                    const hours = (index % 12) + 1;
+                    const mins = ((index * 5) % 12) * 5;
+                    qObj.question = `Look at the hour and minute hands. What time does the clock show?`;
+                    qObj.clockTime = { hour: hours, minute: mins };
+                    const correctStr = `${hours}:${mins < 10 ? '0'+mins : mins}`;
+                    qObj.answer = correctStr;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([
+                        correctStr,
+                        `${hours % 12 + 1}:${String(qObj.clockTime.minute).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 15) % 60).padStart(2, '0')}`,
+                        `${hours}:${String((qObj.clockTime.minute + 30) % 60).padStart(2, '0')}`
+                    ]);
+                    qObj.explanation = `Read the hour first. Count in fives from 12 to read the minutes. The time is ${correctStr}.`;
+                }
+            } else if (catId === 2) { // Recording the Time
+                if (lvlId === 'mudah') {
+                    const h = (index % 12) + 1;
+                    qObj.question = `Match the analogue clock to the correct digital time.`;
+                    qObj.clockTime = { hour: h, minute: 0 };
+                    qObj.answer = `${h}:00`;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([`${h}:00`, `${h}:30`, `${(h%12)+1}:00`, `${(h+2)%12+1}:15`]);
+                    qObj.explanation = `The minute hand points to 12, so the time is exactly on the hour.`;
+                } else if (lvlId === 'sederhana') {
+                    const h = (index % 12) + 1;
+                    qObj.question = `${name} sees that it is half past ${h} in the morning. How should this time be written?`;
+                    qObj.clockTime = { hour: h, minute: 30 };
+                    qObj.answer = `${h}:30 a.m.`;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([`${h}:30 a.m.`, `${h}:15 a.m.`, `${(h%12)+1}:30 a.m.`, `${h}:00 a.m.`]);
+                    qObj.explanation = `Half an hour is 30 minutes. Write the time as ${h}:30 a.m.`;
+                } else {
+                    const h = (index % 11) + 1;
+                    qObj.question = `This clock shows a time after noon. What is the correct digital time?`;
+                    qObj.clockTime = { hour: h, minute: 30 };
+                    qObj.answer = `${h}:30 p.m.`;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([`${h}:30 p.m.`, `${h}:00 p.m.`, `${(h%12)+1}:30 p.m.`, `${h}:15 p.m.`]);
+                    qObj.explanation = `The minute hand points to 6, so the time is half past the hour. Use p.m. for times after noon.`;
+                }
+            } else if (catId === 3) { // Units of Time
+                if (lvlId === 'mudah') {
+                    const val = index % 3;
+                    if (val === 0) {
+                        qObj.question = `How many minutes are in 1 hour?`;
+                        qObj.answer = `60 minutes`;
+                        qObj.options = shuffleArray([`60 minutes`, `30 minutes`, `24 minutes`, `12 minutes`]);
+                    } else if (val === 1) {
+                        qObj.question = `How many hours are in 1 day?`;
+                        qObj.answer = `24 hours`;
+                        qObj.options = shuffleArray([`24 hours`, `12 hours`, `60 hours`, `7 hours`]);
+                    } else {
+                        qObj.question = `How many days are in 1 week?`;
+                        qObj.answer = `7 days`;
+                        qObj.options = shuffleArray([`7 days`, `30 days`, `12 days`, `24 days`]);
+                    }
+                    qObj.type = 'objektif';
+                } else if (lvlId === 'sederhana') {
+                    const val = index % 3;
+                    if (val === 0) {
+                        qObj.question = `How many minutes are in half an hour?`;
+                        qObj.answer = `30 minutes`;
+                        qObj.options = shuffleArray([`30 minutes`, `15 minutes`, `45 minutes`, `60 minutes`]);
+                    } else if (val === 1) {
+                        qObj.question = `How many minutes are in a quarter of an hour?`;
+                        qObj.answer = `15 minutes`;
+                        qObj.options = shuffleArray([`15 minutes`, `30 minutes`, `10 minutes`, `20 minutes`]);
+                    } else {
+                        qObj.question = `How many months are in 1 year?`;
+                        qObj.answer = `12 months`;
+                        qObj.options = shuffleArray([`12 months`, `7 months`, `24 months`, `365 months`]);
+                    }
+                    qObj.type = 'objektif';
+                } else {
+                    qObj.question = `How many minutes are in 2 hours?`;
+                    qObj.answer = `120 minutes`;
+                    qObj.type = 'objektif';
+                    qObj.options = shuffleArray([`120 minutes`, `60 minutes`, `90 minutes`, `180 minutes`]);
+                    qObj.explanation = `1 hour is 60 minutes, so 2 hours is 60 + 60 = 120 minutes.`;
+                }
+            } else if (catId === 4) { // KATEGORI 4: LENGKAPKAN AYAT MATEMATIK (REFINED: COMPLETELY UNIQUE, TEXT-ONLY, NO DUPLICATES)
+                const uniqueQuestions = {
+                    mudah: [
+                        { q: "60 minutes = ____ hour(s).", ans: "1", opts: ["1", "2", "60", "12"], exp: "There are 60 minutes in 1 hour." },
+                        { q: "30 minutes = ____ hour(s).", ans: "1/2", opts: ["1/2", "1/4", "1", "2"], exp: "30 minutes is half an hour." },
+                        { q: "15 minutes = ____ hour(s).", ans: "1/4", opts: ["1/4", "1/2", "1", "3"], exp: "15 minutes is a quarter of an hour." },
+                        { q: "7 days = ____ week(s).", ans: "1", opts: ["1", "7", "24", "30"], exp: "There are 7 days in 1 week." },
+                        { q: "24 hours = ____ day(s).", ans: "1", opts: ["1", "24", "7", "12"], exp: "There are 24 hours in 1 day." },
+                        { q: "12 months = ____ year(s).", ans: "1", opts: ["1", "12", "365", "24"], exp: "There are 12 months in 1 year." },
+                        { q: "1 hour + 1 hour = ____ hour(s).", ans: "2", opts: ["2", "1", "3", "60"], exp: "1 + 1 = 2 hours." },
+                        { q: "4 hours − 1 hour = ____ hour(s).", ans: "3", opts: ["3", "4", "2", "5"], exp: "4 − 1 = 3 hours." },
+                        { q: "From 8:00 a.m. to 9:00 a.m. is ____ hour(s).", ans: "1", opts: ["1", "2", "60", "30"], exp: "From 8:00 a.m. to 9:00 a.m. is 1 hour." },
+                        { q: "From 2:00 p.m. to 2:30 p.m. is ____ minutes.", ans: "30", opts: ["30", "15", "60", "45"], exp: "From 2:00 p.m. to 2:30 p.m. is 30 minutes." },
+                        { q: "A school opens from Monday through Friday. It opens for ____ days each week.", ans: "5", opts: ["5", "7", "2", "6"], exp: "Counting Monday, Tuesday, Wednesday, Thursday and Friday gives 5 days." },
+                        { q: "Saturday and Sunday make up a weekend of ____ days.", ans: "2", opts: ["2", "5", "7", "1"], exp: "Saturday and Sunday are 2 days altogether." },
+                        { q: "2 hours = ____ minutes.", ans: "120", opts: ["120", "60", "90", "180"], exp: "2 × 60 = 120 minutes." },
+                        { q: "Half an hour = ____ minutes.", ans: "30", opts: ["30", "15", "60", "45"], exp: "Half of 60 is 30 minutes." },
+                        { q: "A quarter of an hour = ____ minutes.", ans: "15", opts: ["15", "30", "60", "10"], exp: "60 ÷ 4 = 15 minutes." },
+                        { q: "14 days = ____ weeks.", ans: "2", opts: ["2", "1", "7", "14"], exp: "14 ÷ 7 = 2 weeks." },
+                        { q: "1 day = ____ hours.", ans: "24", opts: ["24", "12", "60", "7"], exp: "There are 24 hours in one full day." },
+                        { q: "2 years = ____ months.", ans: "24", opts: ["24", "12", "36", "18"], exp: "2 × 12 = 24 months." },
+                        { q: "1 week = ____ days.", ans: "7", opts: ["7", "30", "12", "24"], exp: "There are 7 days in a week." },
+                        { q: "1 minute = ____ seconds.", ans: "60", opts: ["60", "24", "12", "100"], exp: "There are 60 seconds in 1 minute." }
+                    ],
+                    sederhana: [
+                        { q: "3 hours + 2 hours = ____ hours.", ans: "5", opts: ["5", "3", "6", "1"], exp: "3 + 2 = 5 hours." },
+                        { q: "6 hours − 3 hours = ____ hours.", ans: "3", opts: ["3", "2", "4", "6"], exp: "6 − 3 = 3 hours." },
+                        { q: "3 hours = ____ minutes.", ans: "180", opts: ["180", "120", "150", "90"], exp: "3 × 60 = 180 minutes." },
+                        { q: "3 weeks = ____ days.", ans: "21", opts: ["21", "14", "28", "7"], exp: "3 × 7 = 21 days." },
+                        { q: "20 minutes + 40 minutes = ____ hour(s).", ans: "1", opts: ["1", "60", "2", "30"], exp: "20 + 40 = 60 minutes, or 1 hour." },
+                        { q: "60 minutes − 15 minutes = ____ minutes.", ans: "45", opts: ["45", "30", "50", "15"], exp: "60 − 15 = 45 minutes." },
+                        { q: "At 4:30, ____ minutes have passed since 4 o’clock.", ans: "30", opts: ["30", "15", "45", "60"], exp: "4:30 is 30 minutes past 4 o’clock." },
+                        { q: "From 1:00 p.m. to 5:00 p.m. is ____ hours.", ans: "4", opts: ["4", "5", "3", "6"], exp: "5 − 1 = 4 hours." },
+                        { q: "36 months = ____ years.", ans: "3", opts: ["3", "2", "4", "12"], exp: "36 ÷ 12 = 3 years." },
+                        { q: "120 minutes = ____ hours.", ans: "2", opts: ["2", "1", "3", "4"], exp: "120 ÷ 60 = 2 hours." },
+                        { q: "5 days + 2 days = ____ week(s).", ans: "1", opts: ["1", "7", "2", "5"], exp: "5 + 2 = 7 days, or 1 week." },
+                        { q: "Ten hours have passed since the start of the day. There are ____ hours left in the day.", ans: "14", opts: ["14", "12", "10", "24"], exp: "24 − 10 = 14 hours." },
+                        { q: "3 quarters of an hour = ____ minutes.", ans: "45", opts: ["45", "30", "15", "60"], exp: "3 × 15 = 45 minutes." },
+                        { q: "180 minutes = ____ hours.", ans: "3", opts: ["3", "2", "4", "1"], exp: "180 ÷ 60 = 3 hours." },
+                        { q: "Two hours after 3:00 p.m. is ____ p.m.", ans: "5:00", opts: ["5:00", "4:00", "6:00", "3:00"], exp: "3:00 p.m. plus 2 hours is 5:00 p.m." },
+                        { q: "Three hours before 10:00 a.m. is ____ a.m.", ans: "7:00", opts: ["7:00", "8:00", "6:00", "9:00"], exp: "Taking away 3 hours from 10:00 a.m. gives 7:00 a.m." },
+                        { q: "4 weeks = ____ days.", ans: "28", opts: ["28", "21", "14", "30"], exp: "4 × 7 = 28 days." },
+                        { q: "30 minutes + 30 minutes = ____ hour(s).", ans: "1", opts: ["1", "2", "60", "0"], exp: "30 + 30 = 60 minutes, or 1 hour." },
+                        { q: "4 hours = ____ minutes.", ans: "240", opts: ["240", "180", "120", "300"], exp: "4 × 60 = 240 minutes." },
+                        { q: "Three days after Monday is ____.", ans: "Thursday", opts: ["Thursday", "Wednesday", "Friday", "Tuesday"], exp: "Count Tuesday, Wednesday and Thursday." }
+                    ],
+                    sukar: [
+                        { q: "Write 90 minutes in hours and minutes.", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour 15 minutes", "2 hours 30 minutes", "1 hour 45 minutes"], exp: "90 minutes = 60 minutes + 30 minutes, or 1 hour 30 minutes." },
+                        { q: "Write 75 minutes in hours and minutes.", ans: "1 hour 15 minutes", opts: ["1 hour 15 minutes", "1 hour 30 minutes", "1 hour 10 minutes", "2 hours 15 minutes"], exp: "75 minutes = 60 minutes + 15 minutes, or 1 hour 15 minutes." },
+                        { q: "Write 105 minutes in hours and minutes.", ans: "1 hour 45 minutes", opts: ["1 hour 45 minutes", "1 hour 30 minutes", "2 hours 15 minutes", "1 hour 15 minutes"], exp: "105 minutes = 60 minutes + 45 minutes, or 1 hour 45 minutes." },
+                        { q: "1 hour 20 minutes + 40 minutes = ____ hours.", ans: "2 hours", opts: ["2 hours", "1 hour 30 minutes", "3 hours", "1 hour 45 minutes"], exp: "20 + 40 = 60 minutes. Add this hour to the first hour to get 2 hours." },
+                        { q: "2 hours 30 minutes − 30 minutes = ____ hours.", ans: "2 hours", opts: ["2 hours", "1 hour 30 minutes", "2 hours 30 minutes", "1 hour"], exp: "Take away the 30 minutes to leave 2 hours." },
+                        { q: "Add 1 hour 15 minutes and 1 hour 15 minutes.", ans: "2 hours 30 minutes", opts: ["2 hours 30 minutes", "2 hours", "3 hours", "1 hour 45 minutes"], exp: "The hours add to 2 and the minutes add to 30." },
+                        { q: "Write 150 minutes in hours and minutes.", ans: "2 hours 30 minutes", opts: ["2 hours 30 minutes", "2 hours 15 minutes", "1 hour 30 minutes", "3 hours"], exp: "150 minutes = 120 minutes + 30 minutes, or 2 hours 30 minutes." },
+                        { q: "Write 210 minutes in hours and minutes.", ans: "3 hours 30 minutes", opts: ["3 hours 30 minutes", "3 hours", "2 hours 30 minutes", "4 hours"], exp: "210 minutes = 180 minutes + 30 minutes, or 3 hours 30 minutes." },
+                        { q: "21 days = ____ weeks.", ans: "3 weeks", opts: ["3 weeks", "2 weeks", "4 weeks", "5 weeks"], exp: "21 ÷ 7 = 3 weeks." },
+                        { q: "28 days = ____ weeks.", ans: "4 weeks", opts: ["4 weeks", "3 weeks", "5 weeks", "2 weeks"], exp: "28 ÷ 7 = 4 weeks." },
+                        { q: "How many hours are in 2 days?", ans: "48 hours", opts: ["48 hours", "24 hours", "36 hours", "60 hours"], exp: "24 × 2 = 48 hours." },
+                        { q: "How many days pass from the start of 1 May to the start of 8 May?", ans: "7 days", opts: ["7 days", "8 days", "6 days", "5 days"], exp: "8 − 1 = 7 days." },
+                        { q: "3 years 6 months = ____ months.", ans: "42 months", opts: ["42 months", "36 months", "40 months", "48 months"], exp: "3 × 12 + 6 = 42 months." },
+                        { q: "2 years 3 months = ____ months.", ans: "27 months", opts: ["27 months", "24 months", "25 months", "30 months"], exp: "2 × 12 + 3 = 27 months." },
+                        { q: "What is the difference between 2 hours and 90 minutes?", ans: "30 minutes", opts: ["30 minutes", "60 minutes", "15 minutes", "45 minutes"], exp: "120 − 90 = 30 minutes." },
+                        { q: "An activity runs from 2:00 p.m. to 4:30 p.m. How long does it last?", ans: "2 hours 30 minutes", opts: ["2 hours 30 minutes", "2 hours", "3 hours", "1 hour 30 minutes"], exp: "Two hours to 4:00 p.m. and 30 more minutes gives 2 hours 30 minutes." },
+                        { q: "1 hour + half an hour = ____ minutes.", ans: "90 minutes", opts: ["90 minutes", "60 minutes", "75 minutes", "120 minutes"], exp: "60 + 30 = 90 minutes." },
+                        { q: "2 hours − half an hour = ____ minutes.", ans: "90 minutes", opts: ["90 minutes", "120 minutes", "60 minutes", "100 minutes"], exp: "120 − 30 = 90 minutes." },
+                        { q: "1 week 3 days = ____ days.", ans: "10 days", opts: ["10 days", "7 days", "14 days", "12 days"], exp: "7 + 3 = 10 days." },
+                        { q: "Write 50 hours in days and hours.", ans: "2 days 2 hours", opts: ["2 days 2 hours", "2 days", "1 day 24 hours", "3 days"], exp: "48 hours makes 2 days, with 2 hours left." }
+                    ]
+                };
+
+                const subQList = uniqueQuestions[lvlId];
+                const selectedData = subQList[(index - 1) % subQList.length];
+
+                qObj.question = selectedData.q;
+                qObj.answer = selectedData.ans;
+                qObj.type = 'objektif';
+                qObj.options = shuffleArray(selectedData.opts);
+                qObj.explanation = selectedData.exp;
+            } else if (catId === 5) { // KATEGORI 5: PENYELESAIAN MASALAH (REFINED: TEXT-ONLY, UNIQUE, NO DUPLICATES ACROSS LEVELS)
+                const uniqueProblemQuestions = {
+                    mudah: [
+                        { q: "Ahmad starts reading at 3:00 p.m. and reads for one hour. What time does he finish?", ans: "4:00 p.m.", opts: ["4:00 p.m.", "3:30 p.m.", "5:00 p.m.", "2:00 p.m."], exp: "One hour after 3:00 p.m. is 4:00 p.m." },
+                        { q: "Siti starts drawing at 2:00 p.m. and draws for two hours. What time does she finish?", ans: "4:00 p.m.", opts: ["4:00 p.m.", "3:00 p.m.", "5:00 p.m.", "4:30 p.m."], exp: "Two hours after 2:00 p.m. is 4:00 p.m." },
+                        { q: "Ali starts playing football at 5:00 p.m. and plays for one hour before going home. When does he leave?", ans: "6:00 p.m.", opts: ["6:00 p.m.", "5:30 p.m.", "7:00 p.m.", "4:00 p.m."], exp: "One hour after 5:00 p.m. is 6:00 p.m." },
+                        { q: "Mum starts cooking dinner at 6:00 p.m. It takes two hours. What time is dinner ready?", ans: "8:00 p.m.", opts: ["8:00 p.m.", "7:00 p.m.", "9:00 p.m.", "7:30 p.m."], exp: "Two hours after 6:00 p.m. is 8:00 p.m." },
+                        { q: "School aerobics starts at 8:00 a.m. and lasts one hour. What time does it end?", ans: "9:00 a.m.", opts: ["9:00 a.m.", "8:30 a.m.", "10:00 a.m.", "7:30 a.m."], exp: "One hour after 8:00 a.m. is 9:00 a.m." },
+                        { q: "Mei Ling starts revising at 7:00 p.m. and studies for one hour. What time does she take a break?", ans: "8:00 p.m.", opts: ["8:00 p.m.", "7:30 p.m.", "9:00 p.m.", "6:00 p.m."], exp: "One hour after 7:00 p.m. is 8:00 p.m." },
+                        { q: "Zul helps his grandfather in the garden for two hours from 9:00 a.m. What time do they stop?", ans: "11:00 a.m.", opts: ["11:00 a.m.", "10:00 a.m.", "noon", "10:30 a.m."], exp: "Two hours after 9:00 a.m. is 11:00 a.m." },
+                        { q: "A school bus leaves at 1:00 p.m. The journey takes one hour. What time does it arrive?", ans: "2:00 p.m.", opts: ["2:00 p.m.", "1:30 p.m.", "3:00 p.m.", "12:30 p.m."], exp: "One hour after 1:00 p.m. is 2:00 p.m." },
+                        { q: "Fatimah starts watering the flowers at 5:00 p.m. and takes 30 minutes. What time does she finish?", ans: "5:30 p.m.", opts: ["5:30 p.m.", "6:00 p.m.", "5:15 p.m.", "4:30 p.m."], exp: "Thirty minutes after 5:00 p.m. is 5:30 p.m." },
+                        { q: "Rani watches a one-hour programme that starts at 4:00 p.m. What time does it end?", ans: "5:00 p.m.", opts: ["5:00 p.m.", "4:30 p.m.", "6:00 p.m.", "3:30 p.m."], exp: "One hour after 4:00 p.m. is 5:00 p.m." },
+                        { q: "John starts his homework at 3:00 p.m. and takes two hours. What time does he finish?", ans: "5:00 p.m.", opts: ["5:00 p.m.", "4:00 p.m.", "6:00 p.m.", "4:30 p.m."], exp: "Two hours after 3:00 p.m. is 5:00 p.m." },
+                        { q: "An art class starts at 10:00 a.m. and lasts one hour. What time does it end?", ans: "11:00 a.m.", opts: ["11:00 a.m.", "10:30 a.m.", "noon", "9:00 a.m."], exp: "One hour after 10:00 a.m. is 11:00 a.m." },
+                        { q: "Cikgu Amin teaches maths for one hour from 8:00 a.m. What time does the lesson end?", ans: "9:00 a.m.", opts: ["9:00 a.m.", "8:30 a.m.", "10:00 a.m.", "7:30 a.m."], exp: "One hour after 8:00 a.m. is 9:00 a.m." },
+                        { q: "Ali and his family picnic for three hours from 9:00 a.m. What time do they leave?", ans: "noon", opts: ["noon", "11:00 a.m.", "1:00 p.m.", "11:30 a.m."], exp: "Three hours after 9:00 a.m. is noon." },
+                        { q: "Aminah starts reading a magazine at 2:00 p.m. and reads for half an hour. What time does she finish?", ans: "2:30 p.m.", opts: ["2:30 p.m.", "3:00 p.m.", "2:15 p.m.", "1:30 p.m."], exp: "Half an hour after 2:00 p.m. is 2:30 p.m." },
+                        { q: "A science exhibition opens at 10:00 a.m. and closes two hours later. What time does it close?", ans: "noon", opts: ["noon", "11:00 a.m.", "1:00 p.m.", "11:30 a.m."], exp: "Two hours after 10:00 a.m. is noon." },
+                        { q: "Azman takes a one-hour nap starting at 4:00 p.m. What time does he wake up?", ans: "5:00 p.m.", opts: ["5:00 p.m.", "4:30 p.m.", "6:00 p.m.", "3:30 p.m."], exp: "One hour after 4:00 p.m. is 5:00 p.m." },
+                        { q: "Siti starts tidying the living room with Mum at 10:00 a.m. It takes one hour. What time do they finish?", ans: "11:00 a.m.", opts: ["11:00 a.m.", "10:30 a.m.", "noon", "9:30 a.m."], exp: "One hour after 10:00 a.m. is 11:00 a.m." },
+                        { q: "A basketball match starts at 4:00 p.m. and lasts two hours. What time does it end?", ans: "6:00 p.m.", opts: ["6:00 p.m.", "5:00 p.m.", "7:00 p.m.", "5:30 p.m."], exp: "Two hours after 4:00 p.m. is 6:00 p.m." },
+                        { q: "Zulkifli starts watering the flowers at 5:00 p.m. and takes one hour. What time does he finish?", ans: "6:00 p.m.", opts: ["6:00 p.m.", "5:30 p.m.", "7:00 p.m.", "4:30 p.m."], exp: "One hour after 5:00 p.m. is 6:00 p.m." }
+                    ],
+                    sederhana: [
+                        { q: "Ahmad cycles from 4:30 p.m. to 5:30 p.m. How long does he cycle for?", ans: "1 hour", opts: ["1 hour", "30 minutes", "2 hours", "45 minutes"], exp: "From 4:30 p.m. to 5:30 p.m. is one hour." },
+                        { q: "Siti draws from 2:00 p.m. to 3:30 p.m. How long does she draw for?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour", "2 hours", "45 minutes"], exp: "From 2:00 to 3:00 p.m. is one hour. Add 30 minutes." },
+                        { q: "Ali does homework from 8:00 p.m. to 9:30 p.m. How long does he take?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "2 hours", "1 hour", "2 hours 30 minutes"], exp: "One hour to 9:00 p.m. plus 30 minutes makes 1 hour 30 minutes." },
+                        { q: "Mum cooks from 4:00 p.m. to 5:15 p.m. How long does she cook for?", ans: "1 hour 15 minutes", opts: ["1 hour 15 minutes", "1 hour", "1 hour 30 minutes", "2 hours"], exp: "From 4:00 to 5:00 p.m. is one hour. Add 15 minutes." },
+                        { q: "Mei Ling revises from 7:00 p.m. to 8:00 p.m. How long does she study for?", ans: "1 hour", opts: ["1 hour", "30 minutes", "2 hours", "1 hour 30 minutes"], exp: "From 7:00 p.m. to 8:00 p.m. is one hour." },
+                        { q: "Zul attends a swimming class from 9:00 a.m. to 11:00 a.m. How long is the class?", ans: "2 hours", opts: ["2 hours", "1 hour", "3 hours", "1 hour 30 minutes"], exp: "From 9:00 a.m. to 11:00 a.m. is two hours." },
+                        { q: "Rani visits the library from 10:00 a.m. to 11:30 a.m. How long is her visit?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour", "2 hours", "45 minutes"], exp: "One hour to 11:00 a.m. plus 30 minutes makes 1 hour 30 minutes." },
+                        { q: "John cycles from 5:00 p.m. to 6:00 p.m. How long does he cycle for?", ans: "1 hour", opts: ["1 hour", "2 hours", "30 minutes", "1 hour 30 minutes"], exp: "From 5:00 p.m. to 6:00 p.m. is one hour." },
+                        { q: "Fatimah makes a craft project from 3:00 p.m. to 5:00 p.m. How long does she take?", ans: "2 hours", opts: ["2 hours", "1 hour", "3 hours", "1 hour 30 minutes"], exp: "From 3:00 p.m. to 5:00 p.m. is two hours." },
+                        { q: "Ahmad and his family picnic from 9:00 a.m. to noon. How long is the picnic?", ans: "3 hours", opts: ["3 hours", "2 hours", "4 hours", "2 hours 30 minutes"], exp: "From 9:00 a.m. to noon is three hours." },
+                        { q: "A music class starts at 2:30 p.m. and ends at 4:00 p.m. How long is the class?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour", "2 hours", "45 minutes"], exp: "One hour to 3:30 p.m. plus 30 minutes makes 1 hour 30 minutes." },
+                        { q: "Azman watches television from 8:00 p.m. to 10:00 p.m. How long does he watch?", ans: "2 hours", opts: ["2 hours", "1 hour", "3 hours", "1 hour 30 minutes"], exp: "From 8:00 p.m. to 10:00 p.m. is two hours." },
+                        { q: "Cikgu Salma has a meeting from 2:00 p.m. to 3:15 p.m. How long is it?", ans: "1 hour 15 minutes", opts: ["1 hour 15 minutes", "1 hour", "1 hour 30 minutes", "2 hours"], exp: "From 2:00 p.m. to 3:15 p.m. is 1 hour 15 minutes." },
+                        { q: "The school clean-up starts at 8:00 a.m. and ends at 11:00 a.m. How long does it last?", ans: "3 hours", opts: ["3 hours", "2 hours", "4 hours", "1 hour 30 minutes"], exp: "From 8:00 a.m. to 11:00 a.m. is three hours." },
+                        { q: "Amin paints from 3:30 p.m. to 5:00 p.m. How long does he take?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour", "2 hours", "45 minutes"], exp: "One hour to 4:30 p.m. plus 30 minutes makes 1 hour 30 minutes." },
+                        { q: "Siti revises science from 4:00 p.m. to 5:00 p.m. How long does she study for?", ans: "1 hour", opts: ["1 hour", "2 hours", "30 minutes", "1 hour 30 minutes"], exp: "From 4:00 p.m. to 5:00 p.m. is one hour." },
+                        { q: "Rani helps Mum in the shop from 9:00 a.m. to 1:00 p.m. How long does she help for?", ans: "4 hours", opts: ["4 hours", "3 hours", "5 hours", "2 hours"], exp: "Three hours to noon plus one hour makes four hours." },
+                        { q: "Zulkifli trains for football from 5:00 p.m. to 7:00 p.m. How long is the training session?", ans: "2 hours", opts: ["2 hours", "1 hour", "3 hours", "1 hour 30 minutes"], exp: "From 5:00 p.m. to 7:00 p.m. is two hours." },
+                        { q: "Ahmad reads from 2:00 p.m. to 3:45 p.m. How long does he read for?", ans: "1 hour 45 minutes", opts: ["1 hour 45 minutes", "1 hour 30 minutes", "2 hours", "1 hour"], exp: "One hour to 3:00 p.m. plus 45 minutes makes 1 hour 45 minutes." },
+                        { q: "Mei Ling waters the plants from 6:00 p.m. to 6:30 p.m. How long does she take?", ans: "30 minutes", opts: ["30 minutes", "1 hour", "15 minutes", "45 minutes"], exp: "From 6:00 p.m. to 6:30 p.m. is 30 minutes." }
+                    ],
+                    sukar: [
+                        { q: "Ali goes to sleep at 9:00 p.m. and wakes at 6:00 a.m. the next day. How long does he sleep?", ans: "9 hours", opts: ["9 hours", "8 hours", "10 hours", "7 hours"], exp: "Three hours before midnight plus six hours after midnight makes nine hours." },
+                        { q: "Siti starts revising at 2:15 p.m. and studies for 1 hour 30 minutes. What time does she finish?", ans: "3:45 p.m.", opts: ["3:45 p.m.", "3:30 p.m.", "4:00 p.m.", "3:15 p.m."], exp: "Add one hour to get 3:15 p.m. Add another 30 minutes to get 3:45 p.m." },
+                        { q: "A school programme begins at 8:30 a.m. and ends at 11:30 a.m. How long does it last?", ans: "3 hours", opts: ["3 hours", "2 hours", "3 hours 30 minutes", "4 hours"], exp: "From 8:30 a.m. to 11:30 a.m. is three hours." },
+                        { q: "Ahmad and his family leave by car at 9:00 a.m. and travel for 2 hours 15 minutes. What time do they arrive?", ans: "11:15 a.m.", opts: ["11:15 a.m.", "11:00 a.m.", "11:30 a.m.", "12:15 p.m."], exp: "Two hours and 15 minutes after 9:00 a.m. is 11:15 a.m." },
+                        { q: "Zul falls asleep at 8:30 p.m. and wakes at 5:30 a.m. the next day. How long does he sleep?", ans: "9 hours", opts: ["9 hours", "8 hours", "10 hours", "8 hours 30 minutes"], exp: "Add 3 hours 30 minutes before midnight and 5 hours 30 minutes after midnight to get 9 hours." },
+                        { q: "Rani works on a school project from 3:00 p.m. to 5:15 p.m. How long does she take?", ans: "2 hours 15 minutes", opts: ["2 hours 15 minutes", "2 hours", "3 hours", "2 hours 30 minutes"], exp: "From 3:00 p.m. to 5:15 p.m. is 2 hours 15 minutes." },
+                        { q: "John attends a camp from 8:00 a.m. on Saturday to noon on Sunday. How long is the camp?", ans: "28 hours", opts: ["28 hours", "24 hours", "36 hours", "48 hours"], exp: "It is 24 hours to 8:00 a.m. on Sunday, then four more hours to noon." },
+                        { q: "Fatimah draws from 10:30 a.m. until 12:45 p.m. How long does she take?", ans: "2 hours 15 minutes", opts: ["2 hours 15 minutes", "2 hours", "2 hours 30 minutes", "1 hour 45 minutes"], exp: "Two hours to 12:30 p.m. plus 15 minutes makes 2 hours 15 minutes." },
+                        { q: "Cikgu Amin starts a meeting at 2:30 p.m. It lasts 1 hour 45 minutes. What time does it end?", ans: "4:15 p.m.", opts: ["4:15 p.m.", "4:00 p.m.", "4:30 p.m.", "3:45 p.m."], exp: "Add one hour to get 3:30 p.m. Add 45 minutes to get 4:15 p.m." },
+                        { q: "Mei Ling falls asleep at 10:00 p.m. and wakes at 6:00 a.m. the next day. How long does she sleep?", ans: "8 hours", opts: ["8 hours", "9 hours", "7 hours", "8 hours 30 minutes"], exp: "Two hours before midnight plus six hours after midnight makes eight hours." },
+                        { q: "A coach leaves at 9:00 a.m. and arrives at 1:30 p.m. How long is the journey?", ans: "4 hours 30 minutes", opts: ["4 hours 30 minutes", "4 hours", "5 hours", "3 hours 30 minutes"], exp: "Four hours to 1:00 p.m. plus 30 minutes makes 4 hours 30 minutes." },
+                        { q: "Azman practises maths from 4:00 p.m. to 6:15 p.m. How long does he practise for?", ans: "2 hours 15 minutes", opts: ["2 hours 15 minutes", "2 hours", "2 hours 30 minutes", "1 hour 45 minutes"], exp: "From 4:00 p.m. to 6:15 p.m. is 2 hours 15 minutes." },
+                        { q: "Siti and her family start a journey at 7:00 a.m. and arrive at 10:15 a.m. How long do they travel for?", ans: "3 hours 15 minutes", opts: ["3 hours 15 minutes", "3 hours", "3 hours 30 minutes", "4 hours"], exp: "Three hours to 10:00 a.m. plus 15 minutes makes 3 hours 15 minutes." },
+                        { q: "Zulkifli sorts books from 11:00 a.m. to 1:15 p.m. How long does he take?", ans: "2 hours 15 minutes", opts: ["2 hours 15 minutes", "2 hours", "2 hours 30 minutes", "1 hour 45 minutes"], exp: "Two hours to 1:00 p.m. plus 15 minutes makes 2 hours 15 minutes." },
+                        { q: "Ahmad falls asleep at 9:30 p.m. and wakes at 5:30 a.m. the next day. How long does he sleep?", ans: "8 hours", opts: ["8 hours", "7 hours", "9 hours", "8 hours 30 minutes"], exp: "Add 2 hours 30 minutes before midnight and 5 hours 30 minutes after midnight to get 8 hours." },
+                        { q: "Rani starts cooking at 5:00 p.m. and finishes serving at 6:45 p.m. How much time passes?", ans: "1 hour 45 minutes", opts: ["1 hour 45 minutes", "1 hour 30 minutes", "2 hours", "1 hour 15 minutes"], exp: "One hour to 6:00 p.m. plus 45 minutes makes 1 hour 45 minutes." },
+                        { q: "A science quiz starts at 10:15 a.m. and ends at 11:45 a.m. How long does it last?", ans: "1 hour 30 minutes", opts: ["1 hour 30 minutes", "1 hour", "2 hours", "1 hour 15 minutes"], exp: "One hour to 11:15 a.m. plus 30 minutes makes 1 hour 30 minutes." },
+                        { q: "Fatimah reads from 3:15 p.m. to 5:00 p.m. How long does she read for?", ans: "1 hour 45 minutes", opts: ["1 hour 45 minutes", "1 hour 30 minutes", "2 hours", "1 hour 15 minutes"], exp: "One hour to 4:15 p.m. plus 45 minutes makes 1 hour 45 minutes." },
+                        { q: "Zul repairs a bicycle from 2:00 p.m. to 4:30 p.m. How long does the repair take?", ans: "2 hours 30 minutes", opts: ["2 hours 30 minutes", "2 hours", "3 hours", "2 hours 15 minutes"], exp: "From 2:00 p.m. to 4:30 p.m. is 2 hours 30 minutes." },
+                        { q: "A swimming class starts at 8:00 a.m. and ends at 10:15 a.m. How long is the class?", ans: "2 hours 15 minutes", opts: ["2 hours 15 minutes", "2 hours", "2 hours 30 minutes", "3 hours"], exp: "From 8:00 a.m. to 10:15 a.m. is 2 hours 15 minutes." }
+                    ]
+                };
+
+                const subQList = uniqueProblemQuestions[lvlId];
+                const selectedData = subQList[(index - 1) % subQList.length];
+
+                qObj.question = selectedData.q;
+                qObj.answer = selectedData.ans;
+                qObj.type = 'objektif';
+                qObj.options = shuffleArray(selectedData.opts);
+                qObj.explanation = selectedData.exp;
+            }
+            return qObj;
+        }
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        let questionBank = generateQuestionBank();
+        let appState = {
+            currentView: 'home',
+            currentUser: null,
+            selectedCategory: null,
+            selectedLevel: null,
+            selectedMode: null,
+            selectedTimeLimit: 30,
+            gameQuestions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            correctCount: 0,
+            incorrectCount: 0,
+            timer: null,
+            timeLeft: 30
+        };
+
+        function getUsers() {
+            const users = schoolStorage.getItem('math_kids_users');
+            return users ? JSON.parse(users) : {};
+        }
+
+        function saveUsers(users) {
+            schoolStorage.setItem('math_kids_users', JSON.stringify(users));
+        }
+
+        appState.navigateTo = function(viewName) {
+            this.currentView = viewName;
+            render();
+        };
+
+        function render() {
+            const main = document.getElementById('main-content');
+            const headerInfo = document.getElementById('user-header-info');
+            
+            if (appState.currentUser) {
+                headerInfo.classList.remove('hidden');
+                document.getElementById('current-username-display').innerText = appState.currentUser;
+            } else {
+                headerInfo.classList.add('hidden');
+            }
+
+            switch(appState.currentView) {
+                case 'home':
+                    main.innerHTML = renderHomeView();
+                    break;
+                case 'register':
+                    main.innerHTML = renderRegisterView();
+                    break;
+                case 'login':
+                    main.innerHTML = renderLoginView();
+                    break;
+                case 'dashboard':
+                    main.innerHTML = renderDashboardView();
+                    break;
+                case 'category_select':
+                    main.innerHTML = renderCategorySelectView();
+                    break;
+                case 'level_select':
+                    main.innerHTML = renderLevelSelectView();
+                    break;
+                case 'mode_select':
+                    main.innerHTML = renderModeSelectView();
+                    break;
+                case 'time_select':
+                    main.innerHTML = renderTimeSelectView();
+                    break;
+                case 'game':
+                    main.innerHTML = renderGameView();
+                    initGameTimer();
+                    break;
+                case 'result':
+                    main.innerHTML = renderResultView();
+                    break;
+                case 'leaderboard':
+                    main.innerHTML = renderLeaderboardView();
+                    break;
+                default:
+                    main.innerHTML = renderHomeView();
+            }
+        }
+
+        function renderHomeView() {
+            return `
+                <div class="text-center py-6 sm:py-10 animate-fade-in">
+                    <div class="inline-block bg-white/80 backdrop-blur-md px-6 py-2 rounded-full shadow-md border border-white mb-4">
+                        <span class="text-amber-500 font-bold">📚 TIME – KPM YEAR 2</span>
+                    </div>
+                    <h2 class="kid-font text-4xl sm:text-6xl font-bold text-blue-600 mb-3 drop-shadow-sm">
+                        🎮 MATH KIDS <span class="text-pink-500">✨ EDU KIDZ</span>
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto mb-8 font-medium">
+                        Practise reading clocks and working with hours and minutes in interactive games.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto px-4">
+                        <button onclick="checkAuthAndProceed('category_select')" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 px-6 rounded-3xl shadow-xl transform transition hover:scale-105 flex items-center justify-center space-x-3 text-lg">
+                            <span class="text-2xl">▶️</span>
+                            <span>START PLAYING</span>
+                        </button>
+                        
+                        ${appState.currentUser ? `
+                            <button onclick="appState.navigateTo('dashboard')" class="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-bold py-4 px-6 rounded-3xl shadow-xl transform transition hover:scale-105 flex items-center justify-center space-x-3 text-lg">
+                                <span class="text-2xl">📊</span>
+                                <span>MY PROGRESS</span>
+                            </button>
+                        ` : `
+                            <button onclick="appState.navigateTo('register')" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold py-4 px-6 rounded-3xl shadow-xl transform transition hover:scale-105 flex items-center justify-center space-x-3 text-lg">
+                                <span class="text-2xl">👤</span>
+                                <span>CREATE ACCOUNT</span>
+                            </button>
+                        `}
+
+                        ${!appState.currentUser ? `
+                            <button onclick="appState.navigateTo('login')" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-4 px-6 rounded-3xl shadow-xl transform transition hover:scale-105 flex items-center justify-center space-x-3 text-lg">
+                                <span class="text-2xl">🔐</span>
+                                <span>LOG IN</span>
+                            </button>
+                        ` : ''}
+
+                        <button onclick="appState.navigateTo('leaderboard')" class="bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600 text-white font-bold py-4 px-6 rounded-3xl shadow-xl transform transition hover:scale-105 flex items-center justify-center space-x-3 text-lg sm:col-span-2 md:col-span-1">
+                            <span class="text-2xl">🏆</span>
+                            <span>LEADERBOARD</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-12 flex justify-center space-x-6 text-3xl">
+                        <span class="floating" style="animation-delay: 0s;">⏰</span>
+                        <span class="floating" style="animation-delay: 0.5s;">⭐</span>
+                        <span class="floating" style="animation-delay: 1s;">🕐</span>
+                        <span class="floating" style="animation-delay: 1.5s;">🏆</span>
+                        <span class="floating" style="animation-delay: 2s;">🎯</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegisterView() {
+            return `
+                <div class="max-w-md mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2">👤</div>
+                        <h3 class="kid-font text-2xl font-bold text-slate-800">Create an Account</h3>
+                        <p class="text-xs text-slate-500">Create a profile to save your scores and progress.</p>
+                    </div>
+                    <form onsubmit="handleRegister(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+                            <input type="text" id="reg-username" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-medium" placeholder="Cth: Iman_Tahun2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                            <input type="password" id="reg-password" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm font-medium" placeholder="Cth: 1234">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-lg transition transform hover:scale-105">
+                            ✨ Register Now
+                        </button>
+                    </form>
+                    <div class="text-center mt-6">
+                        <button onclick="appState.navigateTo('home')" class="text-xs text-slate-500 hover:text-blue-600 font-bold">
+                            ⬅️ Back to Home
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLoginView() {
+            return `
+                <div class="max-w-md mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2">🔐</div>
+                        <h3 class="kid-font text-2xl font-bold text-slate-800">Player Login</h3>
+                        <p class="text-xs text-slate-500">Enter your username to start playing.</p>
+                    </div>
+                    <form onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+                            <input type="text" id="login-username" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm font-medium" placeholder="Your username">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                            <input type="password" id="login-password" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-amber-500 focus:outline-none text-sm font-medium" placeholder="Kata laluan">
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-2xl shadow-lg transition transform hover:scale-105">
+                            🚀 Log In
+                        </button>
+                    </form>
+                    <div class="text-center mt-6 flex justify-between items-center text-xs">
+                        <button onclick="appState.navigateTo('register')" class="text-blue-600 font-bold hover:underline">
+                            Create an account?
+                        </button>
+                        <button onclick="appState.navigateTo('home')" class="text-slate-500 hover:text-slate-700 font-bold">
+                            ⬅️ Main Menu
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboardView() {
+            const users = getUsers();
+            const user = users[appState.currentUser] || {
+                totalScore: 0, totalGames: 0, totalQuestions: 0, correctAnswers: 0, incorrectAnswers: 0, achievements: [], categoryProgress: {}
+            };
+            
+            const accuracy = user.totalQuestions > 0 ? Math.round((user.correctAnswers / user.totalQuestions) * 100) : 0;
+
+            return `
+                <div class="max-w-3xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 border-b pb-4">
+                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+                            <div class="bg-blue-100 text-blue-600 w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-inner">👤</div>
+                            <div>
+                                <h3 class="kid-font text-2xl font-bold text-slate-800">${appState.currentUser}</h3>
+                                <p class="text-xs text-slate-500 font-medium">Year 2 Pupil Profile • Time</p>
+                            </div>
+                        </div>
+                        <button onclick="appState.navigateTo('category_select')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md transition text-sm">
+                            ▶️ Main Sekarang
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-center">
+                            <p class="text-xs text-blue-600 font-bold mb-1">⭐ Total Score</p>
+                            <p class="text-2xl kid-font font-bold text-blue-700">${user.totalScore}</p>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 text-center">
+                            <p class="text-xs text-emerald-600 font-bold mb-1">🎮 Games Played</p>
+                            <p class="text-2xl kid-font font-bold text-emerald-700">${user.totalGames}</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100 text-center">
+                            <p class="text-xs text-purple-600 font-bold mb-1">✅ Correct Answers</p>
+                            <p class="text-2xl kid-font font-bold text-purple-700">${user.correctAnswers} / ${user.totalQuestions}</p>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 text-center">
+                            <p class="text-xs text-amber-600 font-bold mb-1">📊 Accuracy</p>
+                            <p class="text-2xl kid-font font-bold text-amber-700">${accuracy}%</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 mb-6">
+                        <h4 class="kid-font font-bold text-lg text-slate-700 mb-3">📚 Progress by Topic</h4>
+                        <div class="space-y-3">
+                            ${categories.map(cat => {
+                                const prog = (user.categoryProgress && user.categoryProgress[cat.id]) || { answered: 0, correct: 0 };
+                                const pct = prog.answered > 0 ? Math.round((prog.correct / prog.answered) * 100) : 0;
+                                const stars = Math.min(5, Math.floor(pct / 20) + (pct > 0 ? 1 : 0));
+                                return `
+                                    <div>
+                                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                            <span>${cat.icon} ${cat.title}</span>
+                                            <span>${'⭐'.repeat(stars)}${'☆'.repeat(5-stars)} (${pct}%)</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                            <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-3 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="appState.navigateTo('leaderboard')" class="text-purple-600 font-bold text-xs hover:underline flex items-center space-x-1">
+                            <span>🏆 View Leaderboard</span>
+                        </button>
+                        <button onclick="appState.navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                            ⬅️ Main Menu
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCategorySelectView() {
+            return `
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-6">
+                        <span class="bg-blue-100 text-blue-700 font-bold text-xs px-3 py-1 rounded-full">STEP 1 OF 4</span>
+                        <h3 class="kid-font text-3xl font-bold text-slate-800 mt-2">Choose a Topic</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm">Choose a Year 2 time topic to explore.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        ${categories.map(cat => `
+                            <div onclick="selectCategory(${cat.id})" class="bg-white/90 hover:bg-blue-50 hover:border-blue-400 border-2 border-white rounded-3xl p-5 shadow-lg cursor-pointer transition transform hover:scale-105 flex items-start space-x-4">
+                                <div class="text-4xl bg-blue-100 p-3 rounded-2xl shadow-inner">${cat.icon}</div>
+                                <div>
+                                    <h4 class="kid-font font-bold text-lg text-slate-800 mb-1">${cat.title}</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">${cat.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="appState.navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition">
+                            ⬅️ Back to Home
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLevelSelectView() {
+            return `
+                <div class="max-w-2xl mx-auto text-center">
+                    <span class="bg-amber-100 text-amber-700 font-bold text-xs px-3 py-1 rounded-full">STEP 2 OF 4</span>
+                    <h3 class="kid-font text-3xl font-bold text-slate-800 mt-2 mb-2">Choose a Difficulty Level</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-6">Choose how challenging you want the questions to be.</p>
+
+                    <div class="space-y-4 mb-6">
+                        ${levels.map(lvl => `
+                            <div onclick="selectLevel('${lvl.id}')" class="bg-white/90 hover:bg-amber-50 hover:border-amber-400 border-2 border-white rounded-3xl p-5 shadow-lg cursor-pointer transition transform hover:scale-105 flex items-center justify-between">
+                                <div class="text-left">
+                                    <h4 class="kid-font font-bold text-xl text-slate-800">${lvl.title}</h4>
+                                    <p class="text-xs text-slate-500">${lvl.desc}</p>
+                                </div>
+                                <div class="text-2xl">👉</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="appState.navigateTo('category_select')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition">
+                        ⬅️ Back to Topics
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderModeSelectView() {
+            return `
+                <div class="max-w-2xl mx-auto text-center">
+                    <span class="bg-emerald-100 text-emerald-700 font-bold text-xs px-3 py-1 rounded-full">STEP 3 OF 4</span>
+                    <h3 class="kid-font text-3xl font-bold text-slate-800 mt-2 mb-2">Choose a Game Format</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-6">How would you like to answer?</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        ${gameModes.map(m => `
+                            <div onclick="selectMode('${m.id}')" class="bg-white/90 hover:bg-emerald-50 hover:border-emerald-400 border-2 border-white rounded-3xl p-5 shadow-lg cursor-pointer transition transform hover:scale-105 text-left">
+                                <h4 class="kid-font font-bold text-lg text-slate-800 mb-1">${m.title}</h4>
+                                <p class="text-xs text-slate-500">${m.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="appState.navigateTo('level_select')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition">
+                        ⬅️ Back to Difficulty
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderTimeSelectView() {
+            return `
+                <div class="max-w-xl mx-auto text-center">
+                    <span class="bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1 rounded-full">STEP 4 OF 4</span>
+                    <h3 class="kid-font text-3xl font-bold text-slate-800 mt-2 mb-2">Choose a Time Limit</h3>
+                    <p class="text-slate-600 text-xs sm:text-sm mb-6">Choose the time allowed per question.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                        ${timeLimits.map(t => `
+                            <div onclick="startGameWithTime(${t.secs})" class="bg-white/90 hover:bg-purple-50 hover:border-purple-400 border-2 border-white rounded-3xl p-6 shadow-lg cursor-pointer transition transform hover:scale-105 text-center">
+                                <div class="text-3xl mb-2">${t.title.split(' ')[0]}</div>
+                                <h4 class="kid-font font-bold text-base text-slate-800">${t.title.split(' ').slice(1).join(' ')}</h4>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="appState.navigateTo('mode_select')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition">
+                        ⬅️ Back to Game Formats
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectCategory(catId) {
+            appState.selectedCategory = catId;
+            appState.navigateTo('level_select');
+        }
+
+        function selectLevel(lvlId) {
+            appState.selectedLevel = lvlId;
+            appState.navigateTo('mode_select');
+        }
+
+        function selectMode(modeId) {
+            appState.selectedMode = modeId;
+            appState.navigateTo('time_select');
+        }
+
+        function startGameWithTime(secs) {
+            appState.selectedTimeLimit = secs;
+            let pool = [...questionBank[appState.selectedCategory][appState.selectedLevel]];
+            appState.gameQuestions = shuffleArray(pool).slice(0, 20);
+            appState.currentQuestionIndex = 0;
+            appState.score = 0;
+            appState.correctCount = 0;
+            appState.incorrectCount = 0;
+            appState.navigateTo('game');
+        }
+
+        function renderGameView() {
+            const q = appState.gameQuestions[appState.currentQuestionIndex];
+            if (!q) {
+                finishGame();
+                return '';
+            }
+
+            return `
+                <div class="max-w-2xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="bg-blue-100 text-blue-700 font-bold text-xs px-3 py-1 rounded-full">
+                            📝 QUESTION: ${appState.currentQuestionIndex + 1} / 20
+                        </span>
+                        <div class="flex items-center space-x-3">
+                            <span class="bg-amber-100 text-amber-700 font-bold text-xs px-3 py-1 rounded-full">
+                                ⭐ SCORE: ${appState.score}
+                            </span>
+                            ${appState.selectedTimeLimit > 0 ? `
+                                <span id="timer-badge" class="bg-rose-100 text-rose-700 font-bold text-xs px-3 py-1 rounded-full">
+                                    ⏱️ ${appState.timeLeft}s
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Question Prompt & Optional Analog Clock Visual (only shown if clockTime exists) -->
+                    <div class="text-center mb-6">
+                        ${q.clockTime ? renderAnalogClockSVG(q.clockTime.hour, q.clockTime.minute) : ''}
+                        <h4 class="kid-font text-lg sm:text-xl font-bold text-slate-800 mt-4 px-2 whitespace-pre-line">
+                            "${q.question}"
+                        </h4>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6" id="options-grid">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="submitAnswer('${escapeQuotes(opt)}')" class="option-btn bg-slate-50 hover:bg-blue-50 hover:border-blue-500 border-2 border-slate-200 text-slate-700 font-bold py-3.5 px-4 rounded-2xl shadow-sm transition transform hover:scale-102 text-sm sm:text-base text-left flex items-center space-x-3">
+                                <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">${String.fromCharCode(65 + idx)}</span>
+                                <span class="flex-1">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="appState.navigateTo('category_select')" class="text-slate-400 hover:text-rose-500 font-bold text-xs">
+                            ❌ End Quiz
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAnalogClockSVG(hour, minute) {
+            const hourDeg = (hour % 12) * 30 + (minute / 60) * 30;
+            const minDeg = minute * 6;
+
+            return `
+                <div class="analog-clock-container my-4">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#3b82f6" stroke-width="8" />
+                        <circle cx="100" cy="100" r="88" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+                        
+                        ${[...Array(12)].map((_, i) => {
+                            const angle = (i + 1) * 30 * (Math.PI / 180);
+                            const x1 = 100 + 75 * Math.sin(angle);
+                            const y1 = 100 - 75 * Math.cos(angle);
+                            const x2 = 100 + 84 * Math.sin(angle);
+                            const y2 = 100 - 84 * Math.cos(angle);
+                            const tx = 100 + 62 * Math.sin(angle);
+                            const ty = 100 - 62 * Math.cos(angle);
+                            const num = i + 1;
+                            return `
+                                <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+                                <text x="${tx}" y="${ty + 5}" font-family="Fredoka" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">${num}</text>
+                            `;
+                        }).join('')}
+
+                        ${[...Array(60)].map((_, i) => {
+                            if (i % 5 === 0) return '';
+                            const angle = i * 6 * (Math.PI / 180);
+                            const x1 = 100 + 80 * Math.sin(angle);
+                            const y1 = 100 - 80 * Math.sin(angle);
+                            const x2 = 100 + 84 * Math.sin(angle);
+                            const y2 = 100 - 84 * Math.sin(angle);
+                            return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="1.5" />`;
+                        }).join('')}
+
+                        <line x1="100" y1="100" x2="${100 + 45 * Math.sin(hourDeg * Math.PI / 180)}" y2="${100 - 45 * Math.cos(hourDeg * Math.PI / 180)}" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+                        <line x1="100" y1="100" x2="${100 + 65 * Math.sin(minDeg * Math.PI / 180)}" y2="${100 - 65 * Math.cos(minDeg * Math.PI / 180)}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" />
+                        <circle cx="100" cy="100" r="6" fill="#3b82f6" />
+                    </svg>
+                </div>
+            `;
+        }
+
+        function escapeQuotes(str) {
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function initGameTimer() {
+            if (appState.selectedTimeLimit <= 0) return;
+            appState.timeLeft = appState.selectedTimeLimit;
+            if (appState.timer) clearInterval(appState.timer);
+
+            appState.timer = setInterval(() => {
+                appState.timeLeft--;
+                const badge = document.getElementById('timer-badge');
+                if (badge) badge.innerText = `⏱️ ${appState.timeLeft}s`;
+
+                if (appState.timeLeft <= 0) {
+                    clearInterval(appState.timer);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            const q = appState.gameQuestions[appState.currentQuestionIndex];
+            appState.incorrectCount++;
+            showModal("⏰ Time’s up!", `The time limit has passed.\nThe correct answer is: ${q.answer}\n\n${q.explanation}`, false, nextQuestion);
+        }
+
+        function submitAnswer(selectedOpt) {
+            if (appState.timer) clearInterval(appState.timer);
+            const q = appState.gameQuestions[appState.currentQuestionIndex];
+            
+            const isCorrect = String(selectedOpt).trim().toLowerCase() === String(q.answer).trim().toLowerCase();
+
+            if (isCorrect) {
+                appState.score += 5;
+                appState.correctCount++;
+                showModal("🎉 Well done! Correct!", `Your answer is correct.\n\n${q.explanation}`, true, nextQuestion);
+            } else {
+                appState.incorrectCount++;
+                showModal("❌ Try Again", `The correct answer is: ${q.answer}\n\n${q.explanation}`, false, nextQuestion);
+            }
+        }
+
+        function nextQuestion() {
+            appState.currentQuestionIndex++;
+            if (appState.currentQuestionIndex >= appState.gameQuestions.length || appState.currentQuestionIndex >= 20) {
+                finishGame();
+            } else {
+                render();
+            }
+        }
+
+        function finishGame() {
+            if (appState.timer) clearInterval(appState.timer);
+            
+            if (appState.currentUser) {
+                let users = getUsers();
+                if (users[appState.currentUser]) {
+                    let u = users[appState.currentUser];
+                    u.totalScore += appState.score;
+                    u.totalGames += 1;
+                    u.totalQuestions += (appState.correctCount + appState.incorrectCount);
+                    u.correctAnswers += appState.correctCount;
+                    u.incorrectAnswers += appState.incorrectCount;
+
+                    if (!u.categoryProgress) u.categoryProgress = {};
+                    let catId = appState.selectedCategory;
+                    if (!u.categoryProgress[catId]) u.categoryProgress[catId] = { answered: 0, correct: 0 };
+                    u.categoryProgress[catId].answered += (appState.correctCount + appState.incorrectCount);
+                    u.categoryProgress[catId].correct += appState.correctCount;
+
+                    users[appState.currentUser] = u;
+                    saveUsers(users);
+                }
+            }
+
+            appState.navigateTo('result');
+        }
+
+        function renderResultView() {
+            const totalQ = appState.correctCount + appState.incorrectCount;
+            const accuracy = totalQ > 0 ? Math.round((appState.correctCount / totalQ) * 100) : 0;
+            let maxPossible = totalQ * 5;
+            if (maxPossible === 0) maxPossible = 100;
+
+            let msg = "💪 Keep going! Have another go!";
+            let icon = "💪";
+            if (accuracy >= 90) {
+                msg = "🏆 Great work! You’re a maths champion!";
+                icon = "🏆";
+            } else if (accuracy >= 75) {
+                msg = "🌟 Well done! Great result!";
+                icon = "🌟";
+            } else if (accuracy >= 50) {
+                msg = "👍 Good work! Keep practising!";
+                icon = "👍";
+            }
+
+            return `
+                <div class="max-w-xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white text-center">
+                    <div class="text-6xl mb-2">${icon}</div>
+                    <h3 class="kid-font text-3xl font-bold text-slate-800 mb-1">🎉 GAME COMPLETE!</h3>
+                    <p class="text-slate-500 text-xs sm:text-sm mb-6">${msg}</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-100">
+                            <p class="text-xs text-amber-600 font-bold mb-1">⭐ SCORE</p>
+                            <p class="text-xl kid-font font-bold text-amber-700">${appState.score}</p>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+                            <p class="text-xs text-emerald-600 font-bold mb-1">✅ CORRECT</p>
+                            <p class="text-xl kid-font font-bold text-emerald-700">${appState.correctCount}</p>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100">
+                            <p class="text-xs text-rose-600 font-bold mb-1">❌ INCORRECT</p>
+                            <p class="text-xl kid-font font-bold text-rose-700">${appState.incorrectCount}</p>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-2xl border border-blue-100">
+                            <p class="text-xs text-blue-600 font-bold mb-1">📊 ACCURACY</p>
+                            <p class="text-xl kid-font font-bold text-blue-700">${accuracy}%</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="startGameWithTime(appState.selectedTimeLimit)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition text-sm">
+                            🔄 PLAY AGAIN
+                        </button>
+                        <button onclick="appState.navigateTo('category_select')" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition text-sm">
+                            📚 CHOOSE A TOPIC
+                        </button>
+                        <button onclick="appState.navigateTo('dashboard')" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition text-sm">
+                            📊 VIEW PROGRESS
+                        </button>
+                        <button onclick="appState.navigateTo('leaderboard')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-2xl shadow-md transition text-sm">
+                            🏆 LEADERBOARD
+                        </button>
+                    </div>
+
+                    <div class="mt-6">
+                        <button onclick="appState.navigateTo('home')" class="text-slate-500 hover:text-slate-700 font-bold text-xs">
+                            🏠 Back to Home
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLeaderboardView() {
+            const users = getUsers();
+            const sortedUsers = Object.keys(users).map(name => ({
+                name, ...users[name]
+            })).sort((a, b) => b.totalScore - a.totalScore);
+
+            return `
+                <div class="max-w-2xl mx-auto bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2">🏆</div>
+                        <h3 class="kid-font text-3xl font-bold text-slate-800">Player Leaderboard</h3>
+                        <p class="text-xs text-slate-500">Top Scores from Math Kids Players</p>
+                    </div>
+
+                    <div class="space-y-3 mb-6 max-h-96 overflow-y-auto pr-1">
+                        ${sortedUsers.length === 0 ? `
+                            <p class="text-center text-slate-400 text-sm py-8">No registered players yet. Create an account to play!</p>
+                        ` : sortedUsers.map((u, index) => {
+                            let badge = `#${index + 1}`;
+                            let badgeBg = 'bg-slate-100 text-slate-600';
+                            if (index === 0) { badge = '🥇 1'; badgeBg = 'bg-amber-100 text-amber-700 border border-amber-300'; }
+                            else if (index === 1) { badge = '🥈 2'; badgeBg = 'bg-slate-200 text-slate-700 border border-slate-300'; }
+                            else if (index === 2) { badge = '🥉 3'; badgeBg = 'bg-orange-100 text-orange-700 border border-orange-300'; }
+
+                            const acc = u.totalQuestions > 0 ? Math.round((u.correctAnswers / u.totalQuestions) * 100) : 0;
+
+                            return `
+                                <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="w-10 h-10 rounded-xl ${badgeBg} flex items-center justify-center font-bold text-sm">${badge}</span>
+                                        <div>
+                                            <h4 class="kid-font font-bold text-base text-slate-800">${u.name}</h4>
+                                            <p class="text-xs text-slate-500">${u.totalGames} games • Accuracy: ${acc}%</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="kid-font font-bold text-lg text-blue-600">${u.totalScore}</span>
+                                        <span class="text-xs text-slate-400 block">points</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="appState.navigateTo('home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-2xl text-xs font-bold transition">
+                            ⬅️ Main Menu
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const user = document.getElementById('reg-username').value.trim();
+            const pass = document.getElementById('reg-password').value.trim();
+            
+            let users = getUsers();
+            if (users[user]) {
+                showModal("⚠️ Registration Error", "That username is taken. Choose another or log in.", false);
+                return;
+            }
+
+            users[user] = {
+                password: pass,
+                totalScore: 0,
+                totalGames: 0,
+                totalQuestions: 0,
+                correctAnswers: 0,
+                incorrectAnswers: 0,
+                categoryProgress: {}
+            };
+            saveUsers(users);
+
+            appState.currentUser = user;
+            showModal("🎉 Account Created!", `Welcome, ${user}! Your account is ready.`, true, () => {
+                closeModal();
+                appState.navigateTo('dashboard');
+            });
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+
+            let users = getUsers();
+            if (!users[user] || users[user].password !== pass) {
+                showModal("❌ Login Failed", "Incorrect username or password. Please try again.", false);
+                return;
+            }
+
+            appState.currentUser = user;
+            showModal("🚀 Logged In", `Welcome back, ${user}!`, true, () => {
+                closeModal();
+                appState.navigateTo('dashboard');
+            });
+        }
+
+        function logoutUser() {
+            appState.currentUser = null;
+            showModal("🚪 Log Out", "You have logged out.", true, () => {
+                closeModal();
+                appState.navigateTo('home');
+            });
+        }
+
+        function checkAuthAndProceed(targetView) {
+            if (!appState.currentUser) {
+                showModal("👤 Login Required", "Log in or create an account to save your scores and progress.", false, () => {
+                    closeModal();
+                    appState.navigateTo('login');
+                });
+            } else {
+                appState.navigateTo(targetView);
+            }
+        }
+
+        let modalCallback = null;
+        function showModal(title, message, isSuccess = true, callback = null) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = isSuccess ? '🎉' : '⚠️';
+            modalCallback = callback;
+
+            const box = document.getElementById('modal-box');
+            const container = document.getElementById('modal-container');
+            container.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const box = document.getElementById('modal-box');
+            const container = document.getElementById('modal-container');
+            box.classList.remove('scale-100', 'opacity-100');
+            box.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('hidden');
+                if (modalCallback) {
+                    let cb = modalCallback;
+                    modalCallback = null;
+                    cb();
+                }
+            }, 200);
+        }
+
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
