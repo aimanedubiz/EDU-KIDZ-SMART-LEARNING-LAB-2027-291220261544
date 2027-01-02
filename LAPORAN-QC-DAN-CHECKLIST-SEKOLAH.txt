@@ -1,0 +1,45 @@
+EDU KIDZ GENIUS HEROES
+SMART LEARNING LAB — SCHOOL EDITION 2027
+V1.1 — LAPORAN QC TEKNIKAL (2 JANUARI 2027)
+
+STATUS: LULUS QC AUTOMATIK, MENUNGGU UJIAN PENERIMAAN PERANTI SEBENAR
+
+SKOP
+Matematik BM dan DLP Tahun 1–6, 98 halaman. English Mastery Adventure V1.0 kekal disertakan. V2.0 berbayar tidak diubah.
+
+BILANGAN SLOT SOALAN
+Tahun | BM    | DLP   | Jumlah
+1     | 2,760 | 2,760 |  5,520
+2     | 3,499 | 3,500 |  6,999
+3     | 3,630 | 3,630 |  7,260
+4     | 3,780 | 3,780 |  7,560
+5     | 3,480 | 3,480 |  6,960
+6     | 2,280 | 2,280 |  4,560
+JUMLAH 19,429 BM + 19,430 DLP = 38,859 slot; bukan jaminan bilangan unik.
+
+KEPUTUSAN QC AUTOMATIK
+- 98 halaman Matematik: semua slot diuji dengan jawapan tersimpan, penjanaan markah, peralihan, laporan jawapan salah dan panggilan cetak melalui simulasi DOM JavaScript.
+- 38,859 slot: lulus, 0 kegagalan ujian fungsi.
+- 13,632 percubaan tambahan dalam mod pilihan, isi tempat kosong, seret dan padanan pada halaman yang menyokongnya: lulus.
+- 1,809 soalan aritmetik langsung yang boleh dikenal pasti dan dikira secara bebas: tiada ketidakpadanan selepas pembetulan. Pemeriksaan ini tidak membuktikan semua jawapan soalan berbentuk cerita, visual atau konsep adalah tepat.
+- 33 slot dengan pilihan berulang dibersihkan tanpa mengubah jumlah slot.
+- Format jawapan diperkemas: 1,234 / 1 234 / 1234 diterima sebagai nombor sama; 1.50 / 1.5 sebagai nombor sama; nombor bercampur 1 1/2 tidak disamakan dengan 11/2. Semakan unit dalam ruang kosong dikecilkan kepada skalar tunggal.
+- Semua 422 rujukan fail HTML tempatan disahkan wujud. Semua 98 pautan terus topik disahkan wujud.
+- English Mastery Adventure: 30 hari/modul dikenal pasti; 990 rujukan suara menghala ke fail yang ada. Semua fail JS modul lulus semakan sintaks. Audio belum diuji main balik.
+- 3 soalan tolak Tahun 5 BM diperbetulkan:
+  129,005 − 55,568 = 73,437
+  255,898 − 80,434 = 175,464
+  119,827 − 69,514 = 50,313
+
+UJIAN PENERIMAAN SEKOLAH (belum dilaksanakan)
+1. Ekstrak ZIP sepenuhnya, jangan buka index.html terus dari dalam ZIP.
+2. Buka index.html di Google Chrome / Edge pada komputer makmal. Pastikan ketiga-tiga modul boleh dibuka dan kembali ke portal.
+3. Uji satu sesi 5 soalan setiap Tahun 1–6 untuk BM dan DLP. Cuba jawapan betul dan salah, mod isi kosong serta seret-lepas.
+4. Uji di telefon/tablet dalam potret dan landskap, termasuk rajah geometri, pecahan, koordinat serta carta.
+5. Cetak laporan A4 daripada butang Cetak. Pilih Save as PDF dahulu dan pastikan nama/kelas, soalan salah, jawapan dan markah terbaca.
+6. Uji English Mastery dari Day 1 hingga Day 30 secara bersampel, termasuk audio, misi dan kemajuan. Pastikan semua hari boleh dicapai mengikut mekanisme pembelajaran asal.
+7. Jalankan semakan pedagogi guru untuk setiap topik (terutama soalan cerita, visual, pecahan/format jawapan, masa dan wang).
+8. Catat peranti, pelayar, tahun, modul, tajuk, soalan dan tangkap layar jika ada masalah. Jangan edarkan sebagai versi pelancaran rasmi sebelum ujian penerimaan selesai.
+
+NOTA
+Persekitaran ujian ini tidak mempunyai fail pelaksana Chromium yang berfungsi. Tiada pengujian visual pelayar sebenar, telefon, bunyi atau cetakan fizikal diklaim. Data murid yang dimasukkan dalam sesi matematik ditujukan kepada laporan setempat; elakkan penggunaan nama sebenar ketika ujian.

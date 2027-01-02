@@ -1,791 +1,312 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head><script>/* School edition: keep BM and DLP progress separate on a shared domain. */
-const schoolStorage=(()=>{const prefix='ek-school-2027-math-bm:';const store=window.localStorage;function keys(){return Array.from({length:store.length},(_,i)=>store.key(i)).filter(k=>k&&k.startsWith(prefix))}return {getItem(k){return store.getItem(prefix+k)},setItem(k,v){store.setItem(prefix+k,v)},removeItem(k){store.removeItem(prefix+k)},get length(){return keys().length},key(i){return keys()[i]?.slice(prefix.length)??null}}})();</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edu Kidz - Matematik Tahun 2: Pengurusan Data</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti for Fireworks -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
-            min-height: 100vh;
-        }
-        .font-fredoka {
-            font-family: 'Fredoka', cursive;
-        }
-        .card-pop {
-            transition: all 0.2s ease-in-out;
-        }
-        .card-pop:hover {
-            transform: translateY(-4px) scale(1.02);
-        }
-        .tally-mark {
-            display: inline-block;
-            font-weight: bold;
-            letter-spacing: 2px;
-            color: #1e3a8a;
-            background: #e0f2fe;
-            padding: 2px 8px;
-            border-radius: 6px;
-            border: 1px solid #93c5fd;
-        }
-        .bar-transition {
-            transition: height 0.8s ease-out;
-        }
-    </style>
-</head>
-<body class="p-2 md:p-6 flex flex-col items-center justify-center">
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EDU KIDZ | Pengurusan Data – V1.1</title>
+<style>
+:root{--navy:#102a50;--blue:#175dcc;--gold:#ffd04e;--ink:#142a47;--muted:#52657d;--line:#d6e2ee;--bg:#f1f6fb;font-family:Arial,system-ui,sans-serif;color:var(--ink);color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f3a900;outline-offset:3px}button:disabled{cursor:default}[hidden]{display:none!important}.bar{min-height:74px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px clamp(15px,3vw,42px)}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.3px}.brand img{width:56px;height:56px;object-fit:contain}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.4px;margin-top:3px}.bar-actions{display:flex;gap:9px}.secondary{border:1px solid #aebfd1;background:#fff;color:var(--navy);border-radius:10px;padding:10px 13px;font-weight:750}.secondary:hover{background:#e7f0fc}.primary{border:0;background:var(--blue);color:#fff;padding:14px 20px;border-radius:11px;font-weight:850;box-shadow:0 4px 10px #175dcc32}.primary:hover{background:#0c47ae}.wrap{max-width:1320px;margin:auto;padding:20px clamp(14px,3vw,40px) 18px}.hero{background:linear-gradient(105deg,#0c254c,#154b8e);border-radius:18px;display:grid;grid-template-columns:1.3fr .7fr;overflow:hidden;color:white;min-height:165px;box-shadow:0 5px 17px #173c6b18}.hero-copy{padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:7px}.kicker{font-size:13px;font-weight:850;color:#ffdd68;letter-spacing:1px;text-transform:uppercase}.hero h1{font-size:clamp(30px,4vw,49px);line-height:1.04;margin:0;letter-spacing:-1.2px}.hero p{margin:0;font-size:16px;font-weight:650;color:#e2ecff}.hero-art{position:relative;overflow:hidden;min-height:165px}.hero-art img{position:absolute;width:200%;height:200%;max-width:none;object-fit:fill;left:-100%;top:0}.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#154b8e,transparent 35%);z-index:1}.setup-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:17px;margin-top:17px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 15px #163d6a0b}.panel h2{margin:0 0 12px;font-size:21px;letter-spacing:-.4px}.subtopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.topic{border:2px solid #c9d7e5;border-radius:11px;background:white;color:var(--navy);padding:12px 10px;text-align:left;min-height:60px;display:flex;align-items:center;gap:9px;font-size:15px;font-weight:750}.topic[aria-pressed=true]{border-color:var(--blue);background:#eaf2ff;box-shadow:inset 0 0 0 1px var(--blue)}.topic .sym{width:33px;height:33px;flex:none;background:#e4edfe;border-radius:8px;display:grid;place-items:center;color:#175dcc;font-size:21px;font-weight:900}.topic[aria-pressed=true] .sym{background:var(--blue);color:white}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:750}.field input{width:100%;border:1px solid #a9bfd5;background:#f8fbfe;border-radius:9px;padding:11px;color:var(--ink);font-size:15px}.field.wide{grid-column:1/-1}.legend{font-size:13px;font-weight:850;margin:12px 0 6px}.options{display:flex;gap:6px}.pill{flex:1;min-width:0;border:1px solid #bdcddd;background:#f7faff;color:#24405f;border-radius:9px;font-size:13px;font-weight:800;padding:10px 5px}.pill[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.start{width:100%;margin-top:16px}.note{font-size:12px;color:var(--muted);line-height:1.4;margin:9px 0 0}.foot{text-align:center;color:#5b6f87;font-size:11px;margin-top:15px}.game-head{background:var(--navy);color:white;border-radius:15px;padding:15px 19px}.game-head .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.game-head h1{font-size:clamp(18px,2.7vw,27px);margin:3px 0 0}.game-head small{color:#d0e2ff;font-weight:700}.qcounter{font-weight:850;color:#ffdf70;white-space:nowrap;font-size:17px}.track{height:9px;border-radius:20px;background:#3c5579;overflow:hidden;margin-top:13px}.fill{height:100%;background:var(--gold);border-radius:20px;transition:width .25s}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.stat{border:1px solid var(--line);padding:10px 14px;background:white;border-radius:12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:750}.stat strong{font-size:24px}.green{color:#087c49}.red{color:#b52838}.quiz{padding:clamp(15px,2.5vw,29px);background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 20px #163d6a0a}.q-label{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:.5px;text-transform:uppercase}.question{font-size:clamp(25px,3.35vw,42px);line-height:1.23;text-align:center;font-weight:850;margin:20px auto 24px;max-width:1000px;min-height:65px;display:grid;place-items:center}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:850px;margin:auto}.answer{border:2px solid #aabed3;background:#f8fbff;color:#142a47;border-radius:13px;min-height:78px;font-weight:850;font-size:clamp(22px,3vw,32px);position:relative;padding:12px 40px}.answer:not(:disabled):hover{border-color:var(--blue);background:#e6f1ff}.answer .letter{position:absolute;left:11px;top:11px;background:#e5edf6;color:#314e72;padding:5px 8px;border-radius:6px;font-size:13px}.answer.correct{background:#dff6e8;border-color:#17894d;color:#075d34}.answer.wrong{background:#ffe4e6;border-color:#d73b49;color:#9f1826}.feedback{max-width:850px;margin:15px auto 0;background:#edf4ff;border:1px solid #bfd2ea;border-radius:11px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}.feedback h3{margin:0 0 4px;font-size:18px;color:var(--navy)}.feedback p{margin:0;color:#294564;font-size:14px;line-height:1.4}.feedback .primary{white-space:nowrap;flex:none}.feedback.success{background:#e6f7ed;border-color:#b3dfc4}.feedback.error{background:#fff0e9;border-color:#ffc9b4}.result-top{background:linear-gradient(120deg,#0d2a53,#1660bb);border-radius:16px;color:white;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.result-top h1{font-size:clamp(26px,4vw,40px);margin:0 0 5px}.result-top p{margin:0;color:#e3ecff}.score-circle{flex:none;display:grid;place-items:center;width:120px;height:120px;border-radius:50%;background:white;color:var(--navy);border:9px solid #ffda59;font-size:34px;font-weight:900}.report{margin-top:15px;background:white;border:1px solid var(--line);border-radius:15px;padding:20px}.report-banner{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:2px solid var(--navy)}.report-banner img{width:58px;height:58px;object-fit:contain}.report-banner h2{margin:0;font-size:21px}.report-banner small{font-size:12px;color:#425a71}.report-info{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin:13px 0;font-size:14px}.report-info b{color:var(--navy)}.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.metric{padding:12px;background:#edf4fb;border:1px solid #d5e3f0;border-radius:8px;font-size:12px;font-weight:750}.metric strong{display:block;font-size:24px;color:#12335c;margin-bottom:4px}.report h3{margin:15px 0 8px;font-size:17px}.report table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.3}.report th,.report td{border:1px solid #c7d5e3;padding:8px;text-align:left;vertical-align:top}.report th{background:#e5edf7;font-weight:850}.report th:first-child{width:45px}.report .signature{margin-top:22px;display:flex;justify-content:space-between;gap:20px;font-size:13px}.report-actions{display:flex;gap:9px;margin:15px 0}.muted{color:#586c82}.no-wrong{background:#e8f8ed;color:#125d36;border-radius:8px;padding:12px;font-weight:700}
+@media(max-width:800px){.setup-grid{grid-template-columns:1fr}.hero{grid-template-columns:1.3fr .7fr}.hero-copy{padding:18px}.bar{min-height:65px}.brand img{width:44px;height:44px}.brand{font-size:13px}.brand small{font-size:10px}.secondary{padding:8px 10px;font-size:12px}.panel{padding:16px}}
+@media(max-width:500px){.hero{grid-template-columns:1fr}.hero-art{display:none}.hero h1{font-size:33px}.bar-actions{gap:5px}.brand small{display:none}.subtopics{grid-template-columns:1fr 1fr}.topic{font-size:13px;padding:8px;gap:5px}.topic .sym{width:27px;height:27px;font-size:17px}.question{font-size:25px;margin:18px 0}.answer{min-height:65px;padding:12px 25px}.answer .letter{left:6px;top:6px;font-size:11px}.feedback{flex-direction:column;align-items:stretch}.stat{padding:9px;flex-direction:column;gap:4px;font-size:11px}.stat strong{font-size:20px}.score-circle{width:83px;height:83px;border-width:6px;font-size:24px}.report-info{grid-template-columns:1fr}.report-metrics{grid-template-columns:repeat(2,1fr)}.report table{font-size:11px}.report td,.report th{padding:5px}.report-actions{flex-direction:column}.bar-actions .fullscreen{display:none}}
+@media print{@page{size:A4 portrait;margin:15mm}body{background:white;color:#000;font-family:Arial,sans-serif}.bar,.hero,.setup-grid,#quiz-view,.result-top,.report-actions,.foot{display:none!important}.wrap{max-width:none;padding:0;margin:0}#result-view{display:block!important}.report{border:0;margin:0;padding:0;box-shadow:none;border-radius:0}.report-banner{border-bottom:2px solid #333;break-after:avoid}.report-banner img{width:48px;height:48px}.report-metrics{break-inside:avoid}.metric{background:white;border:1px solid #aaa}.report-info{break-inside:avoid}.report table{font-size:10.5pt}.report th{background:#eee}.report tr{break-inside:avoid}.report thead{display:table-header-group}.report h3{break-after:avoid}.report .signature{break-inside:avoid}.report-actions{display:none!important}}
 
-    <!-- Main Application Shell -->
-    <div id="app" class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border-4 border-yellow-400 overflow-hidden relative">
+/* Kidz-friendly visual layer: the report and question bank stay untouched. */
+body{background:radial-gradient(ellipse at 12% 3%,#e2f6fd 0%,transparent 45%),radial-gradient(ellipse at 92% 20%,#f7eaff 0%,transparent 43%),#f5f9ff}
+.bar{border-bottom:3px solid #d6ecff}.brand small{color:#365a82}.hero{background:linear-gradient(112deg,#123d8b 0%,#176add 65%,#3b8cef);border:2px solid #81bdff;box-shadow:0 9px 18px #22529c23}.hero-art:before{background:linear-gradient(90deg,#2678e5,transparent 35%)}.hero .kicker{color:#ffdf66}.panel{border:2px solid #dae9fb;box-shadow:0 6px 0 #e1edf7}.panel h2{color:#183f7a}.topic{border-color:#cddff7;box-shadow:0 3px 0 #e0ebf7;transition:transform .14s,box-shadow .14s}.topic:hover{transform:translateY(-2px);box-shadow:0 5px 0 #dbe7f7}.topic[aria-pressed=true]{background:#e2f1ff;border-color:#2378d8;box-shadow:0 3px 0 #89bff0}.topic:nth-child(4n+1) .sym{background:#d8eaff;color:#135aba}.topic:nth-child(4n+2) .sym{background:#d7f8e8;color:#126447}.topic:nth-child(4n+3) .sym{background:#ffe9c5;color:#914900}.topic:nth-child(4n+4) .sym{background:#efddff;color:#6c2c9e}.topic[aria-pressed=true] .sym{background:#1763cf;color:white}.pill[aria-pressed=true]{background:#1664d4;border-color:#1664d4}.start{background:#197846;box-shadow:0 5px 0 #0f5731}.start:hover{background:#14663b}
+#quiz-view .game-head{background:linear-gradient(112deg,#1657a7,#2879d8);box-shadow:0 5px 0 #c0daf3;border:2px solid #7bb9ed;padding:12px 19px}
+.quiz-heading{display:flex;align-items:center;gap:12px;min-width:0}.mascot{width:61px;height:61px;border-radius:15px;overflow:hidden;position:relative;border:2px solid #ffcf50;background:#194d91;flex:none}.mascot img{position:absolute;width:400%;height:200%;max-width:none;object-fit:fill;left:-250%;top:0}
+.qcounter{color:#112b55;background:#ffdb67;border-radius:11px;padding:8px 12px;font-size:15px;box-shadow:0 3px 0 #cf9d21}.track{height:13px;background:#123b7f;border:1px solid #8fc3fb}.fill{background:linear-gradient(90deg,#ffd34e,#fff18d)}
+#quiz-view .stats{gap:12px;margin:15px 0}#quiz-view .stat{border:2px solid #d4e1f2;box-shadow:0 3px 0 #dbe6f4;background:#fff}#quiz-view .stat:first-child{background:#e7f8ee;border-color:#b5e2cb;color:#135738}#quiz-view .stat:nth-child(2){background:#fff4da;border-color:#f8db94;color:#7a4b0f}#quiz-view .stat:nth-child(2) strong{color:#96600c}#quiz-view .stat:nth-child(3){background:#f0e9fd;border-color:#d9c6f4;color:#653a91}.stat strong{font-size:23px}.quiz{border:2px solid #d2e5f7;box-shadow:0 6px 0 #dce8f4;position:relative;overflow:hidden}.q-label{color:#365f91;letter-spacing:.6px}.question{background:linear-gradient(120deg,#eef8ff,#f9f2ff);border:2px solid #dbe9f9;border-radius:17px;padding:19px 22px;min-height:104px;margin:14px auto 22px;font-size:clamp(24px,3.2vw,40px);color:#142e52}.choices{gap:15px}.answer{border:2px solid;box-shadow:0 5px 0 var(--shadow);transition:transform .12s,box-shadow .12s;color:#10233e;min-height:84px;--tile:#e2f1ff;--edge:#8bb9ed;--shadow:#b2d3f1;--chip:#1763c2;background:var(--tile);border-color:var(--edge)}.answer:nth-child(2){--tile:#e0f7ed;--edge:#8cdab4;--shadow:#a8dec2;--chip:#147b51}.answer:nth-child(3){--tile:#fff1cf;--edge:#edc36a;--shadow:#f1d28b;--chip:#9b5a05}.answer:nth-child(4){--tile:#f2e8ff;--edge:#c3a7eb;--shadow:#d4bceb;--chip:#733ba3}.answer .letter{background:var(--chip);color:#fff;font-weight:900}.answer:not(:disabled):hover{transform:translateY(-3px);background:var(--tile);border-color:var(--chip);box-shadow:0 7px 0 var(--shadow)}.answer:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 var(--shadow)}.answer.correct{background:#d3f8dc;border-color:#20964e;color:#075d34;box-shadow:0 4px 0 #b6e3bd}.answer.wrong{background:#fff0d7;border-color:#e3ad4f;color:#8b4d15;box-shadow:0 4px 0 #f1d5a0}.answer.correct:after,.answer.wrong:after{position:absolute;right:12px;top:11px;font-size:19px}.answer.correct:after{content:"✓"}.answer.wrong:after{content:"↻"}.feedback{border-width:2px;margin-top:18px}.feedback.error{background:#fff8e8;border-color:#f1d18d}.feedback.success{background:#e5faeb;border-color:#a6dfb8}.feedback .primary{background:#1767ca;box-shadow:0 4px 0 #0e4c9e}.feedback h3{font-size:19px}.celebrate{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}.confetti{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall .85s ease-out forwards}@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(220px) rotate(300deg);opacity:0}}.result-top{background:linear-gradient(110deg,#144f9d,#3185dd);border:2px solid #7dbaef;box-shadow:0 5px 0 #c8e0f5}.score-circle{background:#fffdf0;border-color:#ffcf4d}
+@media(max-width:500px){.mascot{width:43px;height:43px;border-radius:9px}.quiz-heading{gap:8px}.qcounter{font-size:12px;padding:6px 8px}.question{padding:16px 10px;margin:12px 0 17px;font-size:24px;min-height:87px}.choices{gap:12px}.answer{min-height:72px}.answer.correct:after,.answer.wrong:after{right:6px;font-size:14px}.stat strong{font-size:20px}.game-head h1{font-size:18px}.game-head small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.confetti{display:none}}
+@media print{body{background:white}.report{box-shadow:none}.celebrate{display:none}}
 
-        <!-- HEADER BAR -->
-        <header class="bg-indigo-600 text-white p-4 flex justify-between items-center border-b-4 border-indigo-800">
-            <div class="flex items-center gap-3">
-                <div class="bg-yellow-400 text-indigo-900 font-black px-3 py-1 rounded-2xl text-xl shadow transform -rotate-3">
-                    <i class="fa-solid fa-graduation-cap"></i> EDU KIDZ
-                </div>
-                <span class="text-xs md:text-sm font-semibold bg-indigo-500 px-3 py-1 rounded-full hidden sm:inline-block">
-                    Matematik Tahun 2: Data
-                </span>
-            </div>
-            
-            <div id="user-status-bar" class="hidden flex items-center gap-3">
-                <span id="current-user-name" class="font-bold text-yellow-300 text-sm md:text-base">
-                    <i class="fa-solid fa-user-circle"></i> Murid
-                </span>
-                <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-xl shadow transition">
-                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
-                </button>
-            </div>
-        </header>
+.topic{line-height:1.21}.topic .sym{font-size:18px}.mode-options{flex-wrap:wrap}.mode-options .pill{min-width:80px}
+.question-visual{max-width:850px;margin:-7px auto 20px;padding:14px;border:2px solid #d8eaff;border-radius:14px;text-align:center;line-height:1.45;background:#fffdf3;font-size:clamp(24px,4vw,40px);overflow-wrap:anywhere;white-space:pre-wrap}.column-work{display:inline-grid;text-align:right;font-family:monospace;font-size:clamp(28px,4vw,44px);min-width:110px;line-height:1.25}.column-work span:nth-child(2){border-bottom:3px solid #193d66;padding:0 6px 4px}.column-work span:last-child{color:#1c66c1;padding:5px 6px}.answer.long{font-size:clamp(16px,2.2vw,25px);line-height:1.22;padding:20px 35px}.typed-wrap,.drop-wrap{grid-column:1/-1;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}.typed-wrap input{padding:13px;border:3px solid #83b7ef;border-radius:13px;background:#f4faff;text-align:center;min-width:0;max-width:100%;width:240px;font-size:27px;font-weight:850;color:#163759}.typed-wrap .primary{background:#147a4a}.drop-target{display:grid;place-items:center;padding:14px;width:100%;min-height:75px;border:3px dashed #407dc3;border-radius:13px;background:#eaf5ff;color:#214d80;font-size:20px;font-weight:800;text-align:center}.drop-target.hover{background:#fff1ce}.drop-target.correct{background:#e2f8e6;border-color:#219755}.drop-target.wrong{background:#fff0d8;border-color:#cb9024}.report td{overflow-wrap:anywhere}.feedback h3{line-height:1.3}.legacy-link{display:inline-block;font-size:12px;color:#395b8a;text-decoration:underline;margin-top:10px}
+@media(max-width:500px){.topic .sym{font-size:14px}.question-visual{margin:0 0 15px;font-size:24px}.typed-wrap input{width:100%}.answer.long{font-size:15px;padding:16px 17px}.answer.long .letter{top:3px;left:3px;font-size:9px;padding:3px}.drop-target{font-size:16px}.mode-options .pill{min-width:72px}}
+@media print{.legacy-link{display:none!important}}
 
-        <main class="p-4 md:p-8">
+.fraction-diagram svg{display:block;width:min(100%,230px);height:auto;max-height:190px;margin:0 auto}.fraction-diagram .interactive-slice{cursor:pointer;transition:filter .12s}.fraction-diagram .interactive-slice:hover{filter:brightness(1.12)}.fraction-diagram .interactive-slice:focus-visible{outline:3px solid #1864c8}.fraction-helper{font-size:15px;color:#244567;font-weight:750;margin-top:10px}.money-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:11px}.coin{display:grid;place-items:center;flex:none;width:66px;height:66px;border-radius:50%;border:4px ridge #9f9b84;background:radial-gradient(circle at 30% 25%,#fffff1,#d8d8c5);box-shadow:0 3px 4px #9c9b7560;font-weight:900;color:#333b3d;font-size:22px;line-height:1}.coin.gold{border-color:#b29b4c;background:radial-gradient(circle at 30% 25%,#fff8c7,#d7be60)}.coin small{font-size:12px;display:block}.banknote{display:flex;align-items:center;justify-content:space-between;gap:9px;width:136px;min-height:65px;border:2px solid var(--note-border);background:var(--note-bg);border-radius:9px;padding:8px 10px;color:var(--note-ink);box-shadow:0 3px 4px #40577a30;font-size:22px;font-weight:900;position:relative;overflow:hidden}.banknote:before{content:"";position:absolute;right:9px;top:5px;width:43px;height:43px;border:3px double currentColor;border-radius:50%;opacity:.17}.banknote small{font-size:11px;z-index:1;line-height:1.1;text-align:left;max-width:53px}.banknote b{z-index:1}.money-plus{font-size:30px;font-weight:900;color:#235b92}.visual-caption{font-size:12px;color:#4b607c;margin-top:9px}.check-color{grid-column:1/-1;justify-self:center;min-width:180px;margin-top:3px}.question-visual{white-space:normal}.money-hint{font-size:13px;font-weight:650;color:#4a6181;text-align:center;width:100%}
+@media(max-width:500px){.banknote{width:100px;min-height:57px;font-size:20px}.banknote small{font-size:9px}.coin{width:54px;height:54px;font-size:18px}.coin small{font-size:10px}.money-group{gap:8px}.fraction-diagram svg{max-height:150px}.question-visual{padding:10px}}
+.clock-art{width:min(220px,100%);margin:auto}.clock-art svg{display:block;width:100%;height:auto}.calendar-art{display:flex;align-items:center;justify-content:center;gap:14px;background:#fff4cc;border:2px solid #f4cd57;padding:14px 20px;border-radius:16px;font-size:clamp(18px,3vw,28px);max-width:100%}.calendar-icon{font-size:38px}.measure-art{width:min(100%,480px);margin:auto}.measure-art svg{width:100%;height:auto;max-height:210px}.measure-labels{font-size:17px;font-weight:750;text-align:center}.measure-formula{font-size:clamp(20px,4vw,32px);background:#e1f7ed;border:2px solid #89cbb1;color:#145c46;border-radius:14px;padding:18px;text-align:center;white-space:normal}.data-art{width:min(100%,650px);margin:auto;font-size:17px}.data-images{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.data-images span{background:#fff;border:1px solid #c8dcf3;padding:8px;border-radius:10px;font-size:28px}.data-legend{font-weight:bold;color:#164a7a;padding:7px;font-size:15px}.visual-table{width:100%;border-spacing:0;border:1px solid #b6cde6;border-radius:10px;overflow:hidden;background:#fff;font-size:clamp(14px,2vw,19px);text-align:left;table-layout:auto}.visual-table td,.visual-table th{padding:7px 9px;border-bottom:1px solid #d6e2ee;vertical-align:middle}.visual-table th{background:#c7e6ff;color:#153e6e}.visual-table tr:last-child td{border-bottom:0}.pictos{font-size:23px;line-height:1.6;overflow-wrap:anywhere}.tally-marks{display:flex;gap:8px;flex-wrap:wrap}.tally-group{display:inline-flex;gap:4px;position:relative;height:23px;padding:1px 2px}.tally-group i{width:2px;height:20px;background:#244a73}.tally-group b{width:26px;height:2px;position:absolute;background:#cf4d72;left:-1px;top:10px;transform:rotate(-35deg)}.pair-group{grid-column:1/-1;display:grid;gap:8px;max-width:550px;width:100%;margin:auto}.pair-row{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:12px;background:#f0f6ff;padding:8px 12px;border:1px solid #c5d8ef;border-radius:12px}.pair-shape{font-size:30px;text-align:center}.pair-select{width:100%;min-width:0;border:1px solid #9bb6d6;border-radius:9px;padding:12px;background:white;color:#142a47}
+.subtopics{max-height:490px;overflow:auto;padding:2px}.topic{min-width:0}.question{white-space:pre-line}.extra-visual{width:min(100%,650px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px}.diagram-inline{flex-flow:row wrap;justify-content:center}.diagram-inline svg{max-width:100%;max-height:175px;height:auto;width:auto}.diagram-inline svg:not([width]){width:150px;height:150px}.array-visual{display:grid;gap:5px;max-width:100%}.array-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:4px 8px;background:#e1f6ea;border-radius:7px;border:1px solid #a4d4b8}.array-row span{font-size:clamp(16px,2.4vw,25px);line-height:1.2}.amount-group,.measure-equation{display:flex;justify-content:center;gap:7px;align-items:center;flex-wrap:wrap}.amount-card,.measure-block{background:#e0f3ec;border:2px solid #7eb59e;color:#145642;border-radius:12px;padding:10px 15px;font-size:clamp(18px,2.7vw,27px);font-weight:800}.measure-block:nth-of-type(3){background:#e0ecff;border-color:#94b6e8;color:#194883}.measure-block.missing{background:#fff2b4;border-color:#dfa900;color:#734b00}.measure-icon{font-size:34px}.operator{font-size:20px;font-weight:800}.chart-title{font-size:19px;font-weight:800;color:#174379}.bar-graph{display:grid;gap:5px;width:100%}.bar-row{display:grid;grid-template-columns:minmax(70px,24%) minmax(0,1fr) 28px;gap:8px;align-items:center;text-align:left;font-size:15px;font-weight:700}.bar-track{background:#e1e9f5;border-radius:5px;height:24px;overflow:hidden}.bar-value{height:100%;border-radius:5px}.bar-number{text-align:right}.report-diagram{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.report-diagram svg{width:auto;max-width:95%;max-height:80px;height:auto}.report-diagram svg:not([width]){width:72px;height:72px}@media(max-width:600px){.subtopics{max-height:none}.bar-row{font-size:12px;gap:5px}.bar-track{height:18px}.diagram-inline svg{max-height:140px}}@media print{.report-diagram{break-inside:avoid}.report-diagram svg{max-height:65px}}
+</style><link rel="stylesheet" href="../../../portal-assets/laptop-fit.css"></head><body>
+<header class="bar"><div class="brand"><img src="../../../portal-assets/logo.webp" alt="Logo EDU KIDZ"><div>EDU KIDZ SMART LEARNING LAB<small>V1.1 SCHOOL EDITION · PERCUBAAN BERPERINGKAT</small></div></div><div class="bar-actions"><button class="secondary" id="sound" aria-pressed="true">🔊 Bunyi</button><button class="secondary fullscreen" id="full">⛶ Skrin penuh</button></div></header>
+<main class="wrap"><section id="setup-view"><div class="hero"><div class="hero-copy"><div class="kicker">Math Heroes BM · Tahun 2</div><h1>Pengurusan Data</h1><p>4 subtopik · 3 aras · 80 soalan asal V1.0</p></div><div class="hero-art" aria-hidden="true"><img src="../../../portal-assets/campus-art.png" alt=""></div></div><div class="setup-grid"><section class="panel"><h2>1. Pilih subtopik</h2><div id="topics" class="subtopics"></div></section><section class="panel"><h2>2. Persediaan latihan</h2><form id="setup-form"><div class="form-grid"><label class="field wide">Nama murid<input id="name" placeholder="Nama murid" maxlength="70" required></label><label class="field">Kelas<input id="class" placeholder="2 Bestari" maxlength="40" required></label><label class="field">Sekolah (pilihan)<input id="school" placeholder="Nama sekolah" maxlength="90"></label></div><div class="legend">Aras kesukaran</div><div class="options" id="levels"><button type="button" class="pill" data-value="S">Senang</button><button type="button" class="pill" data-value="M">Sederhana</button><button type="button" class="pill" data-value="H">Susah</button></div><div id="mode-settings" hidden><div class="legend">Cara bermain</div><div class="options mode-options" id="modes"><button type="button" class="pill" data-value="mixed">Campuran</button><button type="button" class="pill" data-value="objective">Objektif</button><button type="button" class="pill" data-value="fill">Isi kosong</button><button type="button" class="pill" data-value="drag">Seret & lepas</button><button type="button" class="pill" data-value="match">Padanan</button></div></div><div class="legend">Bilangan soalan</div><div class="options" id="counts"><button type="button" class="pill" data-value="5">5 · Demo</button><button type="button" class="pill" data-value="20">20 · Latihan</button></div><button class="primary start" type="submit">Mulakan latihan →</button><p class="note">Tiada login. Maklumat murid hanya digunakan dalam sesi ini dan tidak dihantar ke pelayan.</p></form></section></div></section>
+<section id="quiz-view" hidden><div class="game-head"><div class="row"><div class="quiz-heading"><div class="mascot" aria-hidden="true"><img id="quiz-mascot" alt=""></div><div><small id="qmeta"></small><h1 id="qtopic"></h1></div></div><div class="qcounter" id="qcounter"></div></div><div class="track" aria-label="Kemajuan latihan"><div class="fill" id="progress"></div></div></div><div class="stats"><div class="stat">⭐ Bintang <strong id="correct" class="green">0</strong></div><div class="stat">🌱 Cuba lagi <strong id="incorrect" class="red">0</strong></div><div class="stat">⏱ Masa bermain <strong id="timer">00:00</strong></div></div><div class="quiz"><div class="celebrate" id="celebrate" aria-hidden="true"></div><div class="q-label" id="qlabel">PILIH JAWAPAN DAN KUMPUL BINTANG</div><div class="question-pane"><div class="question" id="question"></div><div id="visual" class="question-visual" hidden></div></div><div class="response-pane"><div class="choices" id="choices"></div><div id="feedback" class="feedback" hidden><div><h3 id="feedback-title"></h3><p id="explanation"></p></div><button class="primary" id="next">Jom sambung →</button></div></div></div><div class="quiz-exit" style="margin-top:12px"><button class="secondary" id="quit">← Kembali ke menu</button></div></section>
+<section id="result-view" hidden><div class="result-top"><div><div class="kicker">MISI SELESAI!</div><h1 id="result-heading">Tahniah!</h1><p id="result-subtitle"></p></div><div class="score-circle" id="score">0%</div></div><div class="report" id="report"><div class="report-banner"><img src="../../../portal-assets/logo.webp" alt="Logo EDU KIDZ"><div><h2>LAPORAN PRESTASI MURID</h2><small>EDU KIDZ SMART LEARNING LAB 2027 · Matematik BM</small></div></div><div class="report-info" id="report-info"></div><div class="report-metrics" id="report-metrics"></div><h3>Semakan jawapan salah</h3><div id="wrong-report"></div><h3>Cadangan latihan susulan</h3><p id="recommendation" class="muted"></p><div class="signature"><span>Catatan guru: _________________________</span><span>Tandatangan: __________________</span></div></div><div class="report-actions"><button class="primary" id="print">🖨 Cetak / Simpan PDF</button><button class="secondary" id="retry">Ulang latihan</button><button class="secondary" id="home">Menu pilihan</button></div></section>
+<footer class="foot">V1.1 School Edition · Sumbangan pendidikan digital untuk makmal komputer sekolah · owned by EDU KIDZ GENIUS HEROES</footer></main>
+<script>
+const I18N={"title": "Pengurusan Data", "subject": "MATEMATIK TAHUN 2", "mission": "Misi", "type": "TAIP JAWAPAN DAN KUMPUL BINTANG", "drag": "SERET ATAU TEKAN PILIHAN", "match": "PADANKAN DENGAN JAWAPAN BETUL", "choose": "PILIH JAWAPAN DAN KUMPUL BINTANG", "placeholder": "Taip jawapan", "check": "Semak jawapan", "drop": "Letakkan jawapan di sini", "correctAnswer": "Jawapan betul:", "allowMode": false, "isMoney": false, "fractionLabel": "Rajah pecahan", "part": "Bahagian", "selected": "Bahagian dipilih:", "color": "KLIK BAHAGIAN RAJAH UNTUK MEWARNA", "confirmColor": "Semak warna", "moneyDiagram": "Ilustrasi wang untuk pembelajaran", "moneyHint": "Contoh format: RM1.50 atau 50 sen", "clockLabel": "Jam analog", "balanceLabel": "Penimbang", "itemLabel": "Item", "pictureLabel": "Gambar", "tallyLabel": "Palang", "countLabel": "Bilangan", "fills": {"penuh": "penuh", "separuh": "separuh", "kosong": "kosong"}, "keyLabel": "Petunjuk", "demo": "Demo", "practice": "Latihan"};const DATA={"topics":[{"id":1,"code":"T1","name":"Cara Kumpul Data","icon":"📊"},{"id":2,"code":"T2","name":"Kenali Carta Palang","icon":"📊"},{"id":3,"code":"T3","name":"Lengkapkan Ayat Penyataan","icon":"📊"},{"id":4,"code":"T4","name":"Penyelesaian Masalah","icon":"📊"}],"bank":{"T1_S":[{"id":"bm-Y2-8-T1-S-1","soalan":"Apakah nilai gundal bagi simbol |||| ?","jawapan":"4","pilihan":["3","4","5","6"],"jenis":"Objektif","penerangan":"Empat garisan tegak mewakili nombor 4.","graphic2":{"kind":"tally","count":4}},{"id":"bm-Y2-8-T1-S-2","soalan":"Apakah nilai bagi satu kumpulan gundal lengkap 卌 ?","jawapan":"5","pilihan":["4","5","6","10"],"jenis":"Objektif","penerangan":"Satu kumpulan gundal lengkap dengan garisan melintang mewakili nilai 5.","graphic2":{"kind":"tally","count":5}},{"id":"bm-Y2-8-T1-S-3","soalan":"Berapakah bilangan Epal dalam gundal 卌 ||| ?","jawapan":"8","pilihan":["6","7","8","9"],"jenis":"Objektif","penerangan":"Gundal 5 + 3 garisan tegak = 8.","graphic2":{"kind":"tally","count":8}},{"id":"bm-Y2-8-T1-S-4","soalan":"Lihat ikon berikut: 🍎🍎🍎🍎🍎. Taip bilangan epal dalam nombor.","jawapan":"5","pilihan":[],"jenis":"Isi Kosong","penerangan":"Terdapat 5 biji epal.","graphic2":{"kind":"icons","icon":"🍎","count":5}},{"id":"bm-Y2-8-T1-S-5","soalan":"Manakah antara berikut adalah cara mengumpul data?","jawapan":"Gundal","pilihan":["Gundal","Pembaris","Jam","Penimbang"],"jenis":"Objektif","penerangan":"Gundal, jadual, dan piktograf adalah cara mengumpul data."},{"id":"bm-Y2-8-T1-S-6","soalan":"Berapakah simbol gundal tegak untuk nombor 3?","jawapan":"|||","pilihan":["|","||","|||","||||"],"jenis":"Objektif","penerangan":"Tiga garisan tegak ||| mewakili nombor 3."},{"id":"bm-Y2-8-T1-S-7","soalan":"Apakah nama jadual yang menggunakan garisan untuk membilang data?","jawapan":"Jadual Gundal","pilihan":["Carta Palang","Jadual Gundal","Piktograf","Peta Minda"],"jenis":"Objektif","penerangan":"Jadual gundal menggunakan garisan (tally marks) untuk membilang."},{"id":"bm-Y2-8-T1-S-8","soalan":"Kira jumlah bunga: 🌸🌸🌸🌸🌸🌸🌸🌸. Tulis jawapan dalam angka.","jawapan":"8","pilihan":[],"jenis":"Isi Kosong","penerangan":"8 kuntum bunga.","graphic2":{"kind":"icons","icon":"🌸","count":8}},{"id":"bm-Y2-8-T1-S-9","soalan":"Piktograf ialah perwakilan data yang menggunakan ________.","jawapan":"Simbol / Gambar","pilihan":["Simbol / Gambar","Garisan sahaja","Nombor sahaja","Warna sahaja"],"jenis":"Objektif","penerangan":"Piktograf menggunakan gambar atau simbol untuk mewakili data."}],"T1_M":[{"id":"bm-Y2-8-T1-M-1","soalan":"Jika 1 simbol 🚗 mewakili 2 buah kereta. Berapakah jumlah kereta bagi 3 simbol 🚗🚗🚗?","jawapan":"6","pilihan":["3","5","6","8"],"jenis":"Objektif","penerangan":"3 simbol × 2 = 6 buah kereta.","graphic2":{"kind":"pictograph_key","icon":"🚗","count":3,"key":2}},{"id":"bm-Y2-8-T1-M-2","soalan":"Berapakah nilai gundal 卌 卌 || ?","jawapan":"12","pilihan":["10","11","12","14"],"jenis":"Objektif","penerangan":"5 + 5 + 2 = 12.","graphic2":{"kind":"tally","count":12}},{"id":"bm-Y2-8-T1-M-3","soalan":"Jika 1 simbol ⚽ mewakili 5 orang murid. Berapakah murid bagi 2 simbol ⚽⚽?","jawapan":"10","pilihan":[],"jenis":"Isi Kosong","penerangan":"2 simbol × 5 = 10 orang murid.","graphic2":{"kind":"pictograph_key","icon":"⚽","count":2,"key":5}},{"id":"bm-Y2-8-T1-M-4","soalan":"Kira jumlah gundal berikut: 卌 卌 卌","jawapan":"15","pilihan":[],"jenis":"Isi Kosong","penerangan":"5 + 5 + 5 = 15.","graphic2":{"kind":"tally","count":15}},{"id":"bm-Y2-8-T1-M-5","soalan":"Berapakah nilai gundal bagi 卌 | ?","jawapan":"6","pilihan":["5","6","7","8"],"jenis":"Objektif","penerangan":"5 + 1 = 6.","graphic2":{"kind":"tally","count":6}},{"id":"bm-Y2-8-T1-M-6","soalan":"Bilangan kek dijual ialah 9. Manakah bentuk gundal yang betul?","jawapan":"卌 ||||","pilihan":["卌 ||||","卌 |||","卌 卌","|||| ||||"],"jenis":"Objektif","penerangan":"5 + 4 = 9."},{"id":"bm-Y2-8-T1-M-7","soalan":"Kira jumlah gundal: 卌 卌 卌 ||","jawapan":"17","pilihan":[],"jenis":"Isi Kosong","penerangan":"5 + 5 + 5 + 2 = 17.","graphic2":{"kind":"tally","count":17}}],"T1_H":[{"id":"bm-Y2-8-T1-H-1","soalan":"Manakah mewakili gundal bagi nombor 14?","jawapan":"卌 卌 ||||","pilihan":["卌 卌 ||||","卌 卌 |||","卌 卌 卌","卌 ||||"],"jenis":"Objektif","penerangan":"5 + 5 + 4 = 14."},{"id":"bm-Y2-8-T1-H-2","soalan":"Jika 1 simbol ⭐️ mewakili 4 mata. Berapakah mata untuk 4 simbol ⭐️⭐️⭐️⭐️?","jawapan":"16","pilihan":[],"jenis":"Isi Kosong","penerangan":"4 × 4 = 16 mata.","graphic2":{"kind":"pictograph_key","icon":"⭐️","count":4,"key":4}},{"id":"bm-Y2-8-T1-H-3","soalan":"Dalam piktograf, 2 simbol 🐟 mewakili 10 ekor ikan. Berapakah nilai 1 simbol 🐟?","jawapan":"5","pilihan":["2","4","5","10"],"jenis":"Objektif","penerangan":"10 ÷ 2 = 5 ekor ikan setiap simbol."},{"id":"bm-Y2-8-T1-H-4","soalan":"Ahmad mengumpul 20 biji guli. Berapakah kumpulan gundal lengkap 卌 yang dibentuk?","jawapan":"4","pilihan":["2","3","4","5"],"jenis":"Objektif","penerangan":"20 ÷ 5 = 4 kumpulan gundal lengkap."}],"T2_S":[{"id":"bm-Y2-8-T2-S-1","soalan":"Berdasarkan carta palang, haiwan manakah yang PALING BANYAK dipelihara?","jawapan":"Kucing","pilihan":["Kucing","Ayam","Arnab","Ikan"],"jenis":"Objektif","penerangan":"Palang paling tinggi ialah Kucing dengan nilai 14.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-2","soalan":"Haiwan manakah yang PALING SEDIKIT dipelihara?","jawapan":"Kura-kura","pilihan":["Burung","Hamster","Kura-kura","Ikan"],"jenis":"Objektif","penerangan":"Palang paling rendah ialah Kura-kura dengan nilai 3.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-3","soalan":"Berapakah bilangan murid yang memelihara AYAM?","jawapan":"12","pilihan":["10","12","14","8"],"jenis":"Objektif","penerangan":"Palang Ayam menunjukkan nilai 12.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-4","soalan":"Berapakah bilangan murid yang memelihara ARNAB?","jawapan":"10","pilihan":[],"jenis":"Isi Kosong","penerangan":"Ketinggian palang Arnab ialah 10.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-5","soalan":"Apakah tajuk bagi carta palang haiwan di atas?","jawapan":"Haiwan Peliharaan Murid 2 Melati","pilihan":["Haiwan Peliharaan Murid 2 Melati","Sukan Kegemaran","Buah-Buahan Kantin","Cara Ke Sekolah"],"jenis":"Objektif","penerangan":"Tajuk carta terletak pada bahagian atas carta palang.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-6","soalan":"Berapakah bilangan murid yang memelihara IKAN?","jawapan":"8","pilihan":["6","7","8","9"],"jenis":"Objektif","penerangan":"Palang Ikan menunjukkan nilai 8.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-S-7","soalan":"Berapakah bilangan murid yang memelihara KURA-KURA?","jawapan":"3","pilihan":[],"jenis":"Isi Kosong","penerangan":"Palang Kura-kura bernilai 3.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}}],"T2_M":[{"id":"bm-Y2-8-T2-M-1","soalan":"Berapakah bilangan murid yang memelihara HAMSTER?","jawapan":"7","pilihan":[],"jenis":"Isi Kosong","penerangan":"Palang Hamster berada pada paras nombor 7.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-2","soalan":"Haiwan manakah yang dipelihara oleh TEPAT 5 orang murid?","jawapan":"Burung","pilihan":["Hamster","Burung","Kura-kura","Ikan"],"jenis":"Objektif","penerangan":"Palang Burung menunjukkan nilai 5.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-3","soalan":"Berapakah BEZA antara murid memelihara Kucing (14) dan Ikan (8)?","jawapan":"6","pilihan":["4","5","6","7"],"jenis":"Objektif","penerangan":"Beza = 14 - 8 = 6 orang.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-4","soalan":"Berapakah JUMLAH murid yang memelihara Arnab (10) dan Hamster (7)?","jawapan":"17","pilihan":["15","16","17","18"],"jenis":"Objektif","penerangan":"Jumlah = 10 + 7 = 17 orang.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-5","soalan":"Berapakah JUMLAH murid yang memelihara Ayam (12) dan Burung (5)?","jawapan":"17","pilihan":["15","16","17","18"],"jenis":"Objektif","penerangan":"12 + 5 = 17.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-6","soalan":"Berapakah BEZA antara Ayam (12) dan Hamster (7)?","jawapan":"5","pilihan":["3","4","5","6"],"jenis":"Objektif","penerangan":"12 - 7 = 5.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-M-7","soalan":"Haiwan manakah yang dipelihara KURANG daripada 6 orang murid?","jawapan":"Burung & Kura-kura","pilihan":["Burung & Kura-kura","Arnab & Ayam","Ikan & Hamster","Kucing & Ayam"],"jenis":"Objektif","penerangan":"Burung (5) dan Kura-kura (3) kurang daripada 6.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}}],"T2_H":[{"id":"bm-Y2-8-T2-H-1","soalan":"Berapakah BEZA antara haiwan terbanyak (Kucing = 14) dan tersedikit (Kura-kura = 3)?","jawapan":"11","pilihan":[],"jenis":"Isi Kosong","penerangan":"Beza = 14 - 3 = 11 orang.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-H-2","soalan":"Haiwan manakah yang mempunyai bilangan LEBIH daripada 9 orang murid?","jawapan":"Kucing, Ayam & Arnab","pilihan":["Burung & Kura-kura","Kucing, Ayam & Arnab","Hamster & Ikan","Ikan & Burung"],"jenis":"Objektif","penerangan":"Kucing (14), Ayam (12), dan Arnab (10) semuanya lebih daripada 9.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-H-3","soalan":"Pilih susunan haiwan daripada TERBANYAK kepada TERSEDIKIT:","jawapan":"Kucing, Ayam, Arnab, Ikan, Hamster, Burung, Kura-kura","pilihan":["Kucing, Ayam, Arnab, Ikan, Hamster, Burung, Kura-kura","Kura-kura, Burung, Hamster, Ikan, Arnab, Ayam, Kucing","Kucing, Arnab, Ayam, Ikan, Hamster, Burung, Kura-kura","Ayam, Kucing, Arnab, Ikan, Hamster, Burung, Kura-kura"],"jenis":"Objektif","penerangan":"14 > 12 > 10 > 8 > 7 > 5 > 3.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-H-4","soalan":"Kira JUMLAH KESELURUHAN murid bagi kesemua 7 jenis haiwan peliharaan ini.","jawapan":"59","pilihan":[],"jenis":"Isi Kosong","penerangan":"14 + 8 + 10 + 5 + 3 + 7 + 12 = 59 orang murid.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-H-5","soalan":"Pernyataan manakah yang BENAR mengenai carta haiwan di atas?","jawapan":"Ayam lebih banyak daripada Arnab","pilihan":["Hamster lebih banyak daripada Arnab","Burung paling sedikit dipelihara","Ayam lebih banyak daripada Arnab","Ikan sama banyak dengan Kucing"],"jenis":"Objektif","penerangan":"Ayam (12) lebih banyak daripada Arnab (10).","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}},{"id":"bm-Y2-8-T2-H-6","soalan":"Jika 2 orang murid membebaskan burung mereka, berapakah baki murid yang memelihara Burung?","jawapan":"3","pilihan":["2","3","4","5"],"jenis":"Objektif","penerangan":"5 - 2 = 3 orang murid.","graphic2":{"kind":"barchart","title":"Haiwan Peliharaan Murid 2 Melati","data":[{"label":"Kucing","val":14},{"label":"Ikan","val":8},{"label":"Arnab","val":10},{"label":"Burung","val":5},{"label":"Kura-kura","val":3},{"label":"Hamster","val":7},{"label":"Ayam","val":12}]}}],"T3_S":[{"id":"bm-Y2-8-T3-S-1","soalan":"Buah yang PALING BANYAK dijual di kantin ialah ________.","jawapan":"Pisang","pilihan":["Pisang","Oren","Epal","Tembikai"],"jenis":"Objektif","penerangan":"Pisang mempunyai jualan tertinggi iaitu 24 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-2","soalan":"Buah yang PALING SEDIKIT dijual ialah ________.","jawapan":"Durian","pilihan":["Mangga","Durian","Anggur","Tembikai"],"jenis":"Objektif","penerangan":"Durian paling sedikit dijual iaitu 6 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-3","soalan":"Lengkapkan: Jualan buah Epal ialah ________ biji.","jawapan":"18","pilihan":[],"jenis":"Isi Kosong","penerangan":"Palang Epal menunjukkan 18 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-4","soalan":"Lengkapkan: Jualan buah Oren ialah ________ biji.","jawapan":"20","pilihan":[],"jenis":"Isi Kosong","penerangan":"Palang Oren menunjukkan 20 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-5","soalan":"Lengkapkan: Jualan buah Tembikai ialah ________ biji.","jawapan":"12","pilihan":["10","12","14","16"],"jenis":"Objektif","penerangan":"Palang Tembikai bernilai 12.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-6","soalan":"Lengkapkan: Jualan buah Durian ialah ________ biji.","jawapan":"6","pilihan":[],"jenis":"Isi Kosong","penerangan":"Durian bernilai 6 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-S-7","soalan":"Lengkapkan: Buah kedua paling banyak dijual ialah ________.","jawapan":"Oren","pilihan":["Oren","Epal","Pisang","Anggur"],"jenis":"Objektif","penerangan":"Oren (20 biji) berada di tangga kedua selepas Pisang (24 biji).","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}}],"T3_M":[{"id":"bm-Y2-8-T3-M-1","soalan":"Buah Pisang dijual LEBIH BANYAK daripada buah ________.","jawapan":"Kesemua buah lain","pilihan":["Kesemua buah lain","Tiada buah","Epal sahaja","Oren sahaja"],"jenis":"Objektif","penerangan":"Pisang (24 biji) adalah yang paling tinggi berbanding semua buah.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-M-2","soalan":"Lengkapkan: Beza jualan antara Pisang (24) dan Durian (6) ialah ________ biji.","jawapan":"18","pilihan":["12","15","18","20"],"jenis":"Objektif","penerangan":"24 - 6 = 18 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-M-3","soalan":"Lengkapkan: Jumlah jualan Epal (18) dan Anggur (15) ialah ________ biji.","jawapan":"33","pilihan":[],"jenis":"Isi Kosong","penerangan":"18 + 15 = 33 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-M-4","soalan":"Buah yang dijual TEPAT 9 biji ialah ________.","jawapan":"Mangga","pilihan":["Mangga","Durian","Tembikai","Anggur"],"jenis":"Objektif","penerangan":"Palang Mangga menunjukkan nilai 9.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-M-5","soalan":"Lengkapkan: Jualan buah Anggur ialah ________ biji.","jawapan":"15","pilihan":[],"jenis":"Isi Kosong","penerangan":"Anggur bernilai 15 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-M-6","soalan":"Lengkapkan: Jumlah jualan Durian (6) dan Mangga (9) ialah ________ biji.","jawapan":"15","pilihan":["13","14","15","16"],"jenis":"Objektif","penerangan":"6 + 9 = 15 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}}],"T3_H":[{"id":"bm-Y2-8-T3-H-1","soalan":"Lengkapkan: Beza jualan Oren (20) dan Mangga (9) ialah ________ biji.","jawapan":"11","pilihan":[],"jenis":"Isi Kosong","penerangan":"20 - 9 = 11 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-2","soalan":"Lengkapkan: Dua jenis buah yang jumlah jualannya 30 biji ialah ________.","jawapan":"Epal (18) & Tembikai (12)","pilihan":["Epal (18) & Tembikai (12)","Pisang (24) & Durian (6)","Oren (20) & Mangga (9)","Anggur (15) & Mangga (9)"],"jenis":"Objektif","penerangan":"18 + 12 = 30 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-3","soalan":"Lengkapkan ayat: Buah Anggur (15) dijual KURANG daripada buah ________.","jawapan":"Pisang (24), Oren (20) & Epal (18)","pilihan":["Pisang (24), Oren (20) & Epal (18)","Durian (6) & Mangga (9)","Tembikai (12) sahaja","Durian sahaja"],"jenis":"Objektif","penerangan":"Pisang (24), Oren (20), dan Epal (18) semuanya lebih daripada Anggur (15).","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-4","soalan":"Lengkapkan: Beza jualan Pisang (24) dan Oren (20) ialah ________ biji.","jawapan":"4","pilihan":["2","3","4","5"],"jenis":"Objektif","penerangan":"24 - 20 = 4 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-5","soalan":"Lengkapkan: Jumlah jualan Tembikai (12), Mangga (9) dan Durian (6) ialah ________ biji.","jawapan":"27","pilihan":[],"jenis":"Isi Kosong","penerangan":"12 + 9 + 6 = 27 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-6","soalan":"Pilih penyataan yang TEPAT melengkapkan ayat: \"Jualan buah Tembikai (12) adalah ________ daripada Durian (6).\"","jawapan":"Dua kali ganda","pilihan":["Dua kali ganda","Sama banyak","Kurang separuh","Tiga kali ganda"],"jenis":"Objektif","penerangan":"12 ÷ 6 = 2 (dua kali ganda).","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}},{"id":"bm-Y2-8-T3-H-7","soalan":"Kira JUMLAH KESELURUHAN jualan ketujuh-tujuh jenis buah-buahan tersebut (dalam biji).","jawapan":"104","pilihan":[],"jenis":"Isi Kosong","penerangan":"18 + 24 + 12 + 9 + 6 + 15 + 20 = 104 biji.","graphic2":{"kind":"barchart","title":"Jualan Buah-Buahan di Kantin (Biji)","data":[{"label":"Epal","val":18},{"label":"Pisang","val":24},{"label":"Tembikai","val":12},{"label":"Mangga","val":9},{"label":"Durian","val":6},{"label":"Anggur","val":15},{"label":"Oren","val":20}]}}],"T4_S":[{"id":"bm-Y2-8-T4-S-1","soalan":"Dalam satu tinjauan, 8 murid suka warna Merah dan 6 murid suka Warna Biru. Berapakah jumlah murid?","jawapan":"14","pilihan":["12","13","14","15"],"jenis":"Objektif","penerangan":"Jumlah = 8 + 6 = 14 orang murid.","graphic2":{"kind":"text_only","text":"Merah = 8 | Biru = 6 | Jumlah = ?"}},{"id":"bm-Y2-8-T4-S-2","soalan":"Siti kumpul 15 guli, Ali kumpul 9 guli. Berapakah BEZA guli mereka?","jawapan":"6","pilihan":["4","5","6","7"],"jenis":"Objektif","penerangan":"Beza = 15 - 9 = 6 biji guli.","graphic2":{"kind":"text_only","text":"Siti = 15 | Ali = 9 | Beza = ?"}},{"id":"bm-Y2-8-T4-S-3","soalan":"Dalam jadual gundal, kumpulan gundal menunjukkan 卌 卌 卌. Berapakah jumlahnya?","jawapan":"15","pilihan":[],"jenis":"Isi Kosong","penerangan":"5 + 5 + 5 = 15.","graphic2":{"kind":"tally","count":15}},{"id":"bm-Y2-8-T4-S-4","soalan":"Terdapat 9 mainan di dalam kotak A dan 7 di dalam kotak B. Berapakah jumlah mainan?","jawapan":"16","pilihan":[],"jenis":"Isi Kosong","penerangan":"9 + 7 = 16 mainan.","graphic2":{"kind":"text_only","text":"Kotak A = 9 | Kotak B = 7 | Jumlah = ?"}},{"id":"bm-Y2-8-T4-S-5","soalan":"Manakah ayat matematik yang betul untuk mencari BEZA antara 18 dengan 7?","jawapan":"18 - 7 = 11","pilihan":["18 + 7 = 25","18 - 7 = 11","18 × 7 = 126","18 ÷ 7 = 2"],"jenis":"Objektif","penerangan":"Kata kunci \"Beza\" menggunakan operasi tolak (-).","graphic2":{"kind":"text_only","text":"Cari Beza antara 18 dan 7"}},{"id":"bm-Y2-8-T4-S-6","soalan":"Apakah operasi matematik yang digunakan untuk mencari JUMLAH KESELURUHAN data?","jawapan":"Tambah (+)","pilihan":["Tambah (+)","Tolak (-)","Bahagi (÷)","Darab (×)"],"jenis":"Objektif","penerangan":"Mencari jumlah keseluruhan menggunakan operasi tambah (+)."}],"T4_M":[{"id":"bm-Y2-8-T4-M-1","soalan":"Carta menunjukkan 20 biji kek dijual. Jika Kek Coklat = 12 biji, berapakah bilangan Kek Pandan?","jawapan":"8","pilihan":[],"jenis":"Isi Kosong","penerangan":"Kek Pandan = 20 - 12 = 8 biji kek.","graphic2":{"kind":"text_only","text":"Jumlah Kek = 20 | Coklat = 12 | Pandan = ?"}},{"id":"bm-Y2-8-T4-M-2","soalan":"Dalam piktograf, 1 simbol 🍎 = 3 biji epal. Jika Abu ada 4 simbol, berapakah jumlah epalnya?","jawapan":"12","pilihan":["7","10","12","15"],"jenis":"Objektif","penerangan":"4 × 3 = 12 biji epal.","graphic2":{"kind":"pictograph_key","icon":"🍎","count":4,"key":3}},{"id":"bm-Y2-8-T4-M-3","soalan":"Di kedai buku, 18 buku cerita dijual pada waktu pagi dan 14 pada waktu petang. Berapakah jumlah buku dijual?","jawapan":"32","pilihan":["30","31","32","34"],"jenis":"Objektif","penerangan":"18 + 14 = 32 buah buku.","graphic2":{"kind":"text_only","text":"Pagi = 18 | Petang = 14 | Jumlah = ?"}},{"id":"bm-Y2-8-T4-M-4","soalan":"Adam kumpul 25 setem. Lim kumpul 17 setem. Berapakah beza setem mereka?","jawapan":"8","pilihan":[],"jenis":"Isi Kosong","penerangan":"25 - 17 = 8 setem.","graphic2":{"kind":"text_only","text":"Adam = 25 | Lim = 17 | Beza = ?"}},{"id":"bm-Y2-8-T4-M-5","soalan":"Jika 1 simbol 🎁 = 5 hadiah. Berapakah simbol diperlukan untuk mewakili 20 hadiah?","jawapan":"4","pilihan":["2","3","4","5"],"jenis":"Objektif","penerangan":"20 ÷ 5 = 4 simbol.","graphic2":{"kind":"pictograph_key","icon":"🎁","count":4,"key":5}},{"id":"bm-Y2-8-T4-M-6","soalan":"Kira jumlah gundal murid gemar membaca: 卌 卌 卌 卌.","jawapan":"20","pilihan":[],"jenis":"Isi Kosong","penerangan":"5 × 4 = 20 orang murid.","graphic2":{"kind":"tally","count":20}},{"id":"bm-Y2-8-T4-M-7","soalan":"Pada hari Isnin, 22 murid hadir perpustakaan. Hari Selasa, 28 murid hadir. Berapakah jumlah kehadiran 2 hari itu?","jawapan":"50","pilihan":["48","50","52","54"],"jenis":"Objektif","penerangan":"22 + 28 = 50 orang murid.","graphic2":{"kind":"text_only","text":"Isnin = 22 | Selasa = 28 | Jumlah = ?"}},{"id":"bm-Y2-8-T4-M-8","soalan":"Pak Cik Leman ada 38 ekor ayam. Dia menjual 15 ekor. Berapakah baki ayamnya?","jawapan":"23","pilihan":[],"jenis":"Isi Kosong","penerangan":"38 - 15 = 23 ekor ayam.","graphic2":{"kind":"text_only","text":"Mula = 38 | Jual = 15 | Baki = ?"}}],"T4_H":[{"id":"bm-Y2-8-T4-H-1","soalan":"Kelas 2 Amanah ada 30 orang murid. 14 naik Bas, 10 naik Kereta, baki jalan kaki. Berapakah jalan kaki?","jawapan":"6","pilihan":["4","6","8","10"],"jenis":"Objektif","penerangan":"Jalan kaki = 30 - 14 - 10 = 6 orang.","graphic2":{"kind":"text_only","text":"Jumlah = 30 | Bas = 14 | Kereta = 10 | Jalan Kaki = ?"}},{"id":"bm-Y2-8-T4-H-2","soalan":"Jadual menunjukkan 35 orang murid memilih sukan. Bola Sepak = 15, Badminton = 12. Berapakah murid memilih Renang?","jawapan":"8","pilihan":["6","7","8","9"],"jenis":"Objektif","penerangan":"Renang = 35 - 15 - 12 = 8 orang murid.","graphic2":{"kind":"text_only","text":"Jumlah = 35 | Bola Sepak = 15 | Badminton = 12 | Renang = ?"}},{"id":"bm-Y2-8-T4-H-3","soalan":"Sebuah kedai menjual 40 botol jus. Jus Epal = 15, Jus Oren = 15. Berapakah Jus Mangga yang dijual?","jawapan":"10","pilihan":["8","10","12","15"],"jenis":"Objektif","penerangan":"40 - 15 - 15 = 10 botol.","graphic2":{"kind":"text_only","text":"Jumlah = 40 | Epal = 15 | Oren = 15 | Mangga = ?"}},{"id":"bm-Y2-8-T4-H-4","soalan":"Berapakah beza antara 50 dengan 23?","jawapan":"27","pilihan":[],"jenis":"Isi Kosong","penerangan":"50 - 23 = 27.","graphic2":{"kind":"text_only","text":"50 - 23 = ?"}},{"id":"bm-Y2-8-T4-H-5","soalan":"1 simbol ⭐️ mewakili 2 markah. Sarah mendapat 16 markah. Berapakah simbol ⭐️ yang diperoleh Sarah?","jawapan":"8","pilihan":["6","7","8","9"],"jenis":"Objektif","penerangan":"16 ÷ 2 = 8 simbol ⭐️.","graphic2":{"kind":"pictograph_key","icon":"⭐️","count":8,"key":2}},{"id":"bm-Y2-8-T4-H-6","soalan":"20 orang murid mendaftar kelab. Kelab Catur = 8, Kelab Robotik = 7, baki Kelab Seni. Berapakah murid Kelab Seni?","jawapan":"5","pilihan":["4","5","6","7"],"jenis":"Objektif","penerangan":"20 - 8 - 7 = 5 orang murid.","graphic2":{"kind":"text_only","text":"Jumlah = 20 | Catur = 8 | Robotik = 7 | Seni = ?"}}]}};const $=id=>document.getElementById(id); const names={S:'Senang',M:'Sederhana',H:'Susah'};let topic=DATA.topics[0],level='S',count=20,topicMode='mixed',questions=[],answers=[],index=0,started=0,elapsed=0,tick=null,locked=false,student={},soundOn=true,audioCtx;
+function show(view){for(let v of ['setup','quiz','result'])$(v+'-view').hidden=v!==view;window.scrollTo(0,0)}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function topicName(t){return t.name.replace(/^Topik \d+:\s*/,'')}
+$('quiz-mascot').src=document.querySelector('.hero-art img').src;
+function refreshSetup(){for(let b of $('topics').children)b.setAttribute('aria-pressed',String(b.dataset.code===topic.code));for(let b of $('levels').children)b.setAttribute('aria-pressed',String(b.dataset.value===level));for(let b of $('counts').children){b.setAttribute('aria-pressed',String(Number(b.dataset.value)===count));let max=DATA.bank[topic.code+'_'+level].length;b.textContent=Math.min(Number(b.dataset.value),max)+' · '+(b.dataset.value==='5'?I18N.demo:I18N.practice)}for(let b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.value===topicMode))}
+for(let t of DATA.topics){let b=document.createElement('button');b.type='button';b.className='topic';b.dataset.code=t.code;let sign=document.createElement('span');sign.className='sym';sign.textContent=t.icon||'🧩';let label=document.createElement('span');label.textContent=topicName(t);b.append(sign,label);b.onclick=()=>{topic=t;refreshSetup()};$('topics').append(b)}
+for(let b of $('levels').children)b.onclick=()=>{level=b.dataset.value;refreshSetup()};for(let b of $('counts').children)b.onclick=()=>{count=Number(b.dataset.value);refreshSetup()};for(let b of $('modes').children)b.onclick=()=>{topicMode=b.dataset.value;refreshSetup()};refreshSetup();$('mode-settings').hidden=!I18N.allowMode;
+function seconds(){return Math.floor((Date.now()-started)/1000)}function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function tone(ok){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=ok?660:210;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.15);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.16)}catch{}}
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Bunyi':'🔇 Senyap';$('sound').setAttribute('aria-pressed',soundOn)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Gunakan F11 untuk skrin penuh.')}};
+$('setup-form').onsubmit=e=>{e.preventDefault();student={name:$('name').value.trim(),class:$('class').value.trim(),school:$('school').value.trim()};if(!student.name||!student.class){alert('Isi nama dan kelas murid.');return}start()};
+function start(){questions=shuffle(DATA.bank[topic.code+'_'+level]).slice(0,count);answers=[];index=0;started=Date.now();elapsed=0;clearInterval(tick);$('timer').textContent='00:00';tick=setInterval(()=>$('timer').textContent=fmt(seconds()),300);show('quiz');renderQuestion()}
 
-            <!-- SCREEN 1: LOGIN / REGISTER -->
-            <section id="auth-screen" class="space-y-6 text-center max-w-md mx-auto py-6">
-                <div class="space-y-2">
-                    <h1 class="text-3xl font-extrabold text-indigo-900 font-fredoka">Selamat Datang ke Edu Kidz! 🎉</h1>
-                    <p class="text-gray-600 text-sm">Masukkan nama anda untuk mula bermain & kumpul markah dalam Pengurusan Data Tahun 2.</p>
-                </div>
+function renderVisualGraphic(q, interactiveState = null) {
+            const den = q.den;
+            const num = q.num;
+            const shape = q.shape;
 
-                <div class="bg-indigo-50 p-6 rounded-2xl border-2 border-indigo-200 space-y-4">
-                    <div>
-                        <label class="block text-left text-xs font-bold text-indigo-900 uppercase mb-1">Nama Pemain / Murid</label>
-                        <input type="text" id="player-name-input" placeholder="Contoh: Amir / Sarah" class="w-full px-4 py-3 rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none text-lg font-bold text-indigo-900">
-                    </div>
-                    <button onclick="loginUser()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 text-lg rounded-xl shadow-lg transform active:scale-95 transition">
-                        <i class="fa-solid fa-play"></i> Mula Main Sekarang!
-                    </button>
-                </div>
+            // Colors
+            const colorSelected = '#FF6B6B'; // Kid pink
+            const colorUnselected = '#FFF3BF'; // Light yellow slice
 
-                <!-- Leaderboard Preview -->
-                <div class="mt-8 text-left bg-yellow-50 p-4 rounded-2xl border border-yellow-300">
-                    <h3 class="font-bold text-indigo-900 text-sm flex items-center gap-2 mb-2">
-                        <i class="fa-solid fa-trophy text-yellow-500"></i> Carta Kedudukan Pemain
-                    </h3>
-                    <div id="auth-leaderboard" class="text-xs space-y-1 text-gray-700">
-                        <!-- Loaded dynamically -->
-                    </div>
-                </div>
-            </section>
+            if (shape === 'CIRCLE' || shape === 'PIZZA' || shape === 'CAKE') {
+                const radius = shape === 'PIZZA' ? 68 : 80;
+                const center = 100;
+                let slicesSvg = '';
 
-            <!-- SCREEN 2: DASHBOARD / SETUP -->
-            <section id="dashboard-screen" class="hidden space-y-6">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
-                    <div>
-                        <h2 class="text-2xl font-bold text-indigo-900 font-fredoka">Hai, <span id="dash-player-name" class="text-emerald-600">Pemain</span>! 👋</h2>
-                        <p class="text-xs text-gray-600">Pilih topik, tahap kesukaran, dan masa menjawab untuk memulakan cabaran!</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="showLeaderboardModal()" class="bg-yellow-400 hover:bg-yellow-500 text-indigo-950 font-bold px-4 py-2 rounded-xl shadow text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-trophy"></i> Carta Kedudukan
-                        </button>
-                    </div>
-                </div>
+                for (let i = 0; i < den; i++) {
+                    const startAngle = (i * 360 / den) * Math.PI / 180;
+                    const endAngle = ((i + 1) * 360 / den) * Math.PI / 180;
 
-                <!-- Selection Form -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    
-                    <!-- Topik Selection -->
-                    <div class="md:col-span-3 space-y-2">
-                        <label class="block font-bold text-indigo-900 text-sm uppercase"><i class="fa-solid fa-list-check"></i> 1. Pilih Kategori Topik</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button type="button" onclick="selectTopic(1, this)" class="topic-btn active bg-indigo-600 text-white p-4 rounded-2xl text-left border-2 border-indigo-700 shadow card-pop">
-                                <div class="font-bold text-base"><i class="fa-solid fa-square-poll-vertical mr-1"></i> Cara Kumpul Data</div>
-                                <div class="text-xs opacity-90 font-normal">Gundal, Jadual & Piktograf</div>
-                            </button>
-                            <button type="button" onclick="selectTopic(2, this)" class="topic-btn bg-white hover:bg-indigo-50 text-indigo-900 p-4 rounded-2xl text-left border-2 border-indigo-200 shadow card-pop">
-                                <div class="font-bold text-base"><i class="fa-solid fa-chart-column mr-1"></i> Kenali Carta Palang</div>
-                                <div class="text-xs text-gray-500 font-normal">Membaca tajuk, paksi & nilai palang</div>
-                            </button>
-                            <button type="button" onclick="selectTopic(3, this)" class="topic-btn bg-white hover:bg-indigo-50 text-indigo-900 p-4 rounded-2xl text-left border-2 border-indigo-200 shadow card-pop">
-                                <div class="font-bold text-base"><i class="fa-solid fa-pen-to-square mr-1"></i> Lengkapkan Ayat Penyataan</div>
-                                <div class="text-xs text-gray-500 font-normal">Mentafsir maklumat terbanyak/tersedikit</div>
-                            </button>
-                            <button type="button" onclick="selectTopic(4, this)" class="topic-btn bg-white hover:bg-indigo-50 text-indigo-900 p-4 rounded-2xl text-left border-2 border-indigo-200 shadow card-pop">
-                                <div class="font-bold text-base"><i class="fa-solid fa-brain mr-1"></i> Penyelesaian Masalah</div>
-                                <div class="text-xs text-gray-500 font-normal">Soalan reka cerita & KBAT Tahun 2</div>
-                            </button>
-                        </div>
-                    </div>
+                    const x1 = center + radius * Math.cos(startAngle);
+                    const y1 = center + radius * Math.sin(startAngle);
+                    const x2 = center + radius * Math.cos(endAngle);
+                    const y2 = center + radius * Math.sin(endAngle);
 
-                    <!-- Difficulty Selection -->
-                    <div class="space-y-2">
-                        <label class="block font-bold text-indigo-900 text-sm uppercase"><i class="fa-solid fa-gauge-high"></i> 2. Tahap Kesukaran</label>
-                        <select id="diff-select" class="w-full bg-white border-2 border-indigo-200 rounded-xl p-3 font-bold text-indigo-900 focus:outline-none focus:border-indigo-500">
-                            <option value="all" selected>Semua Tahap (Campuran)</option>
-                            <option value="easy">Mudah (Senang)</option>
-                            <option value="medium">Sederhana</option>
-                            <option value="hard">Sukar (KBAT)</option>
-                        </select>
-                    </div>
-
-                    <!-- Timer Selection -->
-                    <div class="space-y-2">
-                        <label class="block font-bold text-indigo-900 text-sm uppercase"><i class="fa-solid fa-stopwatch"></i> 3. Masa Menjawab</label>
-                        <select id="timer-select" class="w-full bg-white border-2 border-indigo-200 rounded-xl p-3 font-bold text-indigo-900 focus:outline-none focus:border-indigo-500">
-                            <option value="30">30 Saat / Soalan</option>
-                            <option value="60" selected>1 Minit / Soalan</option>
-                            <option value="0">Tiada Had Masa</option>
-                        </select>
-                    </div>
-
-                    <!-- Start Button -->
-                    <div class="flex items-end">
-                        <button onclick="startGame()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-indigo-950 font-black text-xl py-3 rounded-xl shadow-lg border-2 border-yellow-500 transform active:scale-95 transition">
-                            <i class="fa-solid fa-rocket mr-1"></i> MULA GAME!
-                        </button>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- SCREEN 3: GAMEPLAY -->
-            <section id="game-screen" class="hidden space-y-4">
-                
-                <!-- Game Header Info -->
-                <div class="flex justify-between items-center bg-indigo-900 text-white p-3 md:p-4 rounded-2xl shadow">
-                    <div class="flex items-center gap-3">
-                        <span class="bg-indigo-700 px-3 py-1 rounded-xl text-xs md:text-sm font-bold" id="q-number-badge">Soalan 1 / 20</span>
-                        <span class="bg-emerald-500 px-3 py-1 rounded-xl text-xs md:text-sm font-bold" id="score-badge">Markah: 0</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="text-xs text-indigo-200 font-bold hidden sm:inline">Masa:</div>
-                        <div id="timer-display" class="bg-red-500 px-3 py-1 rounded-xl text-xs md:text-sm font-black tracking-wider">01:00</div>
-                    </div>
-                </div>
-
-                <!-- Cognitive & Type Info Badge -->
-                <div class="flex justify-between text-xs text-gray-500 font-semibold px-1">
-                    <span id="cognitive-badge" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md">Aras: Mengingat</span>
-                    <span id="question-type-badge" class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md">Jenis: Objektif</span>
-                </div>
-
-                <!-- Visual Chart / Graphic Area -->
-                <div id="visual-box" class="bg-gradient-to-b from-sky-50 to-white border-2 border-sky-200 p-4 rounded-2xl text-center min-h-[180px] flex flex-col justify-center items-center shadow-inner overflow-x-auto">
-                    <!-- Dynamic Graphic (Bar Chart / Tally / Pictograph) -->
-                </div>
-
-                <!-- Question Text -->
-                <div id="question-text-box" class="text-base md:text-lg font-bold text-indigo-950 bg-amber-50 p-4 rounded-2xl border-l-4 border-amber-400">
-                    Sila tunggu, soalan sedang dimuatkan...
-                </div>
-
-                <!-- Interactive Answer Area -->
-                <div id="answer-area" class="pt-2">
-                    <!-- Dynamic rendering: MCQ, Input, Matching, etc. -->
-                </div>
-
-                <!-- Feedback Box -->
-                <div id="feedback-box" class="hidden p-4 rounded-2xl border-2 text-center font-bold text-sm"></div>
-
-                <!-- Next Button -->
-                <div class="flex justify-end pt-2">
-                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition">
-                        Soalan Seterusnya <i class="fa-solid fa-arrow-right ml-1"></i>
-                    </button>
-                </div>
-            </section>
-
-            <!-- SCREEN 4: SUMMARY & RESULTS -->
-            <section id="result-screen" class="hidden text-center space-y-6 py-6">
-                <div class="space-y-2">
-                    <div class="text-5xl">🏆</div>
-                    <h2 class="text-3xl font-black text-indigo-900 font-fredoka">Tahniah! Permainan Tamat!</h2>
-                    <p class="text-gray-600 text-sm">Berikut adalah keputusan pencapaian subtopik Data anda:</p>
-                </div>
-
-                <div class="bg-indigo-50 border-2 border-indigo-200 p-6 rounded-3xl max-w-sm mx-auto space-y-3 shadow-inner">
-                    <div class="text-gray-500 font-bold text-xs uppercase">Jumlah Markah</div>
-                    <div id="final-score" class="text-5xl font-black text-emerald-600">0 / 100</div>
-                    <div id="accuracy-rate" class="text-xs font-bold text-indigo-800">Ketepatan: 0%</div>
-                    <hr class="border-indigo-200">
-                    <div id="performance-feedback" class="text-sm font-extrabold text-indigo-900">
-                        Cemerlang! Anda seorang pakar Data!
-                    </div>
-                </div>
-
-                <div class="flex justify-center gap-3">
-                    <button onclick="goToDashboard()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg text-sm">
-                        <i class="fa-solid fa-rotate-right"></i> Main Lagi
-                    </button>
-                    <button onclick="showLeaderboardModal()" class="bg-yellow-400 hover:bg-yellow-500 text-indigo-950 font-extrabold px-6 py-3 rounded-xl shadow-lg text-sm">
-                        <i class="fa-solid fa-trophy"></i> Lihat Kedudukan
-                    </button>
-                </div>
-            </section>
-
-        </main>
-    </div>
-
-    <!-- MODAL: LEADERBOARD -->
-    <div id="leaderboard-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative">
-            <button onclick="closeLeaderboardModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
-                <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-            <h3 class="text-2xl font-black text-indigo-900 font-fredoka flex items-center gap-2">
-                <i class="fa-solid fa-trophy text-yellow-500"></i> Carta Kedudukan Murid
-            </h3>
-            <div class="max-h-60 overflow-y-auto space-y-2" id="full-leaderboard-list">
-                <!-- Leaderboard items inserted dynamically -->
-            </div>
-            <button onclick="closeLeaderboardModal()" class="w-full bg-indigo-600 text-white font-bold py-2 rounded-xl">Tutup</button>
-        </div>
-    </div>
-
-    <script>
-        // Global State variables
-        let currentUser = null;
-        let selectedTopic = 1;
-        let selectedDiff = 'all';
-        let timerConfig = 60;
-        let timerInterval = null;
-        let timeLeft = 60;
-        let currentQuestionIdx = 0;
-        let totalScore = 0;
-        let activeQuestions = [];
-
-        // Shared 7-item Datasets for consistent, high-variety questions
-        const petChart7 = {
-            kind: 'barchart',
-            title: 'Haiwan Peliharaan Murid 2 Melati',
-            data: [
-                {label: 'Kucing', val: 14},
-                {label: 'Ikan', val: 8},
-                {label: 'Arnab', val: 10},
-                {label: 'Burung', val: 5},
-                {label: 'Kura-kura', val: 3},
-                {label: 'Hamster', val: 7},
-                {label: 'Ayam', val: 12}
-            ]
-        };
-
-        const fruitChart7 = {
-            kind: 'barchart',
-            title: 'Jualan Buah-Buahan di Kantin (Biji)',
-            data: [
-                {label: 'Epal', val: 18},
-                {label: 'Pisang', val: 24},
-                {label: 'Tembikai', val: 12},
-                {label: 'Mangga', val: 9},
-                {label: 'Durian', val: 6},
-                {label: 'Anggur', val: 15},
-                {label: 'Oren', val: 20}
-            ]
-        };
-
-        // Complete Question Bank Database (Subtopic Data KSSR Semakan Tahun 2)
-        const questionBank = {
-            // TOPIK 1: Cara Kumpul Data (20 Soalan Unik)
-            1: [
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Apakah nilai gundal bagi simbol |||| ?', graphic: { kind: 'tally', count: 4 }, options: ['3', '4', '5', '6'], answer: '4', explain: 'Empat garisan tegak mewakili nombor 4.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Apakah nilai bagi satu kumpulan gundal lengkap 卌 ?', graphic: { kind: 'tally', count: 5 }, options: ['4', '5', '6', '10'], answer: '5', explain: 'Satu kumpulan gundal lengkap dengan garisan melintang mewakili nilai 5.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Berapakah bilangan Epal dalam gundal 卌 ||| ?', graphic: { kind: 'tally', count: 8 }, options: ['6', '7', '8', '9'], answer: '8', explain: 'Gundal 5 + 3 garisan tegak = 8.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Lihat ikon berikut: 🍎🍎🍎🍎🍎. Taip bilangan epal dalam nombor.', graphic: { kind: 'icons', icon: '🍎', count: 5 }, answer: '5', explain: 'Terdapat 5 biji epal.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Jika 1 simbol 🚗 mewakili 2 buah kereta. Berapakah jumlah kereta bagi 3 simbol 🚗🚗🚗?', graphic: { kind: 'pictograph_key', icon: '🚗', count: 3, key: 2 }, options: ['3', '5', '6', '8'], answer: '6', explain: '3 simbol × 2 = 6 buah kereta.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Berapakah nilai gundal 卌 卌 || ?', graphic: { kind: 'tally', count: 12 }, options: ['10', '11', '12', '14'], answer: '12', explain: '5 + 5 + 2 = 12.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Jika 1 simbol ⚽ mewakili 5 orang murid. Berapakah murid bagi 2 simbol ⚽⚽?', graphic: { kind: 'pictograph_key', icon: '⚽', count: 2, key: 5 }, answer: '10', explain: '2 simbol × 5 = 10 orang murid.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Manakah antara berikut adalah cara mengumpul data?', options: ['Gundal', 'Pembaris', 'Jam', 'Penimbang'], answer: 'Gundal', explain: 'Gundal, jadual, dan piktograf adalah cara mengumpul data.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Berapakah simbol gundal tegak untuk nombor 3?', options: ['|', '||', '|||', '||||'], answer: '|||', explain: 'Tiga garisan tegak ||| mewakili nombor 3.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Kira jumlah gundal berikut: 卌 卌 卌', graphic: { kind: 'tally', count: 15 }, answer: '15', explain: '5 + 5 + 5 = 15.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Apakah nama jadual yang menggunakan garisan untuk membilang data?', options: ['Carta Palang', 'Jadual Gundal', 'Piktograf', 'Peta Minda'], answer: 'Jadual Gundal', explain: 'Jadual gundal menggunakan garisan (tally marks) untuk membilang.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Manakah mewakili gundal bagi nombor 14?', options: ['卌 卌 ||||', '卌 卌 |||', '卌 卌 卌', '卌 ||||'], answer: '卌 卌 ||||', explain: '5 + 5 + 4 = 14.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Jika 1 simbol ⭐️ mewakili 4 mata. Berapakah mata untuk 4 simbol ⭐️⭐️⭐️⭐️?', graphic: { kind: 'pictograph_key', icon: '⭐️', count: 4, key: 4 }, answer: '16', explain: '4 × 4 = 16 mata.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Berapakah nilai gundal bagi 卌 | ?', graphic: { kind: 'tally', count: 6 }, options: ['5', '6', '7', '8'], answer: '6', explain: '5 + 1 = 6.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Bilangan kek dijual ialah 9. Manakah bentuk gundal yang betul?', options: ['卌 ||||', '卌 |||', '卌 卌', '|||| ||||'], answer: '卌 ||||', explain: '5 + 4 = 9.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Kira jumlah bunga: 🌸🌸🌸🌸🌸🌸🌸🌸. Tulis jawapan dalam angka.', graphic: { kind: 'icons', icon: '🌸', count: 8 }, answer: '8', explain: '8 kuntum bunga.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Dalam piktograf, 2 simbol 🐟 mewakili 10 ekor ikan. Berapakah nilai 1 simbol 🐟?', options: ['2', '4', '5', '10'], answer: '5', explain: '10 ÷ 2 = 5 ekor ikan setiap simbol.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Piktograf ialah perwakilan data yang menggunakan ________.', options: ['Simbol / Gambar', 'Garisan sahaja', 'Nombor sahaja', 'Warna sahaja'], answer: 'Simbol / Gambar', explain: 'Piktograf menggunakan gambar atau simbol untuk mewakili data.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Kira jumlah gundal: 卌 卌 卌 ||', graphic: { kind: 'tally', count: 17 }, answer: '17', explain: '5 + 5 + 5 + 2 = 17.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Ahmad mengumpul 20 biji guli. Berapakah kumpulan gundal lengkap 卌 yang dibentuk?', options: ['2', '3', '4', '5'], answer: '4', explain: '20 ÷ 5 = 4 kumpulan gundal lengkap.' }
-            ],
-
-            // TOPIK 2: Kenali Carta Palang (20 Soalan Unik Menggunakan Carta 7 Item)
-            2: [
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Berdasarkan carta palang, haiwan manakah yang PALING BANYAK dipelihara?', graphic: petChart7, options: ['Kucing', 'Ayam', 'Arnab', 'Ikan'], answer: 'Kucing', explain: 'Palang paling tinggi ialah Kucing dengan nilai 14.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Haiwan manakah yang PALING SEDIKIT dipelihara?', graphic: petChart7, options: ['Burung', 'Hamster', 'Kura-kura', 'Ikan'], answer: 'Kura-kura', explain: 'Palang paling rendah ialah Kura-kura dengan nilai 3.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Berapakah bilangan murid yang memelihara AYAM?', graphic: petChart7, options: ['10', '12', '14', '8'], answer: '12', explain: 'Palang Ayam menunjukkan nilai 12.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Berapakah bilangan murid yang memelihara ARNAB?', graphic: petChart7, answer: '10', explain: 'Ketinggian palang Arnab ialah 10.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'medium', question: 'Berapakah bilangan murid yang memelihara HAMSTER?', graphic: petChart7, answer: '7', explain: 'Palang Hamster berada pada paras nombor 7.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Haiwan manakah yang dipelihara oleh TEPAT 5 orang murid?', graphic: petChart7, options: ['Hamster', 'Burung', 'Kura-kura', 'Ikan'], answer: 'Burung', explain: 'Palang Burung menunjukkan nilai 5.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Berapakah BEZA antara murid memelihara Kucing (14) dan Ikan (8)?', graphic: petChart7, options: ['4', '5', '6', '7'], answer: '6', explain: 'Beza = 14 - 8 = 6 orang.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Berapakah JUMLAH murid yang memelihara Arnab (10) dan Hamster (7)?', graphic: petChart7, options: ['15', '16', '17', '18'], answer: '17', explain: 'Jumlah = 10 + 7 = 17 orang.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Berapakah BEZA antara haiwan terbanyak (Kucing = 14) dan tersedikit (Kura-kura = 3)?', graphic: petChart7, answer: '11', explain: 'Beza = 14 - 3 = 11 orang.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Haiwan manakah yang mempunyai bilangan LEBIH daripada 9 orang murid?', graphic: petChart7, options: ['Burung & Kura-kura', 'Kucing, Ayam & Arnab', 'Hamster & Ikan', 'Ikan & Burung'], answer: 'Kucing, Ayam & Arnab', explain: 'Kucing (14), Ayam (12), dan Arnab (10) semuanya lebih daripada 9.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Pilih susunan haiwan daripada TERBANYAK kepada TERSEDIKIT:', graphic: petChart7, options: ['Kucing, Ayam, Arnab, Ikan, Hamster, Burung, Kura-kura', 'Kura-kura, Burung, Hamster, Ikan, Arnab, Ayam, Kucing', 'Kucing, Arnab, Ayam, Ikan, Hamster, Burung, Kura-kura', 'Ayam, Kucing, Arnab, Ikan, Hamster, Burung, Kura-kura'], answer: 'Kucing, Ayam, Arnab, Ikan, Hamster, Burung, Kura-kura', explain: '14 > 12 > 10 > 8 > 7 > 5 > 3.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Apakah tajuk bagi carta palang haiwan di atas?', graphic: petChart7, options: ['Haiwan Peliharaan Murid 2 Melati', 'Sukan Kegemaran', 'Buah-Buahan Kantin', 'Cara Ke Sekolah'], answer: 'Haiwan Peliharaan Murid 2 Melati', explain: 'Tajuk carta terletak pada bahagian atas carta palang.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Berapakah bilangan murid yang memelihara IKAN?', graphic: petChart7, options: ['6', '7', '8', '9'], answer: '8', explain: 'Palang Ikan menunjukkan nilai 8.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Berapakah bilangan murid yang memelihara KURA-KURA?', graphic: petChart7, answer: '3', explain: 'Palang Kura-kura bernilai 3.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Berapakah JUMLAH murid yang memelihara Ayam (12) dan Burung (5)?', graphic: petChart7, options: ['15', '16', '17', '18'], answer: '17', explain: '12 + 5 = 17.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Berapakah BEZA antara Ayam (12) dan Hamster (7)?', graphic: petChart7, options: ['3', '4', '5', '6'], answer: '5', explain: '12 - 7 = 5.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Kira JUMLAH KESELURUHAN murid bagi kesemua 7 jenis haiwan peliharaan ini.', graphic: petChart7, answer: '59', explain: '14 + 8 + 10 + 5 + 3 + 7 + 12 = 59 orang murid.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Pernyataan manakah yang BENAR mengenai carta haiwan di atas?', graphic: petChart7, options: ['Hamster lebih banyak daripada Arnab', 'Burung paling sedikit dipelihara', 'Ayam lebih banyak daripada Arnab', 'Ikan sama banyak dengan Kucing'], answer: 'Ayam lebih banyak daripada Arnab', explain: 'Ayam (12) lebih banyak daripada Arnab (10).' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Haiwan manakah yang dipelihara KURANG daripada 6 orang murid?', graphic: petChart7, options: ['Burung & Kura-kura', 'Arnab & Ayam', 'Ikan & Hamster', 'Kucing & Ayam'], answer: 'Burung & Kura-kura', explain: 'Burung (5) dan Kura-kura (3) kurang daripada 6.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Jika 2 orang murid membebaskan burung mereka, berapakah baki murid yang memelihara Burung?', graphic: petChart7, options: ['2', '3', '4', '5'], answer: '3', explain: '5 - 2 = 3 orang murid.' }
-            ],
-
-            // TOPIK 3: Lengkapkan Ayat Penyataan Berdasarkan Gambar (20 Soalan Unik Menggunakan Carta 7 Buah)
-            3: [
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Buah yang PALING BANYAK dijual di kantin ialah ________.', graphic: fruitChart7, options: ['Pisang', 'Oren', 'Epal', 'Tembikai'], answer: 'Pisang', explain: 'Pisang mempunyai jualan tertinggi iaitu 24 biji.' },
-                { type: 'mcq', cognitive: 'Mengingat', diff: 'easy', question: 'Buah yang PALING SEDIKIT dijual ialah ________.', graphic: fruitChart7, options: ['Mangga', 'Durian', 'Anggur', 'Tembikai'], answer: 'Durian', explain: 'Durian paling sedikit dijual iaitu 6 biji.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Lengkapkan: Jualan buah Epal ialah ________ biji.', graphic: fruitChart7, answer: '18', explain: 'Palang Epal menunjukkan 18 biji.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Lengkapkan: Jualan buah Oren ialah ________ biji.', graphic: fruitChart7, answer: '20', explain: 'Palang Oren menunjukkan 20 biji.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Buah Pisang dijual LEBIH BANYAK daripada buah ________.', graphic: fruitChart7, options: ['Kesemua buah lain', 'Tiada buah', 'Epal sahaja', 'Oren sahaja'], answer: 'Kesemua buah lain', explain: 'Pisang (24 biji) adalah yang paling tinggi berbanding semua buah.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Lengkapkan: Beza jualan antara Pisang (24) dan Durian (6) ialah ________ biji.', graphic: fruitChart7, options: ['12', '15', '18', '20'], answer: '18', explain: '24 - 6 = 18 biji.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Lengkapkan: Jumlah jualan Epal (18) dan Anggur (15) ialah ________ biji.', graphic: fruitChart7, answer: '33', explain: '18 + 15 = 33 biji.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Lengkapkan: Jualan buah Tembikai ialah ________ biji.', graphic: fruitChart7, options: ['10', '12', '14', '16'], answer: '12', explain: 'Palang Tembikai bernilai 12.' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'medium', question: 'Buah yang dijual TEPAT 9 biji ialah ________.', graphic: fruitChart7, options: ['Mangga', 'Durian', 'Tembikai', 'Anggur'], answer: 'Mangga', explain: 'Palang Mangga menunjukkan nilai 9.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Lengkapkan: Beza jualan Oren (20) dan Mangga (9) ialah ________ biji.', graphic: fruitChart7, answer: '11', explain: '20 - 9 = 11 biji.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Lengkapkan: Dua jenis buah yang jumlah jualannya 30 biji ialah ________.', graphic: fruitChart7, options: ['Epal (18) & Tembikai (12)', 'Pisang (24) & Durian (6)', 'Oren (20) & Mangga (9)', 'Anggur (15) & Mangga (9)'], answer: 'Epal (18) & Tembikai (12)', explain: '18 + 12 = 30 biji.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Lengkapkan ayat: Buah Anggur (15) dijual KURANG daripada buah ________.', graphic: fruitChart7, options: ['Pisang (24), Oren (20) & Epal (18)', 'Durian (6) & Mangga (9)', 'Tembikai (12) sahaja', 'Durian sahaja'], answer: 'Pisang (24), Oren (20) & Epal (18)', explain: 'Pisang (24), Oren (20), dan Epal (18) semuanya lebih daripada Anggur (15).' },
-                { type: 'input', cognitive: 'Memahami', diff: 'easy', question: 'Lengkapkan: Jualan buah Durian ialah ________ biji.', graphic: fruitChart7, answer: '6', explain: 'Durian bernilai 6 biji.' },
-                { type: 'input', cognitive: 'Memahami', diff: 'medium', question: 'Lengkapkan: Jualan buah Anggur ialah ________ biji.', graphic: fruitChart7, answer: '15', explain: 'Anggur bernilai 15 biji.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Lengkapkan: Jumlah jualan Durian (6) dan Mangga (9) ialah ________ biji.', graphic: fruitChart7, options: ['13', '14', '15', '16'], answer: '15', explain: '6 + 9 = 15 biji.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Lengkapkan: Beza jualan Pisang (24) dan Oren (20) ialah ________ biji.', graphic: fruitChart7, options: ['2', '3', '4', '5'], answer: '4', explain: '24 - 20 = 4 biji.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Lengkapkan: Jumlah jualan Tembikai (12), Mangga (9) dan Durian (6) ialah ________ biji.', graphic: fruitChart7, answer: '27', explain: '12 + 9 + 6 = 27 biji.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Pilih penyataan yang TEPAT melengkapkan ayat: "Jualan buah Tembikai (12) adalah ________ daripada Durian (6)."', graphic: fruitChart7, options: ['Dua kali ganda', 'Sama banyak', 'Kurang separuh', 'Tiga kali ganda'], answer: 'Dua kali ganda', explain: '12 ÷ 6 = 2 (dua kali ganda).' },
-                { type: 'mcq', cognitive: 'Memahami', diff: 'easy', question: 'Lengkapkan: Buah kedua paling banyak dijual ialah ________.', graphic: fruitChart7, options: ['Oren', 'Epal', 'Pisang', 'Anggur'], answer: 'Oren', explain: 'Oren (20 biji) berada di tangga kedua selepas Pisang (24 biji).' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Kira JUMLAH KESELURUHAN jualan ketujuh-tujuh jenis buah-buahan tersebut (dalam biji).', graphic: fruitChart7, answer: '104', explain: '18 + 24 + 12 + 9 + 6 + 15 + 20 = 104 biji.' }
-            ],
-
-            // TOPIK 4: Penyelesaian Masalah & KBAT (20 Soalan Unik)
-            4: [
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Dalam satu tinjauan, 8 murid suka warna Merah dan 6 murid suka Warna Biru. Berapakah jumlah murid?', graphic: { kind: 'text_only', text: 'Merah = 8 | Biru = 6 | Jumlah = ?' }, options: ['12', '13', '14', '15'], answer: '14', explain: 'Jumlah = 8 + 6 = 14 orang murid.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Siti kumpul 15 guli, Ali kumpul 9 guli. Berapakah BEZA guli mereka?', graphic: { kind: 'text_only', text: 'Siti = 15 | Ali = 9 | Beza = ?' }, options: ['4', '5', '6', '7'], answer: '6', explain: 'Beza = 15 - 9 = 6 biji guli.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Carta menunjukkan 20 biji kek dijual. Jika Kek Coklat = 12 biji, berapakah bilangan Kek Pandan?', graphic: { kind: 'text_only', text: 'Jumlah Kek = 20 | Coklat = 12 | Pandan = ?' }, answer: '8', explain: 'Kek Pandan = 20 - 12 = 8 biji kek.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Dalam piktograf, 1 simbol 🍎 = 3 biji epal. Jika Abu ada 4 simbol, berapakah jumlah epalnya?', graphic: { kind: 'pictograph_key', icon: '🍎', count: 4, key: 3 }, options: ['7', '10', '12', '15'], answer: '12', explain: '4 × 3 = 12 biji epal.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Kelas 2 Amanah ada 30 orang murid. 14 naik Bas, 10 naik Kereta, baki jalan kaki. Berapakah jalan kaki?', graphic: { kind: 'text_only', text: 'Jumlah = 30 | Bas = 14 | Kereta = 10 | Jalan Kaki = ?' }, options: ['4', '6', '8', '10'], answer: '6', explain: 'Jalan kaki = 30 - 14 - 10 = 6 orang.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Dalam jadual gundal, kumpulan gundal menunjukkan 卌 卌 卌. Berapakah jumlahnya?', graphic: { kind: 'tally', count: 15 }, answer: '15', explain: '5 + 5 + 5 = 15.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Di kedai buku, 18 buku cerita dijual pada waktu pagi dan 14 pada waktu petang. Berapakah jumlah buku dijual?', graphic: { kind: 'text_only', text: 'Pagi = 18 | Petang = 14 | Jumlah = ?' }, options: ['30', '31', '32', '34'], answer: '32', explain: '18 + 14 = 32 buah buku.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Adam kumpul 25 setem. Lim kumpul 17 setem. Berapakah beza setem mereka?', graphic: { kind: 'text_only', text: 'Adam = 25 | Lim = 17 | Beza = ?' }, answer: '8', explain: '25 - 17 = 8 setem.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Jadual menunjukkan 35 orang murid memilih sukan. Bola Sepak = 15, Badminton = 12. Berapakah murid memilih Renang?', graphic: { kind: 'text_only', text: 'Jumlah = 35 | Bola Sepak = 15 | Badminton = 12 | Renang = ?' }, options: ['6', '7', '8', '9'], answer: '8', explain: 'Renang = 35 - 15 - 12 = 8 orang murid.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Jika 1 simbol 🎁 = 5 hadiah. Berapakah simbol diperlukan untuk mewakili 20 hadiah?', graphic: { kind: 'pictograph_key', icon: '🎁', count: 4, key: 5 }, options: ['2', '3', '4', '5'], answer: '4', explain: '20 ÷ 5 = 4 simbol.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Terdapat 9 mainan di dalam kotak A dan 7 di dalam kotak B. Berapakah jumlah mainan?', graphic: { kind: 'text_only', text: 'Kotak A = 9 | Kotak B = 7 | Jumlah = ?' }, answer: '16', explain: '9 + 7 = 16 mainan.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Manakah ayat matematik yang betul untuk mencari BEZA antara 18 dengan 7?', graphic: { kind: 'text_only', text: 'Cari Beza antara 18 dan 7' }, options: ['18 + 7 = 25', '18 - 7 = 11', '18 × 7 = 126', '18 ÷ 7 = 2'], answer: '18 - 7 = 11', explain: 'Kata kunci "Beza" menggunakan operasi tolak (-).' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: 'Sebuah kedai menjual 40 botol jus. Jus Epal = 15, Jus Oren = 15. Berapakah Jus Mangga yang dijual?', graphic: { kind: 'text_only', text: 'Jumlah = 40 | Epal = 15 | Oren = 15 | Mangga = ?' }, options: ['8', '10', '12', '15'], answer: '10', explain: '40 - 15 - 15 = 10 botol.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Kira jumlah gundal murid gemar membaca: 卌 卌 卌 卌.', graphic: { kind: 'tally', count: 20 }, answer: '20', explain: '5 × 4 = 20 orang murid.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Pada hari Isnin, 22 murid hadir perpustakaan. Hari Selasa, 28 murid hadir. Berapakah jumlah kehadiran 2 hari itu?', graphic: { kind: 'text_only', text: 'Isnin = 22 | Selasa = 28 | Jumlah = ?' }, options: ['48', '50', '52', '54'], answer: '50', explain: '22 + 28 = 50 orang murid.' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'hard', question: 'Berapakah beza antara 50 dengan 23?', graphic: { kind: 'text_only', text: '50 - 23 = ?' }, answer: '27', explain: '50 - 23 = 27.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: '1 simbol ⭐️ mewakili 2 markah. Sarah mendapat 16 markah. Berapakah simbol ⭐️ yang diperoleh Sarah?', graphic: { kind: 'pictograph_key', icon: '⭐️', count: 8, key: 2 }, options: ['6', '7', '8', '9'], answer: '8', explain: '16 ÷ 2 = 8 simbol ⭐️.' },
-                { type: 'mcq', cognitive: 'Mengaplikasi', diff: 'easy', question: 'Apakah operasi matematik yang digunakan untuk mencari JUMLAH KESELURUHAN data?', options: ['Tambah (+)', 'Tolak (-)', 'Bahagi (÷)', 'Darab (×)'], answer: 'Tambah (+)', explain: 'Mencari jumlah keseluruhan menggunakan operasi tambah (+).' },
-                { type: 'input', cognitive: 'Mengaplikasi', diff: 'medium', question: 'Pak Cik Leman ada 38 ekor ayam. Dia menjual 15 ekor. Berapakah baki ayamnya?', graphic: { kind: 'text_only', text: 'Mula = 38 | Jual = 15 | Baki = ?' }, answer: '23', explain: '38 - 15 = 23 ekor ayam.' },
-                { type: 'mcq', cognitive: 'Menganalisis', diff: 'hard', question: '20 orang murid mendaftar kelab. Kelab Catur = 8, Kelab Robotik = 7, baki Kelab Seni. Berapakah murid Kelab Seni?', graphic: { kind: 'text_only', text: 'Jumlah = 20 | Catur = 8 | Robotik = 7 | Seni = ?' }, options: ['4', '5', '6', '7'], answer: '5', explain: '20 - 8 - 7 = 5 orang murid.' }
-            ]
-        };
-
-        // On Load initialization
-        window.addEventListener('DOMContentLoaded', () => {
-            checkExistingSession();
-            renderAuthLeaderboard();
-        });
-
-        // Auth Logic
-        function loginUser() {
-            const nameInput = document.getElementById('player-name-input').value.trim();
-            if (!nameInput) {
-                alert('Sila masukkan nama anda terlebih dahulu!');
-                return;
-            }
-            currentUser = nameInput;
-            schoolStorage.setItem('edukidz_user', currentUser);
-            
-            // Save initial leaderboard record if new user
-            let leaderboard = JSON.parse(schoolStorage.getItem('edukidz_leaderboard') || '[]');
-            if (!leaderboard.find(u => u.name.toLowerCase() === currentUser.toLowerCase())) {
-                leaderboard.push({ name: currentUser, score: 0, date: new Date().toLocaleDateString() });
-                schoolStorage.setItem('edukidz_leaderboard', JSON.stringify(leaderboard));
-            }
-
-            updateUserUI();
-            goToDashboard();
-        }
-
-        function logout() {
-            currentUser = null;
-            schoolStorage.removeItem('edukidz_user');
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('dashboard-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('user-status-bar').classList.add('hidden');
-            renderAuthLeaderboard();
-        }
-
-        function checkExistingSession() {
-            const saved = schoolStorage.getItem('edukidz_user');
-            if (saved) {
-                currentUser = saved;
-                updateUserUI();
-                goToDashboard();
-            }
-        }
-
-        function updateUserUI() {
-            document.getElementById('user-status-bar').classList.remove('hidden');
-            document.getElementById('current-user-name').innerHTML = `<i class="fa-solid fa-user-circle"></i> ${currentUser}`;
-            document.getElementById('dash-player-name').innerText = currentUser;
-        }
-
-        function goToDashboard() {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('dashboard-screen').classList.remove('hidden');
-        }
-
-        function selectTopic(topicId, btnElement) {
-            selectedTopic = topicId;
-            document.querySelectorAll('.topic-btn').forEach(b => {
-                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-700');
-                b.classList.add('bg-white', 'text-indigo-900', 'border-indigo-200');
-            });
-            btnElement.classList.remove('bg-white', 'text-indigo-900', 'border-indigo-200');
-            btnElement.classList.add('bg-indigo-600', 'text-white', 'border-indigo-700');
-        }
-
-        // Start Game Workflow
-        function startGame() {
-            selectedDiff = document.getElementById('diff-select').value;
-            timerConfig = parseInt(document.getElementById('timer-select').value);
-
-            let baseQuestions = questionBank[selectedTopic] || questionBank[1];
-            
-            // Filter by difficulty if specified and sufficient
-            let filtered = baseQuestions;
-            if (selectedDiff !== 'all') {
-                let match = baseQuestions.filter(q => q.diff === selectedDiff);
-                if (match.length >= 5) {
-                    filtered = match;
-                }
-            }
-
-            // Shuffle questions randomly to prevent repetition
-            let shuffled = [...filtered].sort(() => Math.random() - 0.5);
-            
-            // Select up to 20 unique questions for this session
-            activeQuestions = shuffled.slice(0, 20);
-
-            currentQuestionIdx = 0;
-            totalScore = 0;
-
-            document.getElementById('dashboard-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('hidden');
-
-            renderQuestion();
-        }
-
-        // Render Current Question
-        function renderQuestion() {
-            clearInterval(timerInterval);
-            document.getElementById('feedback-box').classList.add('hidden');
-            document.getElementById('next-btn').classList.add('hidden');
-
-            const q = activeQuestions[currentQuestionIdx];
-
-            // Badge updates
-            document.getElementById('q-number-badge').innerText = `Soalan ${currentQuestionIdx + 1} / ${activeQuestions.length}`;
-            document.getElementById('score-badge').innerText = `Markah: ${totalScore}`;
-            document.getElementById('cognitive-badge').innerText = `Aras: ${q.cognitive}`;
-            document.getElementById('question-type-badge').innerText = `Jenis: ${q.type === 'mcq' ? 'Objektif' : 'Isi Tempat Kosong'}`;
-
-            // Visual Graphic rendering
-            renderVisualGraphic(q.graphic);
-
-            // Question Text
-            document.getElementById('question-text-box').innerText = q.question;
-
-            // Render Answer Options / Input
-            const answerArea = document.getElementById('answer-area');
-            answerArea.innerHTML = '';
-
-            if (q.type === 'mcq') {
-                const grid = document.createElement('div');
-                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-                q.options.forEach(opt => {
-                    const btn = document.createElement('button');
-                    btn.className = 'bg-white hover:bg-indigo-50 text-indigo-900 font-extrabold p-4 rounded-xl border-2 border-indigo-200 shadow text-left card-pop text-base flex justify-between items-center';
-                    btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle"></i>`;
-                    btn.onclick = () => checkAnswer(opt, btn);
-                    grid.appendChild(btn);
-                });
-                answerArea.appendChild(grid);
-            } else if (q.type === 'input') {
-                const box = document.createElement('div');
-                box.className = 'flex flex-col sm:flex-row gap-3 max-w-md mx-auto';
-                box.innerHTML = `
-                    <input type="text" id="user-text-input" placeholder="Taip jawapan angka di sini..." class="w-full p-3 rounded-xl border-2 border-indigo-300 font-bold text-center text-lg text-indigo-900 focus:outline-none focus:border-indigo-600">
-                    <button onclick="checkInputAnswer()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-6 py-3 rounded-xl shadow">Hantar</button>
-                `;
-                answerArea.appendChild(box);
-            }
-
-            // Start Timer
-            if (timerConfig > 0) {
-                timeLeft = timerConfig;
-                updateTimerDisplay();
-                timerInterval = setInterval(() => {
-                    timeLeft--;
-                    updateTimerDisplay();
-                    if (timeLeft <= 0) {
-                        clearInterval(timerInterval);
-                        handleTimeout();
+                    let isFilled = false;
+                    if (interactiveState) {
+                        isFilled = interactiveState.includes(i);
+                    } else {
+                        isFilled = i < num;
                     }
-                }, 1000);
-            } else {
-                document.getElementById('timer-display').innerText = "TIADA HAD";
-            }
-        }
 
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60);
-            const secs = timeLeft % 60;
-            document.getElementById('timer-display').innerText = 
-                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        }
+                    const fillColor = isFilled ? colorSelected : colorUnselected;
+                    const pathData = `M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`;
 
-        // Render Graphic SVG/HTML Diagrams dynamically
-        function renderVisualGraphic(graphic) {
-            const visualBox = document.getElementById('visual-box');
-            visualBox.innerHTML = '';
+                    const interactiveClass = q.mode === 'INTERACTIVE_COLOR' ? 'interactive-slice' : '';
+                    const clickAttr = q.mode === 'INTERACTIVE_COLOR' ? `onclick="toggleSliceClick(${i})"` : '';
 
-            if (!graphic) return;
-
-            if (graphic.kind === 'tally') {
-                let html = '<div class="flex items-center gap-2 flex-wrap justify-center">';
-                let fullGroups = Math.floor(graphic.count / 5);
-                let remainder = graphic.count % 5;
-                for (let i = 0; i < fullGroups; i++) {
-                    html += `<span class="tally-mark text-2xl font-black">卌</span>`;
+                    slicesSvg += `<path d="${pathData}" fill="${fillColor}" stroke="#2B2D42" stroke-width="4" class="${interactiveClass}" ${clickAttr} />`;
+                    
+                    // To make pizza realistic, add toppings
+                    if (shape === 'PIZZA' && isFilled) {
+                        const midAngle = (startAngle + endAngle) / 2;
+                        const tx = center + (radius * 0.5) * Math.cos(midAngle);
+                        const ty = center + (radius * 0.5) * Math.sin(midAngle);
+                        slicesSvg += `<circle cx="${tx}" cy="${ty}" r="6" fill="#D90429"/>`;
+                    }
                 }
-                if (remainder > 0) {
-                    html += `<span class="tally-mark text-2xl font-black">${'|'.repeat(remainder)}</span>`;
-                }
-                html += '</div>';
-                visualBox.innerHTML = html;
-            } else if (graphic.kind === 'icons') {
-                visualBox.innerHTML = `<div class="text-4xl tracking-widest">${graphic.icon.repeat(graphic.count)}</div>`;
-            } else if (graphic.kind === 'barchart') {
-                let maxVal = Math.max(...graphic.data.map(d => d.val)) + 3;
-                let chartTitle = graphic.title ? `<div class="font-bold text-indigo-900 text-xs sm:text-sm mb-2 bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200">${graphic.title}</div>` : '';
-                let chartHtml = chartTitle + '<div class="flex items-end justify-center gap-1.5 sm:gap-3 h-44 w-full max-w-2xl border-b-2 border-indigo-900 pb-1 px-1 overflow-x-auto">';
-                
-                let barColors = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-sky-500', 'bg-purple-500', 'bg-teal-500'];
-                
-                graphic.data.forEach((item, idx) => {
-                    let heightPct = (item.val / maxVal) * 100;
-                    let colorClass = barColors[idx % barColors.length];
-                    chartHtml += `
-                        <div class="flex flex-col items-center flex-1 min-w-[34px] sm:min-w-[44px] h-full justify-end">
-                            <span class="text-[10px] sm:text-xs font-bold text-indigo-900 mb-1">${item.val}</span>
-                            <div class="w-full ${colorClass} rounded-t-md sm:rounded-t-lg shadow bar-transition hover:opacity-90" style="height: ${heightPct}%;"></div>
-                            <span class="text-[9px] sm:text-xs font-bold text-indigo-950 mt-1 truncate w-full text-center" title="${item.label}">${item.label}</span>
-                        </div>
-                    `;
-                });
-                chartHtml += '</div>';
-                visualBox.innerHTML = chartHtml;
-            } else if (graphic.kind === 'pictograph_key') {
-                visualBox.innerHTML = `
-                    <div class="text-3xl mb-2">${graphic.icon.repeat(graphic.count)}</div>
-                    <div class="bg-yellow-200 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full border border-yellow-400">
-                        Petunjuk: 1 ${graphic.icon} = ${graphic.key} unit
-                    </div>
+
+                return `
+                    <svg width="200" height="200" viewBox="0 0 200 200" class="drop-shadow-lg">
+                        <circle cx="${center}" cy="${center}" r="${radius + 2}" fill="none" stroke="#2B2D42" stroke-width="6"/>
+                        ${slicesSvg}
+                    </svg>
                 `;
-            } else if (graphic.kind === 'text_only') {
-                visualBox.innerHTML = `<div class="font-extrabold text-indigo-900 text-base md:text-lg bg-indigo-100 px-4 py-2 rounded-xl border border-indigo-200">${graphic.text}</div>`;
-            }
-        }
 
-        // Answer Evaluation
-        function checkAnswer(selectedOpt, btnElem) {
-            clearInterval(timerInterval);
-            const q = activeQuestions[currentQuestionIdx];
-            disableAnswerButtons();
+            } else { // RECT / CHOCOLATE / BAR
+                const width = 220;
+                const height = [90, 90, 38, 61, 84, 107, 130][q.layout] ?? 90;
+                const sliceWidth = width / den;
+                let rectsSvg = '';
 
-            if (selectedOpt.toString().trim().toLowerCase() === q.answer.toString().trim().toLowerCase()) {
-                // Correct Answer!
-                totalScore += 5;
-                document.getElementById('score-badge').innerText = `Markah: ${totalScore}`;
-                if (btnElem) btnElem.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
-                
-                triggerFireworks();
-                showFeedback(true, `Tahniah! Jawapan anda betul! (+5 Markah)<br><span class="text-xs font-normal">${q.explain}</span>`);
-            } else {
-                // Wrong Answer!
-                if (btnElem) btnElem.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
-                showFeedback(false, `Jawapan Kurang Tepat! Jawapan betul ialah: <strong class="text-indigo-900">${q.answer}</strong>.<br><span class="text-xs font-normal">${q.explain}</span>`);
-            }
+                for (let i = 0; i < den; i++) {
+                    let isFilled = false;
+                    if (interactiveState) {
+                        isFilled = interactiveState.includes(i);
+                    } else {
+                        isFilled = i < num;
+                    }
 
-            document.getElementById('next-btn').classList.remove('hidden');
-        }
+                    const fillColor = isFilled ? colorSelected : colorUnselected;
+                    const interactiveClass = q.mode === 'INTERACTIVE_COLOR' ? 'interactive-slice' : '';
+                    const clickAttr = q.mode === 'INTERACTIVE_COLOR' ? `onclick="toggleSliceClick(${i})"` : '';
 
-        function checkInputAnswer() {
-            const inputVal = document.getElementById('user-text-input').value.trim();
-            if (!inputVal) return;
-            checkAnswer(inputVal, null);
-        }
-
-        function handleTimeout() {
-            disableAnswerButtons();
-            const q = activeQuestions[currentQuestionIdx];
-            showFeedback(false, `Masa Tamat! Jawapan betul ialah: <strong>${q.answer}</strong>.<br><span class="text-xs font-normal">${q.explain}</span>`);
-            document.getElementById('next-btn').classList.remove('hidden');
-        }
-
-        function disableAnswerButtons() {
-            document.querySelectorAll('#answer-area button, #answer-area input').forEach(el => {
-                el.disabled = true;
-            });
-        }
-
-        function showFeedback(isCorrect, message) {
-            const fb = document.getElementById('feedback-box');
-            fb.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-400', 'text-emerald-900', 'bg-red-100', 'border-red-400', 'text-red-900');
-            if (isCorrect) {
-                fb.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
-            } else {
-                fb.classList.add('bg-red-100', 'border-red-400', 'text-red-900');
-            }
-            fb.innerHTML = message;
-        }
-
-        function triggerFireworks() {
-            confetti({
-                particleCount: 80,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
-        }
-
-        function nextQuestion() {
-            currentQuestionIdx++;
-            if (currentQuestionIdx < activeQuestions.length) {
-                renderQuestion();
-            } else {
-                finishGame();
-            }
-        }
-
-        // Game Finished Logic
-        function finishGame() {
-            document.getElementById('game-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.remove('hidden');
-
-            const maxScore = activeQuestions.length * 5;
-            document.getElementById('final-score').innerText = `${totalScore} / ${maxScore}`;
-            
-            const pct = Math.round((totalScore / maxScore) * 100);
-            document.getElementById('accuracy-rate').innerText = `Ketepatan: ${pct}%`;
-
-            let feedback = "Teruskan Usaha!";
-            if (pct >= 80) feedback = "Cemerlang! Anda seorang pakar Pengurusan Data!";
-            else if (pct >= 50) feedback = "Syabas! Usaha yang baik, boleh tingkatkan lagi!";
-            document.getElementById('performance-feedback').innerText = feedback;
-
-            // Save to Leaderboard
-            saveScoreToLeaderboard(totalScore);
-        }
-
-        // Leaderboard Management
-        function saveScoreToLeaderboard(score) {
-            if (!currentUser) return;
-            let leaderboard = JSON.parse(schoolStorage.getItem('edukidz_leaderboard') || '[]');
-            let userRecord = leaderboard.find(u => u.name.toLowerCase() === currentUser.toLowerCase());
-            
-            if (userRecord) {
-                if (score > userRecord.score) {
-                    userRecord.score = score;
-                    userRecord.date = new Date().toLocaleDateString();
+                    rectsSvg += `<rect x="${i * sliceWidth + 5}" y="5" width="${sliceWidth - 4}" height="${height - 10}" rx="8" fill="${fillColor}" stroke="#2B2D42" stroke-width="4" class="${interactiveClass}" ${clickAttr} />`;
                 }
+
+                return `
+                    <svg width="${width + 10}" height="${height}" viewBox="0 0 ${width + 10} ${height}" class="drop-shadow-lg">
+                        ${rectsSvg}
+                    </svg>
+                `;
+            }
+        }
+
+
+let selectedSlices=[];
+function showFraction(q){let v=$('visual');v.replaceChildren();let diagram=document.createElement('div');diagram.className='fraction-diagram';diagram.innerHTML=renderVisualGraphic(q.fraction,q.jenis==='INTERACTIVE_COLOR'?selectedSlices:null);diagram.setAttribute('role','group');diagram.setAttribute('aria-label',I18N.fractionLabel);v.append(diagram);
+if(q.jenis==='INTERACTIVE_COLOR'){for(const [i,slice] of [...diagram.querySelectorAll('.interactive-slice')].entries()){slice.setAttribute('tabindex','0');slice.setAttribute('role','button');slice.setAttribute('aria-label',I18N.part+' '+(i+1));slice.setAttribute('aria-pressed',String(selectedSlices.includes(i)));slice.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleSliceClick(i)}}}let hint=document.createElement('div');hint.className='fraction-helper';hint.textContent=I18N.selected+' '+selectedSlices.length+' / '+q.fraction.den;v.append(hint)}}
+function toggleSliceClick(i){if(locked)return;let q=questions[index];if(q.jenis!=='INTERACTIVE_COLOR'||i<0||i>=q.fraction.den)return;let p=selectedSlices.indexOf(i);if(p===-1)selectedSlices.push(i);else selectedSlices.splice(p,1);showFraction(q)}
+function showMoney(q){let v=$('visual'),group=document.createElement('div');group.className='money-group';const colors={RM1:['#cce6ff','#77a9d3','#123d73'],RM5:['#d8eedf','#86b997','#185f3b'],RM10:['#ffdad6','#dd9285','#8b2c28'],RM20:['#ffdfaa','#dcb36c','#8a4e11'],RM50:['#d3efec','#6cb8b0','#145a63'],RM100:['#e4d9f6','#b4a0d2','#563987']};for(let item of q.money){let b=document.createElement('span');if(item==='+'){b.className='money-plus';b.textContent='+'}else if(item.endsWith('sen')){b.className='coin'+(['20sen','50sen'].includes(item)?' gold':'');let inner=document.createElement('span');inner.textContent=item.replace('sen','');let small=document.createElement('small');small.textContent='sen';inner.append(small);b.append(inner);b.setAttribute('aria-label',item.replace('sen',' sen'))}else{b.className='banknote';let c=colors[item]||['#e3eefb','#9cb8d3','#234e7b'];b.style.setProperty('--note-bg',c[0]);b.style.setProperty('--note-border',c[1]);b.style.setProperty('--note-ink',c[2]);let small=document.createElement('small');small.textContent='MALAYSIA';let value=document.createElement('b');value.textContent=item;b.append(small,value);b.setAttribute('aria-label',item)}group.append(b)}v.append(group);let caption=document.createElement('div');caption.className='visual-caption';caption.textContent=I18N.moneyDiagram;v.append(caption)}
+function renderQuestionDiagram(diagData) {
+            if (!diagData) return '<div class="text-slate-400 font-bold">Tiada Gambar Rajah</div>';
+
+            const { type } = diagData;
+
+            if (type === 'length_compare') {
+                const wA = diagData.lenA * 15;
+                const wB = diagData.lenB * 15;
+                return `
+                <svg width="100%" height="160" viewBox="0 0 320 160" class="max-w-md mx-auto">
+                    <!-- Object A -->
+                    <text x="10" y="35" font-weight="bold" fill="#334155" font-size="14">${diagData.itemA}</text>
+                    <rect x="100" y="20" width="${wA}" height="24" rx="6" fill="#3B82F6"/>
+                    <!-- Object B -->
+                    <text x="10" y="95" font-weight="bold" fill="#334155" font-size="14">${diagData.itemB}</text>
+                    <rect x="100" y="80" width="${wB}" height="24" rx="6" fill="#EC4899"/>
+                    <!-- Base line -->
+                    <line x1="100" y1="10" x2="100" y2="120" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4"/>
+                </svg>`;
+
+            } else if (type === 'ruler_measure') {
+                const targetCm = diagData.val;
+                const rectW = Math.min(targetCm * 20, 240);
+                return `
+                <svg width="100%" height="150" viewBox="0 0 320 150" class="max-w-md mx-auto">
+                    <!-- Ruler base -->
+                    <rect x="20" y="70" width="280" height="50" rx="4" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+                    <!-- Ruler Ticks -->
+                    ${Array.from({length: 13}).map((_, i) => `
+                        <line x1="${30 + i * 20}" y1="70" x2="${30 + i * 20}" y2="${i % 5 === 0 ? 90 : 80}" stroke="#854D0E" stroke-width="2"/>
+                        <text x="${30 + i * 20}" y="108" font-size="10" font-weight="bold" text-anchor="middle" fill="#854D0E">${i}</text>
+                    `).join('')}
+                    <!-- Object being measured -->
+                    <rect x="30" y="35" width="${rectW}" height="25" rx="4" fill="#10B981"/>
+                    <text x="${30 + rectW/2}" y="52" font-size="12" font-weight="bold" fill="#FFF" text-anchor="middle">${diagData.objName}</text>
+                </svg>`;
+
+            } else if (type === 'scale_balance') {
+                // LOGIK KETEPATAN PENINGKATAN PENINGKAMAN JISIM SVG
+                const wA = diagData.weightA;
+                const wB = diagData.weightB;
+                
+                // Rotasi palang: Jika wA > wB (Item A lebih berat), angle = -12deg supaya Piring Kiri A KEKAL RENDAH DI BAWAH
+                let angle = 0;
+                if (wA > wB) angle = -12;     
+                else if (wA < wB) angle = 12; 
+
+                const labelUnit = diagData.unit || 'g';
+
+                return `
+                <svg width="100%" height="170" viewBox="0 0 320 170" class="max-w-md mx-auto">
+                    <!-- Stand Tapak Penimbang -->
+                    <polygon points="160,150 135,165 185,165" fill="#475569"/>
+                    <line x1="160" y1="75" x2="160" y2="150" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    
+                    <!-- Palang Penimbang Bersudut Dinamik -->
+                    <g transform="rotate(${angle}, 160, 75)">
+                        <line x1="50" y1="75" x2="270" y2="75" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round"/>
+                        
+                        <!-- Piring Kiri (Item A) -->
+                        <g transform="rotate(${-angle}, 60, 75)">
+                            <line x1="60" y1="75" x2="60" y2="105" stroke="#94A3B8" stroke-width="2"/>
+                            <path d="M 30 105 Q 60 120 90 105 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                            <rect x="42" y="75" width="36" height="30" rx="6" fill="#8B5CF6"/>
+                            <text x="60" y="94" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">${diagData.itemA.substring(0,6)}</text>
+                            <text x="60" y="128" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">${wA}${labelUnit}</text>
+                        </g>
+
+                        <!-- Piring Kanan (Item B) -->
+                        <g transform="rotate(${-angle}, 260, 75)">
+                            <line x1="260" y1="75" x2="260" y2="105" stroke="#94A3B8" stroke-width="2"/>
+                            <path d="M 230 105 Q 260 120 290 105 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                            <rect x="242" y="75" width="36" height="30" rx="6" fill="#EC4899"/>
+                            <text x="260" y="94" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">${diagData.itemB.substring(0,6)}</text>
+                            <text x="260" y="128" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">${wB}${labelUnit}</text>
+                        </g>
+                    </g>
+                </svg>`;
+
+            } else if (type === 'liquid_volume') {
+                // Gambar rajah SVG cecair yang dinamik (Penuh, Separuh, Kosong)
+                const hA = diagData.fillA === 'penuh' ? 84 : (diagData.fillA === 'separuh' ? 42 : 0);
+                const hB = diagData.fillB === 'penuh' ? 84 : (diagData.fillB === 'separuh' ? 42 : 0);
+                const yA = 120 - hA;
+                const yB = 120 - hB;
+
+                return `
+                <svg width="100%" height="150" viewBox="0 0 300 150" class="max-w-md mx-auto">
+                    <!-- Bekas A -->
+                    <rect x="50" y="30" width="60" height="90" rx="8" fill="none" stroke="#0284C7" stroke-width="3"/>
+                    ${hA > 0 ? `<rect x="52" y="${yA}" width="56" height="${hA}" rx="4" fill="#38BDF8" opacity="0.85"/>` : ''}
+                    <text x="80" y="140" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">${diagData.contA}</text>
+                    <text x="80" y="22" font-size="10" font-weight="bold" text-anchor="middle" fill="#0284C7">(${diagData.fillA || 'cecair'})</text>
+
+                    <!-- Bekas B -->
+                    <rect x="190" y="30" width="60" height="90" rx="8" fill="none" stroke="#0284C7" stroke-width="3"/>
+                    ${hB > 0 ? `<rect x="192" y="${yB}" width="56" height="${hB}" rx="4" fill="#38BDF8" opacity="0.85"/>` : ''}
+                    <text x="220" y="140" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">${diagData.contB}</text>
+                    <text x="220" y="22" font-size="10" font-weight="bold" text-anchor="middle" fill="#0284C7">(${diagData.fillB || 'cecair'})</text>
+                </svg>`;
+
             } else {
-                leaderboard.push({ name: currentUser, score: score, date: new Date().toLocaleDateString() });
+                // Default SVG graphics for story & math sentences
+                return `
+                <svg width="100%" height="140" viewBox="0 0 300 140" class="max-w-md mx-auto">
+                    <rect x="20" y="20" width="260" height="100" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+                    <text x="150" y="65" font-size="28" font-weight="bold" text-anchor="middle" fill="#8B5CF6">🧮 MATH KIDS</text>
+                    <text x="150" y="95" font-size="14" font-weight="bold" text-anchor="middle" fill="#64748B">Soalan Bergambar Tahun 1</text>
+                </svg>`;
             }
-
-            leaderboard.sort((a, b) => b.score - a.score);
-            schoolStorage.setItem('edukidz_leaderboard', JSON.stringify(leaderboard));
-            renderAuthLeaderboard();
         }
 
-        function renderAuthLeaderboard() {
-            let leaderboard = JSON.parse(schoolStorage.getItem('edukidz_leaderboard') || '[]');
-            const container = document.getElementById('auth-leaderboard');
-            if (!container) return;
+        
+function make(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=String(content);return el}
+function showClock(q){let a=q.clock,v=$('visual'),d=make('div','clock-art');d.innerHTML='<svg viewBox="0 0 220 220" role="img" aria-label="'+I18N.clockLabel+'"><circle cx="110" cy="110" r="103" fill="#dbeafe" stroke="#2457ab" stroke-width="5"/><circle cx="110" cy="110" r="92" fill="#fff" stroke="#9dc4ef" stroke-width="2"/>'+Array.from({length:60},(_,i)=>'<line x1="110" y1="20" x2="110" y2="'+(i%5===0?30:24)+'" transform="rotate('+(i*6)+' 110 110)" stroke="#31577d" stroke-width="'+(i%5===0?2.5:1)+'"/>').join('')+Array.from({length:12},(_,i)=>'<text x="'+(110+72*Math.sin((i+1)*Math.PI/6))+'" y="'+(116-72*Math.cos((i+1)*Math.PI/6))+'" font-size="16" font-weight="bold" text-anchor="middle" fill="#17385e">'+(i+1)+'</text>').join('')+'<line x1="110" y1="110" x2="110" y2="65" transform="rotate('+((a.jam%12)*30+a.minit*.5)+' 110 110)" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/><line x1="110" y1="110" x2="110" y2="41" transform="rotate('+(a.minit*6)+' 110 110)" stroke="#e64982" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="110" r="5" fill="#17385e"/></svg>';v.append(d)}
+function showCalendar(q){let a=q.calendar;let d=make('div','calendar-art');d.append(make('span','calendar-icon',a.kind==='kalendar'?'📅':a.kind==='aktiviti_ref'?'🌞':'🧩'),make('strong','',a.text||a.teksActivity||a.info||''));$('visual').append(d)}
+function showMeasure(q){let m=q.measurement,v=$('visual'),d=make('div','measure-art');if(m.type==='math_sentence'||m.type==='story_problem'){let x=m.num1??m.valA,y=m.num2??m.valB,u=m.topic||'';d.append(make('div','measure-formula',x+' '+u+'   +   '+y+' '+u+'   =   ?'))}else if(m.type==='mass_concept'){let a=m.isAHeavier?18:-18;d.innerHTML='<svg viewBox="0 0 320 170" aria-label="'+I18N.balanceLabel+'"><path d="M160 75 L135 155 H185 Z" fill="#b2c8e0"/><line x1="160" y1="75" x2="160" y2="150" stroke="#38597e" stroke-width="6"/><line x1="55" y1="'+(75+a)+'" x2="265" y2="'+(75-a)+'" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/><path d="M55 '+(75+a)+' V'+(108+a)+' M265 '+(75-a)+' V'+(108-a)+'" stroke="#64748b" stroke-width="2"/><path d="M25 '+(108+a)+' Q55 '+(137+a)+' 85 '+(108+a)+' Z" fill="#8b5cf6"/><path d="M235 '+(108-a)+' Q265 '+(137-a)+' 295 '+(108-a)+' Z" fill="#ec4899"/></svg>';d.append(make('div','measure-labels',m.objA+'   ·   '+m.objB))}else{d.innerHTML=renderQuestionDiagram(m);if(m.type==='scale_balance')d.append(make('div','measure-labels',m.itemA+'   ·   '+m.itemB))}v.append(d)}
+function tally(count){let d=make('span','tally-marks');for(let rem=count;rem>0;rem-=5){let g=make('span','tally-group');for(let i=0;i<Math.min(rem,4);i++)g.append(make('i'));if(rem>=5)g.append(make('b'));d.append(g)}return d}
+function showData(q){let a=q.dataVisual,v=$('visual'),d=make('div','data-art');if(a.type==='images'){let g=make('div','data-images');a.items.forEach(x=>g.append(make('span','',x)));d.append(g)}else{if(a.legend||a.story)d.append(make('div','data-legend',a.legend||a.story));let t=make('table','visual-table'),head=make('tr');head.append(make('th','',I18N.itemLabel),make('th','',a.type==='pictograph'?I18N.pictureLabel:a.type==='table_tally'?I18N.tallyLabel:I18N.countLabel));if(a.type==='table_tally')head.append(make('th','',I18N.countLabel));t.append(head);for(let r of a.rows){let tr=make('tr');tr.append(make('td','',r.name));if(a.type==='table_tally'){let td=make('td');td.append(tally(r.count));tr.append(td,make('td','',r.count))}else tr.append(make('td',a.type==='pictograph'?'pictos':'',r.symbols?r.symbols.join(' '):r.count));t.append(tr)}d.append(t)}v.append(d)}
+function showPairs(q){let g=make('div','pair-group'),selects=[];let labels=shuffle(q.pairs.map(p=>p.match));for(let p of q.pairs){let row=make('label','pair-row'),img=make('span','pair-shape',p.item),s=make('select','pair-select');s.setAttribute('aria-label',I18N.match+' '+p.item);let blank=make('option','',I18N.placeholder);blank.value='';s.append(blank);for(let val of labels){let opt=make('option','',val);opt.value=val;s.append(opt)}row.append(img,s);selects.push(s);g.append(row)}let b=make('button','primary',I18N.check);b.onclick=()=>{let empty=selects.find(s=>!s.value);if(empty){empty.focus();return}selectAnswer(b,selects.map(s=>s.value).join(' | '))};g.append(b);$('choices').append(g)}
+function showExtra(q){
+ let v=$('visual'),d=make('div','extra-visual');
+ if(q.diagramHtml){d.classList.add('diagram-inline');d.innerHTML=q.diagramHtml}
+ else if(q.opVisual){let a=q.opVisual;if(a.type.startsWith('bentuk_lazim')){let work=make('div','column-work');[a.n1,...(a.n3!==undefined?[a.n2,a.op+' '+a.n3]:[a.op+' '+a.n2]),'?'].forEach(x=>work.append(make('span','',x)));d.append(work)}
+ else{let rows=a.rows??a.groups,cols=a.cols??a.perGroup;let grid=make('div','array-visual');for(let i=0;i<rows;i++){let line=make('div','array-row');for(let j=0;j<cols;j++)line.append(make('span','',a.icon));grid.append(line)}d.append(grid)}}
+ else if(q.moneyCards){let group=make('div','amount-group');q.moneyCards.forEach(x=>group.append(make('span','amount-card',x)));d.append(group)}
+ else if(q.measure2){let a=q.measure2;let g=make('div','measure-equation');if(a.type==='balance'){g.append(make('span','measure-block',a.leftVal1),make('span','operator','+'),make('span','measure-block',a.leftVal2),make('span','operator','='),make('span','measure-block',a.rightVal1),make('span','operator','+'),make('span','measure-block missing',a.rightVal2))}
+ else{let val=k=>make('span','measure-block'+(a.target===k?' missing':''),a.target===k?'?':a[k]);g.append(val('val1'),make('span','operator',a.op||'+'),val('val2'));if(a.val3!==undefined)g.append(make('span','operator',a.thirdOp||'-'),val('val3'));g.append(make('span','operator','='),val('total'))}d.append(make('div','measure-icon',a.icon||(a.type==='balance'?'⚖️':a.type==='beaker'?'🥤':a.type==='scale'?'⚖️':'📏')),g)}
+ else if(q.graphic2){let a=q.graphic2;if(a.kind==='tally')d.append(tally(a.count));else if(a.kind==='icons'||a.kind==='pictograph_key'){let g=make('div','data-images');for(let i=0;i<a.count;i++)g.append(make('span','',a.icon));d.append(g);if(a.key)d.append(make('div','data-legend',I18N.keyLabel+': 1 '+a.icon+' = '+a.key))}
+ else if(a.kind==='barchart'){if(a.title)d.append(make('div','chart-title',a.title));let g=make('div','bar-graph');let max=Math.max(...a.data.map(r=>r.val));for(const [i,r] of a.data.entries()){let row=make('div','bar-row'),label=make('span','bar-name',r.label),track=make('div','bar-track'),bar=make('div','bar-value');bar.style.width=(100*r.val/max)+'%';bar.style.background=['#2563eb','#059669','#ec4899','#b45309','#7c3aed','#0891b2','#d97706'][i%7];track.append(bar);row.append(label,track,make('b','bar-number',r.val));g.append(row)}d.append(g)}
+ else d.append(make('div','data-legend',a.text||''))}
+ v.append(d)
+}
+function reportExtra(q){if(q.diagramHtml)return '';if(q.fraction)return ' ['+q.visualDescription+']';if(q.opVisual){let a=q.opVisual;return ' ['+(a.n1!==undefined?[a.n1,a.op,a.n2,a.n3??''].join(' '):(a.rows??a.groups)+' × '+(a.cols??a.perGroup))+']'}if(q.moneyCards)return ' ['+q.moneyCards.join(' · ')+']';if(q.measure2){let a=q.measure2;if(a.type==='balance')return ' ['+a.leftVal1+' + '+a.leftVal2+' = '+a.rightVal1+' + '+a.rightVal2+']';return ' ['+['val1','val2',...(a.val3!==undefined?['val3']:[]),'total'].map(k=>a.target===k?'?':a[k]).join(' · ')+']'}if(q.graphic2){let a=q.graphic2;return ' ['+(a.data?a.data.map(r=>r.label+': '+r.val).join('; '):a.kind==='tally'?a.count+' '+I18N.tallyLabel:a.icon?a.icon.repeat(a.count)+(a.key?' (1 = '+a.key+')':''):a.text||'')+']'}return reportVisual(q)}
 
-            if (leaderboard.length === 0) {
-                container.innerHTML = `<p class="italic text-gray-400">Belum ada rekod pemain.</p>`;
-                return;
-            }
+function reportVisual(q){let a=q.clock;if(a)return ' ['+I18N.clockLabel+': '+a.jam+':'+String(a.minit).padStart(2,'0')+']';a=q.calendar;if(a)return ' ['+(a.text||a.teksActivity||a.info||'')+']';a=q.measurement;if(a){let v=a.type==='length_compare'?a.itemA+': '+a.lenA+'; '+a.itemB+': '+a.lenB:a.type==='ruler_measure'?a.objName+': '+a.val+' cm':a.type==='scale_balance'?a.itemA+': '+a.weightA+a.unit+'; '+a.itemB+': '+a.weightB+a.unit:a.type==='liquid_volume'?a.contA+': '+(I18N.fills[a.fillA]||a.fillA)+'; '+a.contB+': '+(I18N.fills[a.fillB]||a.fillB):a.type==='mass_concept'?a.objA+' / '+a.objB:'';return v?' ['+v+']':''}a=q.dataVisual;if(a)return ' ['+(a.items?a.items.join(' '):a.rows.map(r=>r.name+': '+(r.symbols?r.symbols.join(' '):r.count)).join('; '))+']';if(!q.pilihan?.length&&q.jenis==='Isi Kosong')return 'fill';if(q.pairs)return ' ['+q.pairs.map(p=>p.item).join(' | ')+']';return q.visual?' — '+q.visual:''}
 
-            let html = '';
-            leaderboard.slice(0, 3).forEach((item, index) => {
-                html += `<div class="flex justify-between font-semibold">
-                    <span>${index + 1}. ${item.name}</span>
-                    <span class="text-emerald-600 font-bold">${item.score} Mata</span>
-                </div>`;
-            });
-            container.innerHTML = html;
-        }
+function answerKey(v){
+ let a=String(v).trim().toLowerCase().replace(/[\u00a0\u202f]/g,' ').replace(/\s+/g,' ');
+ // Keep the boundary between the whole number and fractional part.
+ let mixed=a.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(mixed)return 'mixed:'+Number(mixed[1])+' '+Number(mixed[2])+'/'+Number(mixed[3]);
+ // Remove separators only for correctly grouped thousands.
+ a=a.replace(/(^|[^\d])(-?\d{1,3}(?:[, ]\d{3})+)(?!\d)/g,(_,lead,num)=>lead+num.replace(/[, ]/g,''));
+ a=a.replace(/\s*([/:,|×÷+−=<>])\s*/g,'$1').replace(/\(\s*/g,'(').replace(/\s*\)/g,')');
+ if(/^-?\d+(?:\.\d+)?$/.test(a))return 'num:'+String(Number(a));
+ if(/^\d{1,2}:\d{2}(?:\s*(?:am|pm|pagi|petang|malam|tengah hari))?$/.test(a)){
+ let m=a.match(/^(\d+):(\d{2})(?:\s*(.*))?$/);return Number(m[1])+':'+m[2]+(m[3]?' '+m[3]:'');
+ }
+ if(I18N.isMoney){if(/^rm\s*-?\d+(?:\.\d+)?$/.test(a))return 'cents:'+Math.round(Number(a.replace(/^rm\s*/,''))*100);if(/^-?\d+(?:\.\d+)?\s*sen$/.test(a))return 'cents:'+Number(a.replace(/\s*sen$/,''))}
+ // Same scalar and same unit may be spaced or written with trailing decimal zeroes.
+ let unit=a.match(/^(-?\d+(?:\.\d+)?)\s*(mm|cm|km|m|mg|kg|g|ml|l|cm²|m²|cm³|m³|%|°|sen)$/);
+ if(unit)return 'unit:'+Number(unit[1])+':'+unit[2];
+ return a
+}
 
-        function showLeaderboardModal() {
-            let leaderboard = JSON.parse(schoolStorage.getItem('edukidz_leaderboard') || '[]');
-            const list = document.getElementById('full-leaderboard-list');
-            list.innerHTML = '';
-
-            if (leaderboard.length === 0) {
-                list.innerHTML = `<p class="text-center text-gray-500 py-4">Tiada rekod disimpan lagi.</p>`;
-            } else {
-                leaderboard.forEach((item, index) => {
-                    const row = document.createElement('div');
-                    row.className = 'flex justify-between items-center p-3 bg-indigo-50 rounded-xl font-bold text-indigo-900';
-                    row.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span class="w-6 h-6 rounded-full bg-yellow-400 text-indigo-950 flex justify-center items-center text-xs font-black">${index + 1}</span>
-                            <span>${item.name}</span>
-                        </div>
-                        <span class="text-emerald-600">${item.score} Markah</span>
-                    `;
-                    list.appendChild(row);
-                });
-            }
-
-            document.getElementById('leaderboard-modal').classList.remove('hidden');
-        }
-
-        function closeLeaderboardModal() {
-            document.getElementById('leaderboard-modal').classList.add('hidden');
-        }
-    </script>
-</body>
-</html>
+function questionMode(q){if(!q.pilihan?.length&&['isi kosong','subjektif'].includes(q.jenis.toLowerCase())&&!q.pairs)return "fill";if(q.pairs)return "pairs";if(q.jenis==="INTERACTIVE_COLOR")return "color";if(topicMode==='fill')return 'fill';if(topicMode==='drag')return 'drag';if(topicMode==='match')return 'match';if(topicMode==='objective')return 'objective';let k=q.jenis.toLowerCase();return ['subjektif','isi kosong'].includes(k)?'fill':k==='drag & drop'?'drag':k==='padanan'?'match':'objective'}
+function optionsFor(q){let opts=Array.from(new Set(q.pilihan||[])).filter(v=>v!==null&&v!==undefined).map(String);if(!opts.includes(q.jawapan))opts.unshift(q.jawapan);if(opts.length===1&&Number.isFinite(Number(q.jawapan))){const n=Number(q.jawapan);for(let v of [n+1,Math.max(0,n-1),n+3,n+5])if(!opts.includes(String(v))&&opts.length<4)opts.push(String(v))}return shuffle(opts)}
+function renderQuestion(){locked=false;let q=questions[index],mode=questionMode(q);selectedSlices=[];
+$('qmeta').textContent=I18N.subject+' · '+names[level];$('qtopic').textContent=topicName(topic);$('qcounter').textContent=I18N.mission+' '+(index+1)+' / '+questions.length;$('progress').style.width=100*index/questions.length+'%';$('correct').textContent=answers.filter(a=>a.ok).length;$('incorrect').textContent=answers.filter(a=>!a.ok).length;$('question').textContent=q.soalan;$('feedback').hidden=true;let visual=$('visual');visual.replaceChildren();visual.hidden=!q.diagramHtml&&!q.opVisual&&!q.moneyCards&&!q.measure2&&!q.graphic2&&!q.clock&&!q.calendar&&!q.measurement&&!q.dataVisual&&!q.visual&&!q.visualLayout&&!q.fraction&&!(q.money&&q.money.length);
+if(q.diagramHtml||q.opVisual||q.moneyCards||q.measure2||q.graphic2)showExtra(q);else if(q.clock)showClock(q);else if(q.calendar)showCalendar(q);else if(q.measurement)showMeasure(q);else if(q.dataVisual)showData(q);else if(q.fraction)showFraction(q);else if(q.money&&q.money.length)showMoney(q);else if(q.visual)visual.textContent=q.visual;else if(q.visualLayout){let v=document.createElement('div');v.className='column-work';for(let t of [q.visualLayout.n1,q.visualLayout.op+' '+q.visualLayout.n2,'?']){let sp=document.createElement('span');sp.textContent=t;v.append(sp)}visual.append(v)}
+$('choices').replaceChildren();$('qlabel').textContent=mode==='color'?I18N.color:mode==='fill'?I18N.type:mode==='drag'?I18N.drag:(mode==='match'||mode==='pairs')?I18N.match:I18N.choose;
+if(mode==='pairs'){showPairs(q);return}
+if(mode==='color'){let b=document.createElement('button');b.className='primary check-color';b.textContent=I18N.confirmColor;b.onclick=()=>selectAnswer(b,selectedSlices.length+'/'+q.fraction.den);$('choices').append(b);return}
+if(mode==='fill'){let w=document.createElement('div');w.className='typed-wrap';let input=document.createElement('input');input.id='typed-answer';input.type='text';input.inputMode= /^-?\d+$/.test(q.jawapan)?'numeric':'text';input.autocomplete='off';input.placeholder=I18N.placeholder;input.setAttribute('aria-label',I18N.placeholder);let btn=document.createElement('button');btn.className='primary';btn.textContent=I18N.check;btn.onclick=()=>{let val=input.value.trim();if(!val){input.focus();return}selectAnswer(btn,val)};input.onkeydown=e=>{if(e.key==='Enter')btn.onclick()};w.append(input,btn);if(I18N.isMoney&&/rm|sen/i.test(q.jawapan)){let hint=document.createElement('div');hint.className='money-hint';hint.textContent=I18N.moneyHint;w.append(hint)}$('choices').append(w);return}
+let target;if(mode==='drag'){target=document.createElement('div');target.className='drop-target';target.textContent=I18N.drop;target.style.gridColumn='1/-1';target.ondragover=e=>{if(!locked){e.preventDefault();target.classList.add('hover')}};target.ondragleave=()=>target.classList.remove('hover');target.ondrop=e=>{e.preventDefault();target.classList.remove('hover');let value=e.dataTransfer.getData('text/plain');let b=Array.from($('choices').children).find(x=>x.dataset.option===value);if(b&&!locked){target.textContent=value;selectAnswer(b,value)}};$('choices').append(target)}
+optionsFor(q).forEach((opt,i)=>{let b=document.createElement('button');b.className='answer'+(opt.length>14?' long':'');b.dataset.option=opt;let letter=document.createElement('span');letter.className='letter';letter.textContent='ABCD'[i]||String(i+1);let v=document.createElement('span');v.textContent=(mode==='match'?'🧩 ':'')+opt;b.append(letter,v);if(mode==='drag'){b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',opt)}b.onclick=()=>{if(target)target.textContent=opt;selectAnswer(b,opt)};$('choices').append(b)})}
+function celebrate(){const box=$('celebrate');box.replaceChildren();for(let i=0;i<18;i++){let c=document.createElement('span');c.className='confetti';c.style.left=(3+i*5.4)+'%';c.style.background=['#ffd34e','#46bc93','#49a5ec','#b57ce5','#f88aa4'][i%5];c.style.animationDelay=(i%4)*.04+'s';box.append(c)}setTimeout(()=>box.replaceChildren(),1100)}
+function selectAnswer(b,opt){if(locked)return;locked=true;let q=questions[index],ok=answerKey(opt)===answerKey(q.jawapan)||((questionMode(q)==='fill')&&/RM\s*_{2,}/i.test(q.soalan)&&/^\d+(?:\.\d+)?$/.test(String(opt).trim())&&answerKey('RM'+opt)===answerKey(q.jawapan))||((questionMode(q)==="fill")&&/_{2,}\s*(cm|kg|g|liter|litre|minit|minutes?)\b/i.test(q.soalan)&&/^-?\d+(?:\.\d+)?$/.test(String(opt).trim())&&/^-?\d+(?:[,. ]\d+)*\s*(?:cm|kg|g|liter|litre|minit|minutes?)$/i.test(String(q.jawapan).trim())&&Number(opt)===Number(String(q.jawapan).trim().match(/^-?\d+(?:[,. ]\d+)*/)[0].replace(/[, ]/g,'')));answers.push({q,opt,ok});for(let btn of $('choices').querySelectorAll('button,input,select')){btn.disabled=true;if(btn.dataset.option===q.jawapan)btn.classList.add('correct')}if(!ok)b.classList.add('wrong');let target=$('choices').querySelector('.drop-target');if(target)target.classList.add(ok?'correct':'wrong');$('correct').textContent=answers.filter(a=>a.ok).length;$('incorrect').textContent=answers.filter(a=>!a.ok).length;$('progress').style.width=100*answers.length/questions.length+'%';$('feedback').className='feedback '+(ok?'success':'error');$('feedback-title').textContent=ok?'⭐ Hebat! Satu bintang untuk awak!':'🌱 Tak mengapa! Jom belajar bersama.';$('explanation').textContent=q.penerangan||I18N.correctAnswer+' '+q.jawapan;$('next').textContent=index===questions.length-1?'Lihat pencapaian →':'Jom sambung →';$('feedback').hidden=false;if(ok)celebrate();tone(ok);$('next').focus({preventScroll:matchMedia('(min-width:760px)').matches})}
+$('next').onclick=()=>{if(!locked)return;if(index+1===questions.length)finish();else{index++;renderQuestion();$('choices').querySelector('input,button,select')?.focus({preventScroll:matchMedia('(min-width:760px)').matches})}};
+$('quit').onclick=()=>{if(confirm('Kembali ke menu? Sesi latihan ini akan ditamatkan.')){clearInterval(tick);show('setup')}};
+function finish(){clearInterval(tick);elapsed=seconds();let correct=answers.filter(a=>a.ok).length,wrong=answers.filter(a=>!a.ok),percentage=Math.round(correct/questions.length*100);$('score').textContent=percentage+'%';$('result-heading').textContent=percentage>=80?'Tahniah, '+student.name+'!':'Syabas, '+student.name+'!';$('result-subtitle').textContent='Misi selesai · '+correct+' daripada '+questions.length+' soalan betul';let info=[['Nama murid',student.name],['Kelas',student.class],['Sekolah',student.school||'—'],['Tarikh',new Date().toLocaleDateString('ms-MY')],['Topik',I18N.title+' — '+topicName(topic)],['Aras',names[level]]];$('report-info').replaceChildren();for(let [k,v] of info){let x=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';x.append(b,document.createTextNode(v));$('report-info').append(x)}$('report-metrics').replaceChildren();for(let [k,v] of [['Markah',percentage+'%'],['Betul',correct+' / '+questions.length],['Salah',wrong.length],['Masa',fmt(elapsed)]]){let x=document.createElement('div');x.className='metric';let b=document.createElement('strong');b.textContent=v;x.append(b,document.createTextNode(k));$('report-metrics').append(x)}$('wrong-report').replaceChildren();if(!wrong.length){let x=document.createElement('p');x.className='no-wrong';x.textContent='Semua jawapan betul. Tahniah!';$('wrong-report').append(x)}else{let tab=document.createElement('table'),thead=document.createElement('thead'),tr=document.createElement('tr');for(let v of ['No.','Soalan','Jawapan murid','Jawapan betul']){let th=document.createElement('th');th.textContent=v;tr.append(th)}thead.append(tr);tab.append(thead);let body=document.createElement('tbody');answers.forEach((a,i)=>{if(a.ok)return;let row=document.createElement('tr');for(let v of [i+1,a.q.soalan+reportExtra(a.q),a.opt,a.q.jawapan]){let td=document.createElement('td');td.textContent=v;if(v===a.q.soalan+reportExtra(a.q)&&a.q.diagramHtml){let diag=make('div','report-diagram');diag.innerHTML=a.q.diagramHtml;td.append(diag)}row.append(td)}body.append(row)});tab.append(body);$('wrong-report').append(tab)}$('recommendation').textContent=wrong.length?'Semak semula '+wrong.length+' soalan yang salah. Ulang latihan subtopik ini sebelum beralih ke aras seterusnya.':'Teruskan latihan pada subtopik atau aras seterusnya.';show('result')}
+$('print').onclick=()=>window.print();$('retry').onclick=start;$('home').onclick=()=>show('setup');
+</script><script src="../../../portal-assets/laptop-fit.js"></script></body></html>
